@@ -8,3 +8,4 @@ dist-player
 src/export/player-bundle.generated.ts
 test-results
 playwright-report
+shots

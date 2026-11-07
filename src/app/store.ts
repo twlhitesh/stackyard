@@ -5,6 +5,7 @@ import type { Host, FindMatch } from "../interpreter/host";
 import { HyperTalkError } from "../interpreter/values";
 import { Runner } from "../interpreter/runner";
 import { allocId, type Card, type ObjectRef, type Part, type Stack, makeButton, makeField, makeGraphic } from "../model/types";
+import type { ChangeResult } from "../ai/changes";
 import { Library, type StackMeta } from "./storage";
 import { playSound } from "./sound";
 
@@ -37,6 +38,7 @@ export interface Panels {
   judge: boolean;
   stats: boolean;
   picture: boolean;
+  changes: ChangeResult | null;
 }
 
 const yieldNow = (): Promise<void> =>
@@ -131,7 +133,7 @@ export class Workspace {
   selection: number | null = null;
   bgEditing = false;
   showScripts = false;
-  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, judge: false, stats: false, picture: false };
+  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, judge: false, stats: false, picture: false, changes: null };
   dialog: DialogState | null = null;
   msgText = "";
   findMatch: FindMatch | null = null;
