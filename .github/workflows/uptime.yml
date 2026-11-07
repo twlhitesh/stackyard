@@ -1,0 +1,109 @@
+name: Uptime check
+
+# Once a day, check that the live Stackyard site and its /api/status endpoint answer.
+# Reads the live address from the repository variable STACKYARD_URL
+# (Settings > Secrets and variables > Actions > Variables).
+#
+# The checks stop after Jan 29, 2027 (the end of Kiroween 2026 judging). From Jan 30, 2027 (UTC) on,
+# the job passes without checking anything. Not yet run on GitHub (see docs/DEPLOY.md).
+
+on:
+  schedule:
+    - cron: "17 14 * * *" # every day at 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Skip after the judging period
+        id: window
+        run: |
+          today="$(date -u +%F)"
+          if [[ "$today" > "2027-01-29" ]]; then
+            echo "It is $today (UTC). Judging ended on 2027-01-29, so this job checks nothing and passes."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node
+        if: steps.window.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the site and /api/status
+        if: steps.window.outputs.skip != 'true'
+        env:
+          STACKYARD_URL: ${{ vars.STACKYARD_URL }}
+        run: |
+          node --input-type=module - <<'EOF'
+          const fail = (msg) => {
+            console.error(`::error::${msg}`);
+            process.exit(1);
+          };
+
+          let base = (process.env.STACKYARD_URL ?? "").trim().replace(/\/+$/, "");
+          if (!base) {
+            fail("The repository variable STACKYARD_URL is not set. Add it under Settings > Secrets and variables > Actions > Variables, for example https://your-project.vercel.app");
+          }
+          if (!/^https:\/\/[^\s/]+/.test(base)) {
+            fail(`STACKYARD_URL must start with https:// and name a host. It is currently: ${base}`);
+          }
+
+          // Try up to 3 times, because a sleeping serverless function can be slow on its first request.
+          async function get(url) {
+            let last = "";
+            for (let i = 1; i <= 3; i++) {
+              try {
+                const res = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { "cache-control": "no-cache" } });
+                const text = await res.text();
+                if (res.status === 200) return { res, text };
+                last = `answered with status ${res.status}`;
+              } catch (e) {
+                last = `did not answer (${e.message})`;
+              }
+              if (i < 3) await new Promise((r) => setTimeout(r, 10000));
+            }
+            return fail(`${url} ${last}, after 3 tries.`);
+          }
+
+          // 1. The app itself: status 200 and it is the Stackyard page.
+          const page = await get(base + "/");
+          if (!page.text.includes("<title>Stackyard</title>") || !page.text.includes('id="root"')) {
+            fail(`${base}/ answered 200 but does not look like the Stackyard app (no Stackyard title or root element).`);
+          }
+          console.log(`OK  ${base}/ returned 200 and contains the app.`);
+
+          // 2. /api/status: 200 and JSON shaped like StatusResponse in src/ai/protocol.ts:
+          //    { state: "available" | "out_of_quota" | "off", mode: "free" | "paid", stats: { name: number } }
+          const api = await get(base + "/api/status");
+          let body;
+          try {
+            body = JSON.parse(api.text);
+          } catch {
+            fail(`${base}/api/status returned 200 but not JSON.`);
+          }
+          if (!["available", "out_of_quota", "off"].includes(body?.state)) {
+            fail(`/api/status has an unexpected "state": ${JSON.stringify(body?.state)}`);
+          }
+          if (!["free", "paid"].includes(body?.mode)) {
+            fail(`/api/status has an unexpected "mode": ${JSON.stringify(body?.mode)}`);
+          }
+          if (typeof body.stats !== "object" || body.stats === null || Array.isArray(body.stats) || !Object.values(body.stats).every((n) => typeof n === "number")) {
+            fail('/api/status "stats" is not an object of numbers.');
+          }
+          console.log(`OK  /api/status returned 200: state=${body.state}, mode=${body.mode}.`);
+
+          if (body.state === "off") {
+            fail("The AI helper is switched off (state=off). Check GEMINI_API_KEY and AI_ENABLED in the Vercel environment variables, then redeploy.");
+          }
+          if (body.state === "out_of_quota") {
+            console.log("::warning::The AI helper has used its visitor budget for today (state=out_of_quota). Judges with an access code are still served.");
+          }
+          EOF
