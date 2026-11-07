@@ -151,7 +151,9 @@ export class Runner {
     }
     if (!r.ok) {
       const e = r.errors[0]!;
-      throw new HyperTalkError(`The script of ${this.describe(o)} has a mistake, so it can't run. ${e.message}`, e.line, this.describe(o), "");
+      const he = new HyperTalkError(`The script of ${this.describe(o)} has a mistake, so it can't run. ${e.message}`, e.line, this.describe(o), "");
+      he.ref = o;
+      throw he;
     }
     return r.script;
   }
@@ -208,10 +210,13 @@ export class Runner {
     try {
       await this.execBlock(h.body, frame);
     } catch (e) {
-      if (e instanceof HyperTalkError && !e.objectName) {
-        e.objectName = this.describe(owner);
-        e.handlerName = h.name;
-        if (!e.line) e.line = frame.line;
+      if (e instanceof HyperTalkError && !e.ref) {
+        e.ref = owner;
+        if (!e.objectName) {
+          e.objectName = this.describe(owner);
+          e.handlerName = h.name;
+          if (!e.line) e.line = frame.line;
+        }
       }
       throw e;
     } finally {

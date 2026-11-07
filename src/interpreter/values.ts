@@ -1,6 +1,10 @@
 // Values are text. Numbers are converted when an operator needs them.
 
+import type { ObjectRef } from "../model/types";
+
 export class HyperTalkError extends Error {
+  /** The object whose script failed, so the error dialog can open it. */
+  ref?: ObjectRef;
   constructor(
     message: string,
     public line = 0,
