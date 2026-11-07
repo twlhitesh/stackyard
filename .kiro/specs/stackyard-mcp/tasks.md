@@ -1,0 +1,75 @@
+# Implementation Plan: stackyard-mcp
+
+Order follows the demo path first (Requirements 1 to 6, 8, 10, 11, 13, 15, 18, 19): a server that lists, creates, validates, runs and exports, then the rest. Each task ends with `npm run typecheck` and `npm test` passing. Tasks marked `*` are optional. Status: server, tools and tests built (see the notes on the unticked items). Ticked means a command I ran proved it: `tsc --noEmit` exit 0, the five `tests/mcp-*.test.ts` files and the full `vitest --run` pass.
+
+- [ ] 1. Setup and checks of the unverified assumptions
+  - [x] 1.1 Add `@modelcontextprotocol/sdk`, `zod` and `tsx` as devDependencies, read their licenses, add `"mcp"` to `include` in `tsconfig.json`, add the npm script `"mcp": "node --import tsx mcp/server.ts"`, add `/stacks/` to `.gitignore` (Requirements 17.2, 17.6; non-functional 3 and 4)
+  - [x] 1.2 Compile-check the SDK types: write a ten-line `registerTool` call with a strict zod object in `mcp/` and run `npm run typecheck` under the repo's TypeScript. If it reports a too-deep type, add the one-time cast helper described in the design
+  - [ ] 1.3 In Kiro, write a throwaway `mcp.json` entry and confirm which working directory the server starts in (assumption A1). Write a throwaway `.kiro/skills/*/SKILL.md` with `name` and `description` and confirm Kiro lists it (design decision M1). Record both results, including failures, in `docs/build-log.md`
+- [x] 2. Foundations
+  - [x] 2.1 `mcp/config.ts`: `resolveConfig` with `STACKYARD_STACKS_DIR` (empty means `stacks`, relative resolves from the repo root) (3.1, 3.2)
+    - [ ]* 2.1.1 Unit tests: empty, spaces, relative, absolute, Windows drive path
+  - [x] 2.2 `mcp/schemas.ts`: `z.config({ customError })` mapping to plain English, plus `Name`, `PartInput` and `ObjectInput` (2.5, 14.2)
+    - [ ]* 2.2.1 Unit tests: missing, wrong type, unknown key, bad enum, too long, bad union
+  - [x] 2.3 `mcp/errors.ts`: `ToolFail`, `guard`, the unexpected-failure message, and `mcp/log.ts` (14.3-14.5, 16.7). Done: `mcp/log.ts` was folded into `server.ts` (a `say` function) and `create-server.ts` (a `log` option)
+  - [x] 2.4 `mcp/reply.ts`: one sentence first, then data (14.6)
+- [x] 3. Stack_Folder store
+  - [x] 3.1 `StackStore.fileBase` and lookup by `readdir` (3.6, 3.7, 3.9, 16.2)
+    - [x]* 3.1.1 Property test: for any string, the touched file is directly inside the folder or the call fails with a message (18.3)
+  - [x] 3.2 `commit`: `loadStack` check, temp file, rename, retry on `EPERM`/`EBUSY`, cleanup (3.4, 3.5)
+  - [x] 3.3 `KeyedLock`, `create` and `update` (5.5, 16.3)
+    - [x]* 3.3.1 Unit test: two concurrent updates to one stack both persist
+  - [x] 3.4 `list` with problem entries and the 200-file cap (3.8, 4.1-4.3)
+- [x] 4. Read tools
+  - [x] 4.1 `list_stacks` (4.1-4.3)
+  - [x] 4.2 `open_stack` with `mcp/outline.ts`, `full` view via `stackToAi`, the `card` filter and the size caps (4.4-4.9)
+  - [x] 4.3 `get_language_reference` (9.1-9.5)
+    - [ ]* 4.3.1 Test: every `REFERENCE` entry can be found by name, and the text equals the entry's own fields
+- [x] 5. Edit tools
+  - [x] 5.1 `mcp/resolve.ts`: card, part and object lookup with plain-English not-found messages (6.4, 6.5)
+    - [x]* 5.1.1 Test: the same cards are found with `resolve.ts` and with `applyChanges` for name, any letter case, and `card N`
+  - [x] 5.2 `create_stack`: blank, sample, content, exclusivity, name rules, syntax check of content (5.1-5.8)
+  - [x] 5.3 `assertScriptsParse` and the shared edit path (`store.update` with `applyChanges`) (6.6, 7.2, 8.4)
+  - [x] 5.4 `add_card` and `add_part` (6.1-6.3, 6.7, 6.8)
+  - [x] 5.5 `set_script` (7.1-7.7)
+  - [x] 5.6 `apply_changes` with the summary and the list of changes (8.1-8.6)
+  - [x] 5.7 Property test: random sequences of edit calls keep the file loadable, ids unique and `nextId` ahead, and a failed call leaves the file bytes unchanged (18.2)
+- [ ] 6. Validate
+  - [x] 6.1 `validate_stack` with `ai_limits` and `dry_run` (10.1-10.5)
+  - [ ] 6.2 Test: verdict equals a direct `validateStack` call for every sample and for stacks from the property generator (10.6)
+- [x] 7. Run tools
+  - [x] 7.1 `mcp/play.ts`: `RecordingHost`, `playCopy`, `snapshot`/`diff`, `readFields`, report caps (11.4-11.6, 12.1-12.3)
+  - [x] 7.2 `send_message` with message-name validation (11.1, 11.7, 11.9, 11.11)
+  - [x] 7.3 `press_button` with the hidden, off and not-a-button refusals and the no-handler sentence (11.2, 11.7, 11.8)
+  - [x] 7.4 `run_script` for multi-line input and bare expressions (11.3)
+  - [x] 7.5 `read_fields` (12.1-12.4)
+  - [x] 7.6 Tests: a script with `answer`, `play` and a field `put` is reported in full; `repeat forever` ends in under 10 seconds with "ran too long" (11.5, 16.5)
+  - [x] 7.7 Property test: after any run tool with any generated script, the file bytes are unchanged (11.10, 18.4)
+- [x] 8. Export
+  - [x] 8.1 Exporter seam, the on-demand real exporter and the "player not built" message (13.5)
+  - [x] 8.2 `export_stack`: validate, build, atomic write to `exports/` (13.1-13.3, 13.6)
+  - [x] 8.3 Test: export every sample with a fake exporter and import it back equal; the real exporter when `src/export/player-bundle.generated.ts` exists (13.4, 18.5)
+- [x] 9. Server wiring
+  - [x] 9.1 `mcp/create-server.ts`: register the 14 tools, titles, descriptions of at most 600 characters, annotations, server instructions (1.8, 2.1-2.3)
+  - [x] 9.2 `mcp/server.ts`: folder check and exit 1 on failure, stdio transport, `onclose` exit 0, process error handlers, stderr-only logging (1.1-1.7, 16.8)
+  - [x] 9.3 In-memory client test for each of the 14 tools: success and at least one failure (18.1). Note: `list_stacks`, `get_language_reference` and `read_fields` have a success case only
+- [ ] 10. Cross-cutting tests
+  - [x] 10.1 Process test with `StdioClientTransport`: `tools/list`, `create_stack`, `validate_stack`, `press_button`, optional `export_stack`, clean exit on close; asserts that nothing but protocol messages arrived on standard output (1.3, 1.7, 1.9, 18.6)
+  - [x] 10.2 Message hygiene test over a table of nine bad calls and every error the tool tests produce (14.1, 18.7)
+  - [x] 10.3 Docs test: skill mentions every tool, `autoApprove` names are real read-only tools, no `eval(` or `new Function` in `mcp/`, no imports of `src/app`, `src/player` or `api` (15.2-15.4, 17.4, 18.8)
+  - [ ] 10.4 Speed check: record the time of each tool on a 20-card stack and of `validate_stack` on the samples; note the numbers in `docs/build-log.md` (non-functional 1)
+  - [x] 10.5 Line count of `mcp/` (tests excluded) is under 1,500 (non-functional 2)
+- [ ] 11. Kiro setup and guidance
+  - [ ] 11.1 (blocked: a permission rule denied writing `.kiro/settings/`; the exact file is `mcp/mcp.example.json`, a test checks it, copy it to `.kiro/settings/mcp.json`) `.kiro/settings/mcp.json` with `autoApprove` for the eight read-only tools (17.1)
+  - [x] 11.2 `.kiro/skills/stackyard-author/SKILL.md` (17.3, 17.4)
+  - [ ] 11.3 README section, criteria-table row and disclosures for the three new dependencies; one Layout line in `.kiro/steering/tech.md` (17.5, 17.7)
+  - [ ] 11.4 `docs/build-log.md`: what was verified, what failed, what a property test caught (17.8)
+- [ ] 12. Final: demo path
+  - [ ] 12.1 Open the workspace in Kiro, ask it to make a small quiz stack, and confirm the sequence of Requirement 19.1 with no manual step. If any step needs help, fix the server or the skill and run again
+  - [ ] 12.2 Open the exported file in a browser with the network off (19.2)
+  - [ ] 12.3 Mark item 15.3 in `.kiro/specs/stackyard-core/tasks.md` done once this spec's tasks 1 to 11 pass
+  - [ ] 12.4 Cut the 20-second MCP segment of the video from the steps the process test performs (19.4)
+- [ ]* 13. Later, only if needed
+  - [ ]* 13.1 Revisit packaging as a Kiro power if the server is published to npm (decision M1)
+  - [ ]* 13.2 A `delete_stack` tool that asks for confirmation (decision M3)
+  - [ ]* 13.3 Structured output schemas for the run report and validation issues

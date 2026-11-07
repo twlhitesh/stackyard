@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "api", "tests", "vite.config.ts"]
+  "include": ["src", "api", "mcp", "tests", "vite.config.ts"]
 }

@@ -14,19 +14,23 @@
         "pretypecheck": "npm run player",
         "typecheck": "tsc --noEmit",
         "test": "vitest --run",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "mcp": "node --import tsx mcp/server.ts"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
+        "@modelcontextprotocol/sdk": "^1.32.2",
         "@playwright/test": "^1.65.0",
         "@types/node": "^26.6.6",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.2.1",
         "fast-check": "^4.10.2",
+        "tsx": "^4.23.15",
         "typescript": "^7.0.2",
         "vite": "^8.3.6",
-        "vitest": "^5.1.0"
+        "vitest": "^5.1.0",
+        "zod": "^4.6.7"
     },
     "dependencies": {
         "@fontsource/pixelify-sans": "^5.3.0",
