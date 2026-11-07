@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "stackyard": {
+      "command": "node",
+      "args": ["--import", "tsx", "mcp/server.ts"],
+      "env": { "STACKYARD_STACKS_DIR": "stacks" },
+      "disabled": false,
+      "autoApprove": ["list_stacks", "open_stack", "get_language_reference", "validate_stack", "send_message", "press_button", "run_script", "read_fields"]
+    }
+  }
+}
