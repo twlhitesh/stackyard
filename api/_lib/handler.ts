@@ -2,14 +2,10 @@
 // Nothing about prompts, stacks or people is stored or logged: only daily counters.
 
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { applyChanges } from "../../src/ai/changes";
-import { AiFormatError, stackFromAi, stackToAi } from "../../src/ai/format";
 import { MAX_ATTEMPTS, validateRequest, type ErrorCode, type GenerateRequest, type GenerateResponse, type StatusResponse } from "../../src/ai/protocol";
-import { changeMessage, createMessage, feedbackMessage, systemPrompt } from "../../src/ai/prompts";
-import { loadStack } from "../../src/model/schema";
-import type { Stack } from "../../src/model/types";
-import { validateStack, type Issue } from "../../src/validator/validate";
+import { feedbackMessage, systemFor } from "../../src/ai/prompts";
 import { PAID_ONLY_COUNTRIES, type AiConfig } from "./config";
+import { checkAnswer, prepare } from "./modes";
 import type { AIProvider, ChatMessage, ProviderResult } from "./provider";
 import type { CounterStore } from "./store";
 
@@ -48,23 +44,6 @@ function originOk(req: Request, c: AiConfig): boolean {
     return false;
   }
 }
-
-function parseModelJson(text: string): unknown {
-  let t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try {
-    return JSON.parse(t);
-  } catch {
-    const a = t.indexOf("{");
-    const b = t.lastIndexOf("}");
-    if (a >= 0 && b > a) {
-      t = t.slice(a, b + 1);
-      return JSON.parse(t);
-    }
-    throw new Error("not json");
-  }
-}
-
-const issueText = (i: Issue) => `${i.where}${i.line ? `, line ${i.line}` : ""}: ${i.message}`;
 
 export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
   const c = d.config;
@@ -134,15 +113,9 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     }
 
     // ---- build the conversation ----
-    let base: Stack | null = null;
-    let userMsg: string;
-    if (r.mode === "change") {
-      const loaded = loadStack(r.stack);
-      if (!loaded.ok) return fail("bad_request", "That stack could not be read.", 400);
-      base = loaded.stack;
-      userMsg = changeMessage(r.text, JSON.stringify(stackToAi(base)));
-    } else userMsg = createMessage(r.text);
-    const messages: ChatMessage[] = [{ role: "user", text: userMsg }];
+    const prep = prepare(r);
+    if (!prep.ok) return fail("bad_request", prep.message, 400);
+    const messages: ChatMessage[] = [{ role: "user", text: prep.userMsg }];
     if (r.feedback) messages.push({ role: "model", text: r.feedback.previous }, { role: "user", text: feedbackMessage(r.feedback.issues) });
 
     // ---- ask the model (primary, then fallback on quota) ----
@@ -150,7 +123,7 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), c.providerTimeoutMs);
       try {
-        return await d.provider.generate({ system: systemPrompt(), messages, model, signal: ctl.signal });
+        return await d.provider.generate({ system: systemFor(r.mode), messages, model, signal: ctl.signal });
       } finally {
         clearTimeout(t);
         await d.store.incr(budgetKey, DAY).catch(() => 0);
@@ -164,7 +137,7 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     if (res.kind === "blocked") {
       await stat("blocks");
       await stat("failed");
-      return fail("blocked", "The AI helper can't help with that. Try describing your stack another way.");
+      return fail("blocked", r.mode === "explain" || r.mode === "fix" ? "The AI helper can't help with that script." : "The AI helper can't help with that. Try describing your stack another way.");
     }
     if (res.kind === "quota") {
       await stat("failed");
@@ -176,40 +149,14 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     }
 
     // ---- check what came back ----
-    const issues: string[] = [];
-    const kinds = new Set<string>();
-    let okStack: Stack | null = null;
-    let okOps: unknown = null;
-    let summary = "";
-    try {
-      const parsed = parseModelJson(res.text);
-      if (r.mode === "create") {
-        const stack = stackFromAi(parsed);
-        const val = await validateStack(stack, { aiLimits: true });
-        if (val.ok) okStack = stack;
-        for (const i of val.issues) (issues.push(issueText(i)), kinds.add(i.kind));
-      } else {
-        const res2 = applyChanges(base!, parsed);
-        const baseline = new Set((await validateStack(base!)).issues.map((i) => `${i.where}|${i.message}`));
-        const val = await validateStack(res2.stack);
-        const fresh = val.issues.filter((i) => !baseline.has(`${i.where}|${i.message}`));
-        if (fresh.length === 0) {
-          okOps = parsed;
-          summary = res2.summary;
-        }
-        for (const i of fresh) (issues.push(issueText(i)), kinds.add(i.kind));
-      }
-    } catch (e) {
-      issues.push(e instanceof AiFormatError ? e.message : "The answer was not valid JSON in the expected shape. Answer with one JSON object only.");
-      kinds.add("format");
-    }
-
-    if (okStack || okOps) {
+    const checked = await checkAnswer(r, prep.base, res.text);
+    if (checked.ok) {
       await stat("completed");
       await stat("attemptsTotal", r.attempt);
       if (r.attempt === 1) await stat("firstTry");
-      return json(okStack ? ({ ok: true, kind: "stack", stack: okStack, attempts: r.attempt } satisfies GenerateResponse) : ({ ok: true, kind: "changes", ops: okOps, summary, attempts: r.attempt } satisfies GenerateResponse));
+      return json(checked.body);
     }
+    const { issues, kinds } = checked;
     for (const k of kinds) await stat(`vf_${k}`);
     if (r.attempt < MAX_ATTEMPTS) {
       const next = r.attempt + 1;

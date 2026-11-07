@@ -9,7 +9,7 @@ import { CardView } from "../app/CardView";
 import { Dialogs } from "../app/Dialogs";
 import { embedStackJson, STACK_TAG_ID } from "../export/exportFile";
 import { loadStackText } from "../model/schema";
-import { Window } from "../app/Window";
+import { ScriptViewer } from "./ScriptViewer";
 import { ws, useWorkspace } from "../app/store";
 
 ws.player = true;
@@ -32,21 +32,6 @@ function saveCopy() {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-function ScriptViewer() {
-  const s = ws.panels.script!;
-  const text = ws.runner!.scriptOf(s.ref);
-  const close = () => {
-    ws.panels.script = null;
-    ws.emit();
-  };
-  return (
-    <Window title={`Script of ${ws.runner!.describe(s.ref)} (read only)`} onClose={close} width={520}>
-      <textarea className="txt" style={{ fontFamily: "VT323, monospace", fontSize: 18, minHeight: 220, whiteSpace: "pre" }} readOnly value={text || "-- This object has no script."} aria-label="Script, read only" />
-      <p className="hint">Want to change it? Import this file into Stackyard to edit it.</p>
-    </Window>
-  );
-}
-
 function Player() {
   const w = useWorkspace();
   if (!w.stack) return <p className="welcome">Loading...</p>;
@@ -62,7 +47,7 @@ function Player() {
       <div className="player-main">
         <CardView ws={w} />
       </div>
-      {w.panels.script && <ScriptViewer />}
+      {w.panels.script && <ScriptViewer hint="Want to change it? Import this file into Stackyard to edit it." />}
       <Dialogs ws={w} />
     </>
   );
