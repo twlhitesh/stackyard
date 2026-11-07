@@ -10,6 +10,7 @@ import type { Background, Button, Card, Field, ObjectRef, Part, Stack } from "..
 
 export const MAX_STATEMENTS = 1_000_000;
 export const MAX_DEPTH = 256;
+export const PROP_NAMES = ["name", "shortname", "id", "number", "script", "visible", "enabled", "hilite", "highlight", "autohilite", "showname", "family", "locktext", "sharedtext", "style", "textfont", "textsize", "textstyle", "left", "top", "width", "height", "loc", "location", "rect", "rectangle", "itemdelimiter"];
 
 export interface Frame {
   me: ObjectRef;
@@ -35,6 +36,8 @@ export class Runner {
   backStack: number[] = [];
   pendingEffect: { effect: string; speed: string } | null = null;
   lastFind: { text: string; cardId: number; partId: number; end: number } | null = null;
+  /** Lower in the Validator so a dry run cannot take long. */
+  statementLimit = MAX_STATEMENTS;
   private locked = 0;
   private depth = 0;
   private statements = 0;
@@ -163,7 +166,7 @@ export class Runner {
   private async step(frame: Frame, line: number): Promise<void> {
     frame.line = line;
     if (this.stopFlag) throw new HyperTalkError("Stopped.", line, this.describe(frame.me), frame.handler, true);
-    if (++this.statements > MAX_STATEMENTS) throw new HyperTalkError("This script ran too long, so I stopped it.", line, this.describe(frame.me), frame.handler, true);
+    if (++this.statements > this.statementLimit) throw new HyperTalkError("This script ran too long, so I stopped it.", line, this.describe(frame.me), frame.handler, true);
     if (this.statements % 200 === 0) await this.host.tick();
   }
 
