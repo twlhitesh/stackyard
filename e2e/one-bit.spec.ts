@@ -1,0 +1,104 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The look is 1-bit. This checks the drawn result in a real browser: the colors the browser computes for every
+// element, and every pixel of every canvas. (Letters are drawn by the browser's text engine, which may smooth edges; that is not checked.)
+
+async function strayColors(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const ok = new Set(["rgb(0, 0, 0)", "rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"]);
+    const bad: string[] = [];
+    const name = (el: Element) => `${el.tagName.toLowerCase()}.${(el.getAttribute("class") ?? "").split(" ")[0]}`;
+    for (const el of document.querySelectorAll("body, body *")) {
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+      const cs = getComputedStyle(el);
+      const check = (what: string, value: string) => ok.has(value) || bad.push(`${name(el)} ${what} ${value}`);
+      check("color", cs.color);
+      check("background", cs.backgroundColor);
+      for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+        if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== "none") check(`border-${side}`, cs[`border${side}Color`]);
+      }
+      if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) check("outline", cs.outlineColor);
+      if (cs.opacity !== "1") bad.push(`${name(el)} opacity ${cs.opacity}`);
+      if (cs.boxShadow !== "none") for (const c of cs.boxShadow.match(/rgba?\([^)]*\)/g) ?? []) check("shadow", c);
+      if ((el as HTMLInputElement).placeholder) check("placeholder", getComputedStyle(el, "::placeholder").color);
+    }
+    return [...new Set(bad)];
+  });
+}
+
+async function strayPixels(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bad: string[] = [];
+    document.querySelectorAll("canvas").forEach((c, i) => {
+      if (!c.width || !c.height) return;
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let gray = 0;
+      for (let p = 0; p < d.length; p += 4) {
+        const a = d[p + 3]!;
+        if (a === 0) continue;
+        const v = d[p]!;
+        if (a !== 255 || d[p + 1] !== v || d[p + 2] !== v || (v !== 0 && v !== 255)) gray++;
+      }
+      if (gray) bad.push(`canvas ${i} (${c.width}x${c.height}) has ${gray} pixels that are not black or white`);
+    });
+    return bad;
+  });
+}
+
+test("the first screen, the stacks window and every sample use only black and white", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
+  expect(await strayColors(page)).toEqual([]);
+  for (const name of [/Welcome/, /Haunted House/, /Planet Flashcards/, /Recipe Box/, /How Stackyard Was Built/]) {
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator(".card-frame")).toBeVisible();
+    expect(await strayColors(page), String(name)).toEqual([]);
+    expect(await strayPixels(page), String(name)).toEqual([]);
+    await page.keyboard.press("Control+o");
+    await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
+  }
+});
+
+test("author mode, a hidden part, windows with boxes and sliders use only black and white", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Haunted House/ }).click();
+  await page.getByRole("button", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Author" }).click();
+  // a hidden part shows as a dotted outline, never as see-through gray
+  await page.getByRole("button", { name: "Enter" }).dblclick();
+  await expect(page.getByRole("dialog", { name: /Button info/ })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Visible" }).uncheck();
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(page.locator(".part.ghost")).toHaveCount(1);
+  expect(await strayColors(page)).toEqual([]);
+  await page.getByRole("button", { name: "Picture" }).click();
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 120;
+    c.height = 80;
+    const g = c.getContext("2d")!;
+    const grad = g.createLinearGradient(0, 0, 120, 80);
+    grad.addColorStop(0, "#303030");
+    grad.addColorStop(1, "#e0e0e0");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 120, 80);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  await page.getByLabel("Choose a picture").setInputFiles({ name: "t.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.getByRole("img", { name: /Preview of the black and white picture/ })).toBeVisible();
+  expect(await strayColors(page)).toEqual([]);
+  expect(await strayPixels(page)).toEqual([]); // the dithered preview is pure black and white
+});
+
+test("the AI window, its disabled button and its hints use only black and white", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Close Stacks" }).click();
+  await page.getByRole("button", { name: "AI", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Make a stack with AI..." }).click();
+  const make = page.getByRole("dialog", { name: "Make a stack with AI" });
+  await expect(make.getByRole("button", { name: "Make it" })).toBeDisabled();
+  expect(await strayColors(page)).toEqual([]);
+  await make.getByRole("checkbox", { name: /I am 18 or older/ }).check();
+  expect(await strayColors(page)).toEqual([]);
+});
