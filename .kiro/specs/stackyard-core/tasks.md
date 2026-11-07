@@ -23,7 +23,7 @@ Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 2
   - [x] 3.1 Types, ids, schema validation, limits (10.1-10.3, 10.9-10.11)
   - [x] 3.2 Field text per card and sharedText (10.4)
   - [x] 3.3 Change sets (19.4)
-    - [ ]* 3.3.1 Property tests for isolation of untouched objects (an example test exists in tests/ai.test.ts)
+    - [x]* 3.3.1 Property tests for isolation of untouched objects (an example test exists in tests/ai.test.ts)
   - [x]* 3.4 Property test: save/load round-trip (10.9)
 - [x] 4. Validator (20.1-20.3, 20.7, 18.6)
 - [x] 5. Runtime UI
@@ -36,10 +36,10 @@ Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 2
   - [x] 5.7 Undo and redo (17.1-17.4)
   - [x] 5.8 Atkinson dithering and picture import (14.1-14.5)
   - [x] 5.9 Settings: effects, sound (30.5, 30.8)
-  - [ ] 5.10 Unit tests for the Atkinson dither and for undo/redo (17.3)
+  - [x] 5.10 Unit tests for the Atkinson dither and for undo/redo (17.3)
 - [x] 6. Sample stacks (27.1-27.5)
   - [x] 6.1 Welcome, Planet Flashcards, Recipe Box, Haunted House
-  - [ ]* 6.2 How Stackyard Was Built (34)
+  - [x]* 6.2 How Stackyard Was Built (34)
 - [x] 7. Export and import (25.1-25.8, 26.1-26.4)
 - [x] 8. AI function
   - [x] 8.1 Provider interface, Gemini provider, model fallback (21.2-21.4)
@@ -59,8 +59,8 @@ Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 2
   - [x] 12.1 vercel.json, .env.example, judge-code script, secret scan test (31.5)
   - [ ] 12.2 Deploy, add Upstash, set the judge code, run the demo path against the live URL
   - [ ] 12.3 Daily uptime check until Jan 29, 2027 (31.4)
-- [ ]* 13. Play links (32)
-- [ ]* 14. Explain script and Fix it (33)
+- [x]* 13. Play links (32)
+- [x]* 14. Explain script and Fix it (33)
 - [ ] 15. Final: demo path rehearsal, video, write-up evidence
   - [x] 15.1 Hooks: verify-on-stop, reference-drift, guard-secrets, build-log
   - [x] 15.2 docs/build-log.md started

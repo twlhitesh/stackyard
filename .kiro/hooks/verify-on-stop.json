@@ -4,10 +4,10 @@
     {
       "name": "Typecheck and test after every agent turn",
       "trigger": "Stop",
-      "description": "Catches a broken build or a failing test right when the agent stops, so nothing is left half-working.",
+      "description": "Runs the typecheck and the unit tests when the agent stops. A wrapper script uses the project's own node_modules and writes test-results/hook-verify.log with the environment, so a failure can be diagnosed.",
       "action": {
         "type": "command",
-        "command": "npx tsc --noEmit && npx vitest --run",
+        "command": "node .kiro/hooks/scripts/verify.mjs",
         "timeout": 180
       }
     }
