@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Write an honest build-log entry after each spec task",
+      "trigger": "PostTaskExec",
+      "description": "Collects the evidence for the Kiro write-up while building: what each task did, which Kiro feature helped, and what went wrong.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. Append a short entry to docs/build-log.md (create the file with a heading if it does not exist): today's date, the task name, which Kiro features were used for it (spec, steering, hook, property-based test, MCP, vibe chat), what a test or hook caught or what failed, and one honest sentence on anything that did not work the first time. Do not exaggerate. If a hook did not fire, say so."
+      }
+    }
+  ]
+}

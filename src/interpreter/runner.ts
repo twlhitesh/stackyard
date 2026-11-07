@@ -1,11 +1,11 @@
 // Runs HyperTalk handlers against a stack. Pure TypeScript: all side effects go through the Host.
 
 import type { Expr, Handler, ObjRef, Script, Stmt } from "./ast";
-import { parseScript, parseStatements } from "./parser";
+import { parseExpression, parseScript, parseStatements } from "./parser";
 import { arithNum, asBool, compareValues, fmtBool, fmtNum, HyperTalkError, MAX_VALUE_CHARS, toNum } from "./values";
 import { countChunks, getChunk, ordinalIndex, putChunk } from "./chunks";
 import { callBuiltin } from "./builtins";
-import type { Host } from "./host";
+import { SOUND_NAMES, type Host } from "./host";
 import type { Background, Button, Card, Field, ObjectRef, Part, Stack } from "../model/types";
 
 export const MAX_STATEMENTS = 1_000_000;
@@ -246,7 +246,6 @@ export class Runner {
         return { ok: true };
       }
       // A bare expression such as `2 + 2` shows its value.
-      const { parseExpression } = await import("./parser");
       const e = parseExpression(trimmed);
       if (e) {
         const v = await this.evalExpr(e, frame);
@@ -323,7 +322,6 @@ export class Runner {
       }
       case "play": {
         const name = (await this.evalExpr(s.sound, f)).toLowerCase();
-        const { SOUND_NAMES } = await import("./host");
         if (!SOUND_NAMES.includes(name)) throw this.err(`I don't have a sound called "${name}". The sounds are: ${SOUND_NAMES.join(", ")}.`, f);
         await this.host.play(name);
         return;

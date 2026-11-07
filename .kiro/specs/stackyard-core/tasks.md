@@ -1,59 +1,67 @@
 # Implementation Plan: stackyard-core
 
-Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 25, 27, 28, 31). Each task ends with passing tests.
+Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 25, 27, 28, 31). Each task ends with passing tests. Status as of Nov 7, 2026.
 
-- [ ] 1. Project setup
+- [x] 1. Project setup
   - [x] 1.1 Vite + React + TypeScript + Vitest + fast-check, MIT license, .gitignore (Requirement 31.6)
-  - [ ] 1.2 README skeleton with criteria-to-evidence map and asset license list (31.6, 28.4)
-- [ ] 2. Interpreter core (pure TypeScript)
-  - [ ] 2.1 Lexer and AST (1.2, 1.4)
-  - [ ] 2.2 Parser with plain-English errors (1.1, 1.3, 1.5, 1.6)
-    - [ ]* 2.2.1 Property test: parser never throws and finishes in 1 second (1.6)
-  - [ ] 2.3 Formatter (2.1-2.5)
-    - [ ]* 2.3.1 Property tests: round-trip and idempotence (2.3, 2.4)
-  - [ ] 2.4 Values, operators, number formatting (4.1-4.7)
-  - [ ] 2.5 Chunks and containers (5.1-5.7)
-    - [ ]* 2.5.1 Property tests: chunk put/get and item join (5.6, 5.7)
-  - [ ] 2.6 Evaluator: handlers, control flow, variables, message path (3.1-3.8, 6.1-6.6)
-  - [ ] 2.7 Commands: go, find, visual effect, answer, ask, beep, play, wait, lock screen (7.1-7.10)
-  - [ ] 2.8 Sandbox limits and Stop (8.1-8.9)
-  - [ ] 2.9 Language_Reference generated from definitions (9.1-9.3, 9.6)
-  - [ ] 2.10 Error hygiene test (16.3)
-- [ ] 3. Stack model
-  - [ ] 3.1 Types, ids, schema validation, limits (10.1-10.3, 10.9-10.11)
-  - [ ] 3.2 Field text per card and sharedText (10.4)
-  - [ ] 3.3 Change sets with inverse (19.4, 19.5, 17.3)
-    - [ ]* 3.3.1 Property tests: isolation and undo
-  - [ ]* 3.4 Property test: save/load round-trip (10.9)
-- [ ] 4. Validator (20.1-20.3, 20.7, 18.6)
-- [ ] 5. Runtime UI
-  - [ ] 5.1 1-bit look: menu bar, windows, dialogs, patterns, scaling (28.1-28.3)
-  - [ ] 5.2 Browse_Mode card view, clicks, keys, focus, dialogs, effects (11.1-11.6, 7.4, 30.3-30.5)
-  - [ ] 5.3 Message box (12.1-12.5)
-  - [ ] 5.4 Script editor, error markers, open-script shortcuts (15.1-15.9, 16.1-16.2)
-  - [ ] 5.5 Stack_Library and autosave (10.5-10.8)
-  - [ ] 5.6 Author_Mode: parts, info dialog, cards, backgrounds (13.1-13.8)
-  - [ ] 5.7 Undo and redo (17.1-17.4)
-  - [ ] 5.8 Atkinson dithering and picture import (14.1-14.5)
-  - [ ] 5.9 Settings: effects, sound (30.5, 30.8)
-- [ ] 6. Sample stacks (27.1-27.5)
-  - [ ] 6.1 Welcome, Planet Flashcards, Recipe Box, Haunted House
+  - [x] 1.2 README with criteria-to-evidence map and asset license list (31.6, 28.4)
+- [x] 2. Interpreter core (pure TypeScript)
+  - [x] 2.1 Lexer and AST (1.2, 1.4)
+  - [x] 2.2 Parser with plain-English errors (1.1, 1.3, 1.5, 1.6)
+    - [x]* 2.2.1 Property test: parser never throws and finishes in 1 second (1.6)
+  - [x] 2.3 Formatter (2.1-2.5)
+    - [x]* 2.3.1 Property tests: round-trip and idempotence (2.3, 2.4)
+  - [x] 2.4 Values, operators, number formatting (4.1-4.7)
+  - [x] 2.5 Chunks and containers (5.1-5.7)
+    - [x]* 2.5.1 Property tests: chunk put/get and item join (5.6, 5.7)
+  - [x] 2.6 Evaluator: handlers, control flow, variables, message path (3.1-3.8, 6.1-6.6)
+  - [x] 2.7 Commands: go, find, visual effect, answer, ask, beep, play, wait, lock screen (7.1-7.10)
+  - [x] 2.8 Sandbox limits and Stop (8.1-8.9)
+  - [x] 2.9 Language_Reference generated from definitions (9.1-9.3, 9.6)
+  - [x] 2.10 Error hygiene test (16.3)
+- [x] 3. Stack model
+  - [x] 3.1 Types, ids, schema validation, limits (10.1-10.3, 10.9-10.11)
+  - [x] 3.2 Field text per card and sharedText (10.4)
+  - [x] 3.3 Change sets (19.4)
+    - [ ]* 3.3.1 Property tests for isolation of untouched objects (an example test exists in tests/ai.test.ts)
+  - [x]* 3.4 Property test: save/load round-trip (10.9)
+- [x] 4. Validator (20.1-20.3, 20.7, 18.6)
+- [x] 5. Runtime UI
+  - [x] 5.1 1-bit look: menu bar, windows, dialogs, patterns, scaling (28.1-28.3)
+  - [x] 5.2 Browse_Mode card view, clicks, keys, focus, dialogs, effects (11.1-11.6, 7.4, 30.3-30.5)
+  - [x] 5.3 Message box (12.1-12.5)
+  - [x] 5.4 Script editor, error markers, open-script shortcuts (15.1-15.9, 16.1-16.2)
+  - [x] 5.5 Stack_Library and autosave (10.5-10.8)
+  - [x] 5.6 Author_Mode: parts, info dialog, cards, backgrounds (13.1-13.8)
+  - [x] 5.7 Undo and redo (17.1-17.4)
+  - [x] 5.8 Atkinson dithering and picture import (14.1-14.5)
+  - [x] 5.9 Settings: effects, sound (30.5, 30.8)
+  - [ ] 5.10 Unit tests for the Atkinson dither and for undo/redo (17.3)
+- [x] 6. Sample stacks (27.1-27.5)
+  - [x] 6.1 Welcome, Planet Flashcards, Recipe Box, Haunted House
   - [ ]* 6.2 How Stackyard Was Built (34)
-- [ ] 7. Export and import (25.1-25.8, 26.1-26.4)
-- [ ] 8. AI function
-  - [ ] 8.1 Provider interface, Gemini provider, model fallback (21.2-21.4)
-  - [ ] 8.2 Input schema, origin check, error hygiene, timeouts (21.7-21.9)
-  - [ ] 8.3 Retry loop with shared Validator (20.4-20.6)
-  - [ ] 8.4 Prompts using the Language_Reference (18.5, 9.5)
-  - [ ] 8.5 Visitor limits, judge code, reserve, region rule (22.4-22.9)
-  - [ ] 8.6 Aggregate stats and status endpoint (23.3, 31.3)
-- [ ] 9. AI client UI
-  - [ ] 9.1 Adult confirmation, free-tier notice, create flow with stages and cancel (18.1-18.4, 22.1-22.3)
-  - [ ] 9.2 Change flow with diff view (19.1-19.7)
-  - [ ] 9.3 Unavailable states and judge code dialog (22.8, 22.10, 24.1-24.3)
-- [ ] 10. Accessibility pass (30.1-30.8)
-- [ ] 11. Touch and platforms (29.1-29.4)
+- [x] 7. Export and import (25.1-25.8, 26.1-26.4)
+- [x] 8. AI function
+  - [x] 8.1 Provider interface, Gemini provider, model fallback (21.2-21.4)
+  - [x] 8.2 Input schema, origin check, error hygiene, timeouts (21.7-21.9)
+  - [x] 8.3 Retry loop with shared Validator (20.4-20.6)
+  - [x] 8.4 Prompts using the Language_Reference (18.5, 9.5)
+  - [x] 8.5 Visitor limits, judge code, reserve, region rule (22.4-22.9)
+  - [x] 8.6 Aggregate stats and status endpoint (23.3, 31.3)
+  - [ ] 8.7 Run against the real Gemini API and tune the prompt (needs an API key)
+- [x] 9. AI client UI
+  - [x] 9.1 Adult confirmation, free-tier notice, create flow with stages and cancel (18.1-18.4, 22.1-22.3)
+  - [x] 9.2 Change flow with diff view (19.1-19.7)
+  - [x] 9.3 Unavailable states and judge code dialog (22.8, 22.10, 24.1-24.3)
+- [x] 10. Accessibility pass (30.1-30.8): axe-core on main screens, keyboard-only test
+- [ ] 11. Touch and platforms (29.1-29.4): layout checked in a phone-sized browser; needs a test on real iOS Safari and Android Chrome
 - [ ] 12. Deployment, secret scan, uptime check (31.1-31.5)
+  - [x] 12.1 vercel.json, .env.example, judge-code script, secret scan test (31.5)
+  - [ ] 12.2 Deploy, add Upstash, set the judge code, run the demo path against the live URL
+  - [ ] 12.3 Daily uptime check until Jan 29, 2027 (31.4)
 - [ ]* 13. Play links (32)
 - [ ]* 14. Explain script and Fix it (33)
-- [ ] 15. Final: demo path rehearsal, README, write-up evidence
+- [ ] 15. Final: demo path rehearsal, video, write-up evidence
+  - [x] 15.1 Hooks: verify-on-stop, reference-drift, guard-secrets, build-log
+  - [x] 15.2 docs/build-log.md started
+  - [ ] 15.3 MCP server spec (second spec)

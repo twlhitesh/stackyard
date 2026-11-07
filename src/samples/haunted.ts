@@ -38,7 +38,7 @@ function ghost(b: Bitmap, x: number, y: number): void {
 
 export function hauntedHouse(): Stack {
   const s = build("Haunted House", 'on openStack\n  -- start the game with an empty bag\n  put empty into field "Inventory"\nend openStack');
-  s.bgField("Bag", 372, 268, 132, 20, "In your bag:", { style: "transparent", size: 13, shared: true });
+  s.bgField("Bag", 372, 268, 132, 20, "In your bag:", { style: "opaque", size: 13, shared: true });
   s.bgField("Inventory", 372, 288, 132, 48, "", { shared: true, size: 13 });
 
   const gate = new Bitmap();

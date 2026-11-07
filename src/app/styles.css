@@ -82,10 +82,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .handle.se { right: -5px; bottom: -5px; cursor: nwse-resize; }
 .handle.e { right: -5px; top: 50%; margin-top: -4px; cursor: ew-resize; }
 .handle.s { bottom: -5px; left: 50%; margin-left: -4px; cursor: ns-resize; }
-.palette { position: fixed; left: 10px; top: 40px; width: 74px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); z-index: 40; }
+.palette { position: fixed; left: 10px; top: 40px; width: 112px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); z-index: 40; }
 .palette .win-title { font-size: 12px; }
 .palette .tools { display: grid; grid-template-columns: 1fr 1fr; }
-.palette .tools button { height: 34px; border: 1px solid var(--ink); background: var(--paper); font-size: 12px; padding: 0; }
+.palette .tools button { height: 34px; border: 1px solid var(--ink); background: var(--paper); font-size: 13px; padding: 0; white-space: nowrap; }
 .palette .tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* ---- windows ---- */
@@ -154,3 +154,12 @@ textarea.txt { resize: vertical; min-height: 80px; }
 .card-frame[data-fx="scroll down"] .card-content { animation: fx-wipe-down var(--fx-ms, 400ms) steps(16) both; }
 .card-frame[data-fx="barn door close"] .card-content, .card-frame[data-fx="iris close"] .card-content, .card-frame[data-fx="zoom close"] .card-content { animation: fx-dissolve var(--fx-ms, 500ms) steps(8) both; }
 .card-content { position: absolute; inset: 0; }
+
+@media (max-width: 720px) {
+  .menubar { overflow-x: auto; overflow-y: hidden; }
+  .menubar .brand, .menubar .status { display: none; }
+  .menu { flex: none; }
+  .menu-list { position: fixed; top: 26px; left: 0; right: 0; max-width: 100vw; }
+  .palette { left: auto; right: 6px; top: auto; bottom: 6px; width: 220px; }
+  .palette .tools { grid-template-columns: repeat(4, 1fr); }
+}

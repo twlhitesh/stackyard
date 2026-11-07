@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 /** In development, serve /api/* with the same handlers Vercel runs in production. */
-function devApi(env: Record<string, string>): Plugin {
+function devApi(): Plugin {
   return {
     name: "stackyard-dev-api",
     apply: "serve",
@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
   // the API handlers read process.env, so make .env.local visible to them in development
   for (const [k, v] of Object.entries(env)) if (process.env[k] === undefined) process.env[k] = v;
   return {
-    plugins: [react(), devApi(env)],
+    plugins: [react(), devApi()],
     test: { include: ["tests/**/*.test.ts", "src/**/*.test.ts"] },
   };
 });

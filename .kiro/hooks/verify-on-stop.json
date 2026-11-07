@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck and test after every agent turn",
+      "trigger": "Stop",
+      "description": "Catches a broken build or a failing test right when the agent stops, so nothing is left half-working.",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit && npx vitest --run",
+        "timeout": 180
+      }
+    }
+  ]
+}
