@@ -42,9 +42,11 @@ const ON_CARD = { w: 24, h: 18 };
 
 async function openSample(page: Page, name: RegExp) {
   await page.goto("/");
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
+  await page.getByRole("button", { name: "All stacks..." }).tap();
   await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
   await fitsScreenWindow(page);
-  await page.getByRole("button", { name }).tap();
+  await page.getByRole("dialog", { name: "Stacks" }).getByRole("button", { name }).first().tap();
 }
 
 async function fitsScreenWindow(page: Page) {

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { AiWindows } from "./AiWindows";
+import { Capsule } from "./Capsule";
 import { CardOverview } from "./CardOverview";
 import { CardView } from "./CardView";
 import { Dialogs } from "./Dialogs";
@@ -86,6 +87,7 @@ export function App() {
   return (
     <>
       <MenuBar ws={w} />
+      <Capsule ws={w} />
       {w.stack && w.card ? (
         <CardView ws={w} />
       ) : (

@@ -430,7 +430,7 @@ The 3-minute demo video depends on Requirements 1, 3, 4, 5, 6, 7, 10, 11, 14, 15
 
 #### Acceptance Criteria
 
-1. THE Stackyard SHALL draw the card area and its own interface using only black (#000000) and white (#FFFFFF), with dither patterns for shades of gray, apart from text anti-aliasing added by the browser.
+1. THE Stackyard SHALL draw every card, and everything a stack's scripts can show on a card, using only black (#000000) and white (#FFFFFF), with dither patterns for shades of gray, apart from text anti-aliasing added by the browser. The app frame around the cards (menu bar, windows, dialogs, the desk, the status capsule and Pip) MAY use the Stackyard palette defined in `src/app/palette.ts`, and its text SHALL meet WCAG 2.2 AA contrast. (Revised Nov 7, 2026 at the builder's request: a warmer, more premium frame, while the cards stay 1-bit.)
 2. THE Stackyard SHALL style its interface after desktop software of the late 1980s: a menu bar, a tool palette, a pattern palette, windows with striped title bars and dialogs with double borders.
 3. WHEN the window is large enough, THE Stackyard SHALL scale the card by a whole number (1x, 2x or 3x) with nearest-neighbor scaling, so that pixels stay crisp.
 4. THE Stackyard SHALL use only fonts, icons, cursors and sounds that are original to the project or have licenses that allow redistribution and embedding, and the README SHALL list each one with its license.
@@ -503,3 +503,30 @@ The 3-minute demo video depends on Requirements 1, 3, 4, 5, 6, 7, 10, 11, 14, 15
 
 1. THE Stackyard SHALL ship a sample stack, "How Stackyard Was Built", with one card for each Kiro feature used in the project, summarizing what the feature did and naming the repository files that show it.
 2. THE Validator SHALL accept this stack in the automated tests, as for the other sample stacks.
+
+### Requirement 35: Status capsule
+
+**User Story:** As a person using Stackyard, I want one calm place that tells me what is happening right now, so that I always know whether a script is running, the AI is working or my stack is saved.
+
+#### Acceptance Criteria
+
+1. THE Stackyard SHALL show a status capsule that hangs from the middle of the menu bar and never covers the card or the menus.
+2. WHILE nothing is happening, THE status capsule SHALL stay small and show the stack name, the card number and the number of cards, and whether the stack is saved.
+3. WHILE an AI request runs, THE status capsule SHALL grow and show the request's current step.
+4. WHILE a Run has been active for more than 500 milliseconds, THE status capsule SHALL grow and offer a Stop button that stops the Run as in Requirement 8.8.
+5. WHEN the card changes, a sound plays, `find` ends, an undo or redo happens, the mode changes, or a script error stops a Run, THE status capsule SHALL show a short message for about 1 to 3 seconds and then return to its small state.
+6. WHILE the stack cannot be saved in the browser, THE status capsule SHALL keep a warning visible.
+7. THE status capsule SHALL announce AI steps, a running script, errors and save warnings to screen readers, and SHALL NOT repeat card changes, which the card view already announces.
+8. WHEN a person activates the small capsule, THE Stackyard SHALL open the card overview.
+9. THE status capsule SHALL NOT be named "Dynamic Island" or use any other Apple name, in the app, the code or the documentation.
+
+### Requirement 36: Pip and the illustrations
+
+**User Story:** As a first-time visitor, I want a friendly, polished welcome, so that Stackyard feels like a finished product made with care.
+
+#### Acceptance Criteria
+
+1. THE Stackyard SHALL use Pip, an original pixel-art character (an index card with a face), on the first screen, in the status capsule, while the AI works and in the script error dialog, with moods that match the moment.
+2. THE first screen SHALL show an original illustration and one tile per sample stack that opens it in one click.
+3. THE Stackyard SHALL draw all characters, icons and illustrations from code or text grids in the repository, with no images from other sources.
+4. WHERE the system requests reduced motion, THE Stackyard SHALL not animate Pip, the illustration or the capsule.

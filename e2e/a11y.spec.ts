@@ -9,7 +9,7 @@ async function serious(page: Page, label: string) {
 
 test("main screens have no serious accessibility problems (30.1)", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
   await serious(page, "stacks window");
 
   await page.getByRole("button", { name: /Haunted House/ }).click();

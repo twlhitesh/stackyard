@@ -16,7 +16,7 @@ Stackyard brings back HyperCard (Apple, 1987 to 2004) with an AI co-author. You 
 - Everything except AI generation works without the AI: sample stacks, editing, running and export.
 - Scripts run sandboxed. They can't reach the page, the network or storage beyond the stack's own data. Treat AI output and imported stacks as untrusted input.
 - The AI API key lives only in the server-side function, never in client code or the repo.
-- Look: 1-bit black and white in the style of a 1980s Mac (System 6), 512x342 cards. Use free lookalike fonts and original icons and sounds.
+- Look: every card is 1-bit black and white in the style of late-1980s desktop software, 512x342. The app frame around the cards uses a warm palette (cream, warm ink, night plum, pumpkin, lantern yellow; see src/app/palette.ts), soft depth and original pixel characters: Pip, an index card with a face, is the guide. A status capsule hangs from the menu bar. Free lookalike fonts, original icons, art and sounds only. Never call the capsule a "Dynamic Island" (an Apple trademark).
 
 ## AI provider
 - Gemini API behind one serverless function. Try Gemini 3.8 Flash first and fall back to Gemini 3.5 Flash-Lite on quota errors.

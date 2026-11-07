@@ -78,6 +78,7 @@ class BrowserHost implements Host {
   }
   async play(sound: string): Promise<void> {
     if (!this.ws.settings.sound) return;
+    this.ws.flash("sound", sound, 1200);
     await playSound(sound);
   }
   wait(ms: number): Promise<void> {
@@ -108,10 +109,14 @@ class BrowserHost implements Host {
     this.ws.findMatch = null;
     if (!this.ws.locked) this.ws.applyEffect();
     this.ws.cardAnnouncement = "";
+    const s = this.ws.stack;
+    const i = s ? s.cards.findIndex((c) => c.id === cardId) : -1;
+    if (s && i >= 0) this.ws.flash("card", `${s.cards[i]!.name || `Card ${i + 1}`}, ${i + 1} of ${s.cards.length}`, 1600);
     this.ws.emit();
   }
   showFind(match: FindMatch | null): void {
     this.ws.findMatch = match;
+    this.ws.flash("find", match ? "Found it" : "Not found", 1800);
     if (match) setTimeout(() => {
       if (this.ws.findMatch === match) {
         this.ws.findMatch = null;
@@ -128,6 +133,13 @@ class BrowserHost implements Host {
   stackChanged(): void {
     this.ws.dirty();
   }
+}
+
+/** A short message for the status capsule. It goes away by itself. */
+export interface Notice {
+  kind: "card" | "find" | "sound" | "mode" | "undo" | "error" | "saved" | "info";
+  text: string;
+  id: number;
 }
 
 export class Workspace {
@@ -157,6 +169,12 @@ export class Workspace {
   saved: "saved" | "saving" | "unsaved-memory" = "saved";
   changedParts = new Set<number>();
   cardAnnouncement = "";
+  /** What the status capsule is showing for a moment (Requirement 35). */
+  notice: Notice | null = null;
+  /** The current step of an AI request, or empty when no AI request is running. */
+  aiStage = "";
+  private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+  private noticeId = 0;
   settings = { effects: true, sound: true };
   cancels = new Set<() => void>();
   private running = 0;
@@ -211,6 +229,25 @@ export class Workspace {
     this.fx = p && this.settings.effects && p.effect !== "plain" ? { ...p, key: ++this.fxCounter } : null;
   }
 
+  /** Show a short message in the status capsule for ms milliseconds. */
+  flash(kind: Notice["kind"], text: string, ms = 2200): void {
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    const notice = { kind, text: text.slice(0, 120), id: ++this.noticeId };
+    this.notice = notice;
+    this.noticeTimer = setTimeout(() => {
+      if (this.notice === notice) {
+        this.notice = null;
+        this.emit();
+      }
+    }, ms);
+    this.emit();
+  }
+
+  setAiStage(stage: string): void {
+    this.aiStage = stage;
+    this.emit();
+  }
+
   // ---- dialogs ----
   openDialog(d: DialogState, onCancel?: () => void): void {
     this.dialog = d;
@@ -247,8 +284,7 @@ export class Workspace {
   // ---- running scripts ----
   async send(msg: string, to: ObjectRef, args: string[] = []): Promise<void> {
     if (!this.runner) return;
-    this.running++;
-    if (this.running === 1) this.busyTimer = setTimeout(() => ((this.busy = true), this.emit()), 500);
+    this.beginRun();
     try {
       await this.runner.run(msg, to, args);
     } catch (e) {
@@ -256,23 +292,34 @@ export class Workspace {
         if (!(e.stopped && e.message === "Stopped.")) this.showError(e);
       } else throw e;
     } finally {
-      this.running--;
-      if (this.running === 0) {
-        if (this.busyTimer) clearTimeout(this.busyTimer);
-        this.busy = false;
-        this.locked = false;
-      }
-      this.emit();
+      this.endRun();
     }
   }
 
+  /** A Run is starting. After 500 ms the capsule shows that it is busy, with Stop (Requirement 8.9). */
+  private beginRun(): void {
+    this.running++;
+    if (this.running === 1) this.busyTimer = setTimeout(() => ((this.busy = true), this.emit()), 500);
+  }
+
+  private endRun(): void {
+    this.running--;
+    if (this.running === 0) {
+      if (this.busyTimer) clearTimeout(this.busyTimer);
+      this.busy = false;
+      this.locked = false;
+    }
+    this.emit();
+  }
+
   showError(e: HyperTalkError): void {
+    this.flash("error", "A script stopped", 2600);
     this.openDialog({ kind: "error", error: { message: e.message, objectName: e.objectName, handlerName: e.handlerName, line: e.line, ref: e.ref } });
   }
 
   async runLine(text: string): Promise<void> {
     if (!this.runner) return;
-    this.running++;
+    this.beginRun();
     try {
       const r = await this.runner.runMessageBox(text);
       if (!r.ok) {
@@ -283,8 +330,7 @@ export class Workspace {
       if (e instanceof HyperTalkError && !(e.stopped && e.message === "Stopped.")) this.msgText = e.message;
       else if (!(e instanceof HyperTalkError)) throw e;
     } finally {
-      this.running--;
-      this.emit();
+      this.endRun();
     }
   }
 
@@ -333,8 +379,8 @@ export class Workspace {
   /** Start the app: reopen the last stack, if there is one (Requirement 10.6). */
   start(): void {
     const last = this.library.getLast();
+    // a first visit shows the first screen, which has its own sample tiles
     if (last && this.library.list().some((m) => m.id === last.id)) this.openFromLibrary(last.id);
-    else this.panels.library = true;
     this.emit();
   }
 
@@ -397,12 +443,14 @@ export class Workspace {
     if (prev === undefined || !this.stack) return;
     this.future.push(this.snapshot());
     this.restore(prev);
+    this.flash("undo", "Undone", 1400);
   }
   redo(): void {
     const next = this.future.pop();
     if (next === undefined || !this.stack) return;
     this.past.push(this.snapshot());
     this.restore(next);
+    this.flash("undo", "Redone", 1400);
   }
 
   // ---- parts ----

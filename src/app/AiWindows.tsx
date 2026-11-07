@@ -3,6 +3,7 @@ import type { ChangeEntry } from "../ai/changes";
 import { confirmAdult, fetchStatus, getJudgeCode, isAdultConfirmed, runGeneration, setJudgeCode } from "../ai/client";
 import type { StatusResponse } from "../ai/protocol";
 import type { Workspace } from "./store";
+import { Pip } from "./Sprite";
 import { Window } from "./Window";
 
 const EXAMPLES = ["A flashcard quiz about the planets with a score", "A recipe box with four recipes and a button to find a word", "A choose-your-own-adventure about a lost robot", "A times-table practice game with a score"];
@@ -50,8 +51,9 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
     confirmAdult();
     setError("");
     ctl.current = new AbortController();
-    const res = await runGeneration({ mode, text: text.trim(), stack: mode === "change" ? ws.stack! : undefined, onStage: setStage, signal: ctl.current.signal });
+    const res = await runGeneration({ mode, text: text.trim(), stack: mode === "change" ? ws.stack! : undefined, onStage: (s: string) => (setStage(s), ws.setAiStage(s)), signal: ctl.current.signal });
     setStage("");
+    ws.setAiStage("");
     if (!res.ok) return res.code === "cancelled" ? undefined : setError(res.message);
     if (res.kind === "stack") {
       ws.panels.ai = null;
@@ -98,7 +100,7 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
           <p className="hint">The AI writes plain HyperTalk, then Stackyard tries every button before showing you the result. You can read and change every script.</p>
         </>
       )}
-      {running && <p role="status" aria-live="polite" className="busy">{stage}...</p>}
+      {running && <p role="status" aria-live="polite" className="busy"><Pip mood="think" scale={3} /> <span>{stage}...</span></p>}
       {error && <p role="alert">{error}</p>}
       <div className="win-actions">
         <button className="push" onClick={close}>{running ? "Cancel" : "Close"}</button>

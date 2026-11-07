@@ -29,7 +29,7 @@ async function reopenLibrary(page: Page) {
 
 test("library, samples and card screens", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
   await shot(page, "01-first-screen");
   const samples: [RegExp, string][] = [[/Welcome/, "welcome"], [/Haunted House/, "haunted-house"], [/Planet Flashcards/, "planet-flashcards"], [/Recipe Box/, "recipe-box"], [/How Stackyard Was Built/, "how-stackyard-was-built"]];
   let n = 2;
@@ -87,8 +87,7 @@ test("author mode, editors and info windows", async ({ page }) => {
 
 test("AI windows", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
-  await page.getByRole("button", { name: "Close Stacks" }).click();
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
   await choose(page, "AI", "Make a stack with AI...");
   await shot(page, "30-ai-make-empty");
   const make = page.getByRole("dialog", { name: "Make a stack with AI" });
@@ -163,7 +162,7 @@ test("phone size", async ({ browser }) => {
   const ctx = await browser.newContext({ ...iphone });
   const page = await ctx.newPage();
   await page.goto("http://localhost:5174/");
-  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
   await shot(page, "50-phone-first-screen");
   await page.getByRole("button", { name: /Haunted House/ }).tap();
   await expect(page.locator(".card-frame")).toBeVisible();

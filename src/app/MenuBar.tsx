@@ -167,12 +167,8 @@ export function MenuBar({ ws }: { ws: Workspace }) {
         <Menu key={t} title={t} items={items} openMenu={openMenu} setOpenMenu={setOpenMenu} index={i} count={menus.length} />
       ))}
       <span className="spacer" />
-      <span className="status" aria-live="polite">
-        {ws.busy && <span className="busy">Working... <button className="push" onClick={() => ws.stop()}>Stop</button></span>}
-        {has && <span>{ws.stack!.name}</span>}
-        {has && <span>{ws.saved === "saved" ? "Saved" : ws.saved === "saving" ? "Saving..." : "Not saved"}</span>}
-        {has && <span>{author ? "Author" : "Browse"}</span>}
-      </span>
+      {/* the stack name and the save state now live in the status capsule */}
+      <span className="status">{has && <span className="mode-tag" data-mode={ws.mode}>{author ? "Author" : "Browse"}</span>}</span>
     </nav>
   );
 }

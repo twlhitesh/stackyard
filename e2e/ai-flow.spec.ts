@@ -13,8 +13,7 @@ test("make a stack with the AI, change it, read what changed, and undo it", asyn
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "Stacks" })).toBeVisible();
-  await page.getByRole("button", { name: "Close Stacks" }).click();
+  await expect(page.getByRole("region", { name: "Stackyard" })).toBeVisible();
 
   // the function behind /api is the test one: it is on and needs no key
   const status = await page.request.get("/api/status");
@@ -35,7 +34,7 @@ test("make a stack with the AI, change it, read what changed, and undo it", asyn
   await expect(page.getByRole("dialog", { name: "Make a stack with AI" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Begin", exact: true })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole("group", { name: "Idea" })).toContainText("You asked for: A flashcard quiz about the planets with a score");
-  await expect(page.locator(".menubar .status")).toContainText("Fake Quiz");
+  await expect(page.locator(".capsule")).toContainText("Fake Quiz");
 
   // ---- change it ----
   await choose(page, "AI", "Change this stack with AI...");

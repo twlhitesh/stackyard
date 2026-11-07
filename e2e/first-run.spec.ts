@@ -23,10 +23,9 @@ test("the first screen says what Stackyard is, how to start, what the AI needs, 
   await make.getByRole("button", { name: "Close", exact: true }).click();
 
   // a sample opens from here with the AI cut off completely
-  await page.getByRole("button", { name: "Close Stacks" }).click();
   await first.getByRole("button", { name: "Start the short tour" }).click();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
-  await expect(page.locator(".menubar .status")).toContainText("Welcome");
+  await expect(page.locator(".capsule")).toContainText("Welcome");
 });
 
 test("when the AI cannot be reached the first screen says so and samples still open", async ({ page }) => {
@@ -35,7 +34,6 @@ test("when the AI cannot be reached the first screen says so and samples still o
   await page.goto("/");
   const first = page.getByRole("region", { name: "Stackyard" });
   await expect(first.getByRole("status")).toContainText("I couldn't reach the AI helper. Everything else in Stackyard works.");
-  await page.getByRole("button", { name: "Close Stacks" }).click();
   await first.getByRole("button", { name: "Start the short tour" }).click();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
 });
@@ -43,6 +41,7 @@ test("when the AI cannot be reached the first screen says so and samples still o
 test("the first screen fits a phone-sized window", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByRole("button", { name: "All stacks..." }).click();
   await expect(page.getByRole("dialog", { name: "Stacks" })).toContainText("Pick a sample to start");
   await expect(page.getByRole("dialog", { name: "Stacks" })).toContainText("adults only");
   await page.getByRole("button", { name: "Close Stacks" }).click();

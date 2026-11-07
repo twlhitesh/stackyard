@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Pip } from "./Sprite";
 import type { Workspace } from "./store";
 
 /** Modal shell: moves focus in, keeps it inside, and gives it back afterwards (Requirement 30.6). */
@@ -86,7 +87,7 @@ export function Dialogs({ ws }: { ws: Workspace }) {
     const e = d.error;
     return (
       <Modal label="Script error" onCancel={() => ws.closeDialog()}>
-        <h2>Something went wrong in a script</h2>
+        <div className="dialog-head"><Pip mood="oops" scale={3} /><h2>Something went wrong in a script</h2></div>
         <p>{e.message}</p>
         <p className="hint">{e.objectName}{e.handlerName ? `, in \`${e.handlerName}\`` : ""}{e.line ? `, line ${e.line}` : ""}</p>
         <div className="win-actions">

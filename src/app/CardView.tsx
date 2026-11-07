@@ -14,8 +14,10 @@ function useScale(): [number, React.RefObject<HTMLDivElement | null>] {
     const el = box.current;
     if (!el) return;
     const calc = () => {
-      const w = el.clientWidth - 36;
-      const h = el.clientHeight - 36;
+      // the desk's padding leaves room for the status capsule above the card
+      const cs = getComputedStyle(el);
+      const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const fit = Math.min(w / 516, h / 346);
       setScale(fit >= 1 ? Math.min(3, Math.floor(fit)) : Math.max(0.5, fit));
     };

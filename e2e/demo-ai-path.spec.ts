@@ -14,7 +14,6 @@ test("AI makes a stack, a person changes one word in a script, and the stack sti
 
   // 1. describe an app; the AI (fake) builds it
   await page.goto("/");
-  await page.getByRole("button", { name: "Close Stacks" }).click();
   await choose(page, "AI", "Make a stack with AI...");
   const make = page.getByRole("dialog", { name: "Make a stack with AI" });
   await make.getByRole("textbox").fill("A flashcard quiz about the planets with a score");

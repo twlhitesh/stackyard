@@ -73,3 +73,17 @@ px playwright test: 15 passed, 6 skipped (the screenshots spec, which only runs 
 **A slow test.** In the first full run of the step, the round-trip property in `tests/playLink.test.ts` took 7.8 s (limit 5 s) and failed with a timeout; alone it takes about 1 s (6 runs). I gave it a 30 s limit, like the MCP property tests. The assertions are unchanged.
 **Other changes.** `.gitignore` now ignores `.env.*` except `.env.example`. README counts updated. `.kiro` is not ignored (`git check-ignore -v` printed nothing for `.kiro`, `.kiro/steering`, `.kiro/specs`, `.kiro/hooks`, `.kiro/settings`).
 **Not done:** the lowercase-drive crash was only fixed in the hook script; `npx vitest --run` typed in a lowercase-drive terminal was not tried.
+
+## 2026-11-07 (evening): a warmer frame, Pip, and the status capsule
+
+The builder asked for a more premium feel: illustrations, characters, thoughtful color, and a status pill like the one on phones. Two decisions before any code:
+- **Color only around the cards.** The cards, the samples and exported files stay 1-bit, which is the product's identity. The app frame got a warm palette (cream, warm ink, night plum, pumpkin, lantern yellow) in one file, `src/app/palette.ts`, with CSS variables to match. `.card-frame` resets its own ink and paper to pure black and white. Requirement 28.1 was revised to say exactly this, and Requirements 35 and 36 were added for the capsule and for Pip.
+- **No Apple name.** The pill is called the status capsule everywhere. "Dynamic Island" is an Apple trademark and the hackathon rules forbid Apple trademarks.
+
+What was built: Pip, an original pixel character drawn from text grids (`src/app/Sprite.tsx`) with five moods; a night-yard illustration drawn with SVG shapes (`src/app/Hero.tsx`); sample tiles on the first screen, which now replaces the Stacks window on a first visit; and the capsule (`src/app/Capsule.tsx`), which hangs from the menu bar and grows for AI steps, running scripts (with Stop), sounds, finds, undo, mode changes and errors.
+
+What the tests caught:
+- The old 1-bit tests failed, as they should once color was allowed. They were rewritten to check two separate rules: everything inside a card is pure black and white (computed colors, no transparency, every canvas pixel), and the frame uses only palette colors. A unit test also checks that `styles.css` and `palette.ts` agree.
+- The palette browser test found a color that isn't in the palette, `rgb(138, 111, 52)`. The cause was a `steps(2)` animation drawing a halfway color between lantern yellow and ink on the save dot. It now uses `step-end`, which never blends.
+- Moving the sample buttons onto the first screen gave two buttons with the same name, which broke seven browser tests. The tests now name the tile or the Stacks window they mean.
+- Screenshots showed two things the tests didn't catch: a disabled default button was an empty orange blob (its words were dithered onto a fill that hid them), and the script editor's line numbers ran together on one line ("12345"). Both are fixed.

@@ -65,3 +65,9 @@ Order follows the demo path first (Requirements 1, 3-7, 10, 11, 14, 15, 18-21, 2
   - [x] 15.1 Hooks: verify-on-stop, reference-drift, guard-secrets, build-log
   - [x] 15.2 docs/build-log.md started
   - [ ] 15.3 MCP server spec (second spec)
+
+- [x] 16. Premium frame (Requirements 28.1 revised, 35, 36)
+  - [x] 16.1 Palette for the app frame in src/app/palette.ts and styles.css; cards reset to pure black and white
+  - [x] 16.2 Pip, the pixel guide, and the first-screen illustration and sample tiles
+  - [x] 16.3 Status capsule: idle, AI steps, running script with Stop, notices, save warning
+  - [x] 16.4 Tests: card stays 1-bit, frame uses only the palette, capsule states (unit and browser)

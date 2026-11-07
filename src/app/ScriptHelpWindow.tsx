@@ -30,8 +30,9 @@ export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRe
     setError("");
     setAnswer(null);
     ctl.current = new AbortController();
-    const res = await runScriptHelp({ kind: req.kind, ref: req.ref, script: req.script, problem: req.problem, stack: ws.stack!, onStage: setStage, signal: ctl.current.signal });
+    const res = await runScriptHelp({ kind: req.kind, ref: req.ref, script: req.script, problem: req.problem, stack: ws.stack!, onStage: (s: string) => (setStage(s), ws.setAiStage(s)), signal: ctl.current.signal });
     setStage("");
+    ws.setAiStage("");
     if (!res.ok) return res.code === "cancelled" ? undefined : setError(res.message);
     setAnswer(res);
   }
