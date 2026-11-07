@@ -91,6 +91,18 @@ export function Dialogs({ ws }: { ws: Workspace }) {
         <p className="hint">{e.objectName}{e.handlerName ? `, in \`${e.handlerName}\`` : ""}{e.line ? `, line ${e.line}` : ""}</p>
         <div className="win-actions">
           <button className="push" onClick={() => ws.closeDialog()}>Cancel</button>
+          {e.ref && !ws.player && (
+            <button
+              className="push"
+              onClick={() => {
+                ws.closeDialog();
+                ws.panels.help = { kind: "fix", ref: e.ref!, script: ws.runner!.scriptOf(e.ref!), problem: `${e.message} (${e.objectName}${e.handlerName ? `, in ${e.handlerName}` : ""}${e.line ? `, line ${e.line}` : ""})` };
+                ws.emit();
+              }}
+            >
+              Fix it
+            </button>
+          )}
           {e.ref && (
             <button
               className="push default"

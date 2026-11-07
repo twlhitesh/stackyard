@@ -3,10 +3,13 @@ import { AiWindows } from "./AiWindows";
 import { CardOverview } from "./CardOverview";
 import { CardView } from "./CardView";
 import { Dialogs } from "./Dialogs";
+import { FirstScreen } from "./FirstScreen";
 import { InfoWindow } from "./InfoWindow";
 import { MenuBar } from "./MenuBar";
 import { PictureImport } from "./PictureImport";
+import { PlayLinkWindow } from "./PlayLinkWindow";
 import { ScriptEditor } from "./ScriptEditor";
+import { ScriptHelpWindow } from "./ScriptHelpWindow";
 import { useWorkspace, ws, type Tool } from "./store";
 import { LibraryWindow, MessageBoxWindow, ReferenceWindow } from "./Windows";
 
@@ -86,13 +89,7 @@ export function App() {
       {w.stack && w.card ? (
         <CardView ws={w} />
       ) : (
-        <div className="desktop">
-          <div className="win welcome" style={{ position: "relative", padding: 24 }}>
-            <h1 style={{ margin: "0 0 8px" }}>Stackyard</h1>
-            <p>Stacks of cards that you can read, change and keep. Open a sample to begin.</p>
-            <button className="push default" onClick={() => ((w.panels.library = true), w.emit())}>Open the stacks window</button>
-          </div>
-        </div>
+        <FirstScreen ws={w} />
       )}
       {w.mode === "author" && w.stack && <Palette w={w} />}
       {p.library && <LibraryWindow ws={w} />}
@@ -102,6 +99,8 @@ export function App() {
       {p.info !== null && w.stack && <InfoWindow key={p.info} ws={w} id={p.info} />}
       {p.cards && w.stack && <CardOverview ws={w} />}
       {p.picture && w.stack && <PictureImport ws={w} />}
+      {p.share && w.stack && <PlayLinkWindow ws={w} />}
+      {p.help && w.stack && w.runner && <ScriptHelpWindow key={`${p.help.kind}:${JSON.stringify(p.help.ref)}`} ws={w} req={p.help} />}
       <AiWindows ws={w} />
       <Dialogs ws={w} />
     </>

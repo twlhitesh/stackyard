@@ -8,7 +8,7 @@ import { Window } from "./Window";
 const EXAMPLES = ["A flashcard quiz about the planets with a score", "A recipe box with four recipes and a button to find a word", "A choose-your-own-adventure about a lost robot", "A times-table practice game with a score"];
 const CHANGE_EXAMPLES = ["Add a score counter", "Add a Home button to every card", "Add a new card with a thank-you message", "Make all the buttons bigger"];
 
-function useStatus(): StatusResponse | null | undefined {
+export function useStatus(): StatusResponse | null | undefined {
   const [s, setS] = useState<StatusResponse | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -20,7 +20,7 @@ function useStatus(): StatusResponse | null | undefined {
   return s;
 }
 
-function unavailableText(s: StatusResponse | null | undefined): string {
+export function unavailableText(s: StatusResponse | null | undefined): string {
   if (s === null) return "I couldn't reach the AI helper. Everything else in Stackyard works.";
   if (s?.state === "off") return "The AI helper is turned off right now. Everything else in Stackyard works.";
   if (s?.state === "out_of_quota") return "The AI helper is resting until tomorrow (it resets at midnight Pacific Time). Everything else in Stackyard works. Have an access code? Use AI > I have an access code.";

@@ -67,7 +67,7 @@ function Menu({ title, items, openMenu, setOpenMenu, index, count }: { title: st
                   }}
                 >
                   <span>{it.checked !== undefined ? (it.checked ? "\u2713 " : "\u00a0\u00a0 ") : ""}{it.label}</span>
-                  {it.shortcut && <span>{it.shortcut}</span>}
+                  {it.shortcut && <span className="shortcut">{it.shortcut}</span>}
                 </button>
               </li>
             ),
@@ -100,6 +100,7 @@ export function MenuBar({ ws }: { ws: Workspace }) {
   const file: Item[] = [
     { label: "Stacks...", onSelect: open({ library: true }), shortcut: "Ctrl+O" },
     { label: "Export as one file", disabled: !has, onSelect: () => ws.stack && void downloadStackFile(ws.stack).catch(() => ws.alert("Export failed", "I couldn't build the file. Please try again.")) },
+    { label: "Share a play link...", disabled: !has, onSelect: open({ share: true }) },
     { sep: true, label: "" },
     { label: "Stack info...", disabled: !has, onSelect: open({ info: -3 }) },
   ];

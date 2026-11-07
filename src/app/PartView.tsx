@@ -26,12 +26,12 @@ export function PartView({ ws, part, layer, owner, rect, text, selected, onAutho
   const changed = ws.changedParts.has(part.id);
   const found = ws.findMatch?.partId === part.id && ws.findMatch.cardId === ws.cardId;
   const style: CSSProperties = { left: rect.x, top: rect.y, width: rect.w, height: rect.h, ...textStyle(part) };
-  const cls = ["part", !part.visible && !author ? "hidden" : "", part.script.trim() ? "has-script" : "", selected ? "selected" : "", changed ? "changed" : "", found ? "found" : ""].filter(Boolean).join(" ");
+  const cls = ["part", !part.visible && !author ? "hidden" : "", part.script.trim() ? "has-script" : "", selected ? "selected" : "", changed ? "changed" : "", found ? "found" : "", author && !part.visible ? "ghost" : ""].filter(Boolean).join(" ");
   const label = part.name || `${part.kind} ${part.id}`;
   const opensScript = (e: RPointerEvent | React.MouseEvent) => (e.ctrlKey || e.metaKey) && e.altKey;
 
   const common = {
-    style: author && !part.visible ? { ...style, opacity: 0.4 } : style,
+    style,
     "data-part": part.id,
   };
   const authorProps = author

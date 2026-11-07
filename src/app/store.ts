@@ -39,6 +39,19 @@ export interface Panels {
   stats: boolean;
   picture: boolean;
   changes: ChangeResult | null;
+  /** the "Share a play link" window */
+  share: boolean;
+  /** the "Explain this script" / "Fix it" window */
+  help: ScriptHelpRequest | null;
+}
+
+export interface ScriptHelpRequest {
+  kind: "explain" | "fix";
+  ref: ObjectRef;
+  /** the script as it is now (the editor's text, saved or not) */
+  script: string;
+  /** fix: what went wrong, in the words the person saw */
+  problem: string;
 }
 
 const yieldNow = (): Promise<void> =>
@@ -133,7 +146,7 @@ export class Workspace {
   selection: number | null = null;
   bgEditing = false;
   showScripts = false;
-  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, judge: false, stats: false, picture: false, changes: null };
+  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, judge: false, stats: false, picture: false, changes: null, share: false, help: null };
   dialog: DialogState | null = null;
   msgText = "";
   findMatch: FindMatch | null = null;

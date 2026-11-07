@@ -94,6 +94,11 @@ export function ScriptEditor({ ws, target }: { ws: Workspace; target: { ref: Obj
     ws.emit();
   };
 
+  const askAi = (kind: "explain" | "fix") => {
+    ws.panels.help = { kind, ref, script: text, problem: errors.slice(0, 3).map((e) => e.message).join("\n") };
+    ws.emit();
+  };
+
   const lineCount = text.split("\n").length;
   const bad = new Set(errors.map((e) => e.line));
 
@@ -140,6 +145,8 @@ export function ScriptEditor({ ws, target }: { ws: Workspace; target: { ref: Obj
           >
             Format
           </button>
+          <button className="push" onClick={() => askAi("explain")} disabled={!text.trim()} title="Ask the AI to explain this script">Explain</button>
+          <button className="push" onClick={() => askAi("fix")} disabled={errors.length === 0} title={errors.length === 0 ? "There are no mistakes to fix" : "Ask the AI to fix the mistakes"}>Fix it</button>
           <button className="push" onClick={tryClose}>Cancel</button>
           <button ref={saveBtn} className="push default" onClick={save} disabled={!dirty}>Save</button>
         </div>
