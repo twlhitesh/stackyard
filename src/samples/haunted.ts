@@ -1,4 +1,4 @@
-// "Haunted House": a small point-and-click adventure. All art is drawn in code with the Bitmap kit.
+﻿// "Haunted House": a small point-and-click adventure. All art is drawn in code with the Bitmap kit.
 
 import type { Stack } from "../model/types";
 import { Bitmap, rng, stars } from "./bitmap";
@@ -60,8 +60,8 @@ export function hauntedHouse(): Stack {
   hall.rect(130, 264, 112, 20, 4).rect(133, 267, 106, 14, 4, 0).disc(186, 274, 3);
   s.card("Hall").picture(hall.toPicture("A hall with a door on each side, a staircase, a chandelier and a trapdoor in the floor"))
     .field("Story", 10, 288, 350, 48, "The hall is cold. Doors lead left and right, stairs climb into the dark, and a trapdoor lies in the floor.")
-    .button("Kitchen", 38, 262, 74, 22, 'on mouseUp\n  -- go through the left door\n  visual effect wipe left\n  go to card "Kitchen"\nend mouseUp')
-    .button("Library", 400, 262, 74, 22, 'on mouseUp\n  -- go through the right door\n  visual effect wipe right\n  go to card "Library"\nend mouseUp')
+    .button("Kitchen", 38, 236, 74, 22, 'on mouseUp\n  -- go through the left door\n  visual effect wipe left\n  go to card "Kitchen"\nend mouseUp')
+    .button("Library", 400, 236, 74, 22, 'on mouseUp\n  -- go through the right door\n  visual effect wipe right\n  go to card "Library"\nend mouseUp')
     .button("Stairs", 214, 128, 84, 26, 'on mouseUp\n  -- the attic door is locked until you find the key\n  if field "Inventory" contains "key" then\n    play "creak"\n    visual effect barn door open\n    go to card "Attic"\n  else\n    play "thud"\n    answer "The attic door is locked."\n  end if\nend mouseUp')
     .button("Trapdoor", 130, 264, 112, 20, 'on mouseUp\n  -- climb down into the cellar\n  play "knock"\n  visual effect venetian blinds\n  go to card "Cellar"\nend mouseUp')
     .button("Garden", 262, 264, 80, 20, 'on mouseUp\n  -- step outside\n  visual effect dissolve\n  go to card "Garden"\nend mouseUp');
@@ -74,7 +74,7 @@ export function hauntedHouse(): Stack {
   s.card("Kitchen").picture(kit.toPicture("A kitchen with a table, hanging pans and an old stove"))
     .field("Story", 10, 288, 350, 48, "Pots hang from the ceiling. On the stove, a small lantern still glows.")
     .button("Lantern", 292, 190, 56, 22, 'on mouseUp\n  -- put the lantern in your bag\n  if field "Inventory" contains "lantern" then\n    answer "You already have the lantern."\n  else\n    put "lantern" & return after field "Inventory"\n    play "click"\n    answer "You take the lantern. It is warm."\n  end if\nend mouseUp')
-    .button("Back to hall", 400, 262, 100, 22, 'on mouseUp\n  -- return to the hall\n  visual effect wipe right\n  go to card "Hall"\nend mouseUp');
+    .button("Back to hall", 400, 236, 100, 22, 'on mouseUp\n  -- return to the hall\n  visual effect wipe right\n  go to card "Hall"\nend mouseUp');
 
   const lib = room(new Bitmap());
   for (let sx = 20; sx < 500; sx += 150) { lib.rect(sx, 40, 120, 190, 3).frame(sx, 40, 120, 190, 3); for (let r = 0; r < 4; r++) { lib.rect(sx, 80 + r * 46, 120, 3); for (let k = 0; k < 9; k++) lib.rect(sx + 6 + k * 12, 50 + r * 46, 8, 28 - (k % 3) * 4, 4); } }
@@ -90,7 +90,7 @@ export function hauntedHouse(): Stack {
   s.card("Cellar", 'on openCard\n  -- it is too dark down here without the lantern\n  if field "Inventory" contains "lantern" then\n    play "creak"\n  else\n    answer "It is far too dark to see. You climb back up."\n    go to card "Hall"\n  end if\nend openCard').picture(cel.toPicture("A dark cellar with stone arches and barrels"))
     .field("Story", 10, 288, 350, 48, "Your lantern shows barrels and cold stone. Something small and shiny rests in the corner.")
     .button("Rusty key", 220, 232, 80, 22, 'on mouseUp\n  -- take the rusty key\n  if field "Inventory" contains "key" then\n    answer "You already have the key."\n  else\n    put "key" & return after field "Inventory"\n    play "chime"\n    answer "You take a rusty key. It fits a small, high door."\n  end if\nend mouseUp')
-    .button("Up", 440, 262, 60, 22, 'on mouseUp\n  -- climb back to the hall\n  visual effect venetian blinds\n  go to card "Hall"\nend mouseUp');
+    .button("Up", 440, 236, 60, 22, 'on mouseUp\n  -- climb back to the hall\n  visual effect venetian blinds\n  go to card "Hall"\nend mouseUp');
 
   const gar = new Bitmap(); stars(gar, 80, 11); moon(gar, 90, 70, 34); gar.rect(0, 250, 512, 92, 3);
   const r = rng(5);
@@ -102,7 +102,7 @@ export function hauntedHouse(): Stack {
     .button("Stone 2", 178, 166, 52, 70, 'on mouseUp\n  -- read the second stone\n  play "ghost"\n  answer "Only words can set me free."\nend mouseUp', "transparent", false)
     .button("Stone 3", 298, 172, 52, 70, 'on mouseUp\n  -- read the third stone\n  play "thud"\n  answer "Nothing is written here."\nend mouseUp', "transparent", false)
     .button("Stone 4", 418, 178, 52, 70, 'on mouseUp\n  -- read the fourth stone\n  play "knock"\n  answer "THE LIBRARY KEEPS HIS BOOK."\nend mouseUp', "transparent", false)
-    .button("Back to hall", 400, 262, 100, 22, 'on mouseUp\n  -- go back inside\n  visual effect dissolve\n  go to card "Hall"\nend mouseUp');
+    .button("Back to hall", 262, 262, 100, 22, 'on mouseUp\n  -- go back inside\n  visual effect dissolve\n  go to card "Hall"\nend mouseUp');
 
   const att = new Bitmap().rect(0, 0, 512, 262, 2).rect(0, 262, 512, 80, 3);
   att.poly([[0, 0], [256, 0], [0, 200]], 4, 0).poly([[512, 0], [256, 0], [512, 200]], 4, 0).line(0, 0, 256, 0, 3);
@@ -111,7 +111,7 @@ export function hauntedHouse(): Stack {
   s.card("Attic").picture(att.toPicture("An attic with a ghost floating beside a window"))
     .field("Story", 10, 288, 350, 48, "A pale ghost drifts here, whispering half a sentence over and over.")
     .button("Read the book aloud", 130, 232, 160, 26, 'on mouseUp\n  -- finish the ghost\'s story with the book\n  if field "Inventory" contains "book" then\n    play "ghost"\n    visual effect dissolve very slow\n    go to card "Freedom"\n  else\n    play "ghost"\n    answer "You have nothing to read from."\n  end if\nend mouseUp')
-    .button("Down", 440, 262, 60, 22, 'on mouseUp\n  -- go back downstairs\n  visual effect barn door close\n  go to card "Hall"\nend mouseUp');
+    .button("Down", 440, 236, 60, 22, 'on mouseUp\n  -- go back downstairs\n  visual effect barn door close\n  go to card "Hall"\nend mouseUp');
 
   const fr = new Bitmap(); fr.rect(0, 0, 512, 200, 1); fr.disc(256, 200, 110, 3).rect(0, 200, 512, 142, 4);
   for (let i = 0; i < 16; i++) { const a = (Math.PI * i) / 15; fr.line(256 + Math.cos(Math.PI + a) * 125, 200 + Math.sin(Math.PI + a) * 125, 256 + Math.cos(Math.PI + a) * 190, 200 + Math.sin(Math.PI + a) * 190, 2); }
