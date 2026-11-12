@@ -37,7 +37,7 @@ export function PlayLinkWindow({ ws }: { ws: Workspace }) {
       {result?.ok === false && <p role="alert">{result.message}</p>}
       {result?.ok && (
         <>
-          <p>Anyone who opens this link can play the stack. It needs no account and no AI. The stack travels inside the link and is never sent to a server.</p>
+          <p>Anyone with this link can play the stack, with no account and no AI. The stack is stored inside the link and never sent to a server.</p>
           <input ref={field} className="txt" readOnly aria-label="Play link" value={result.url} onFocus={(e) => e.currentTarget.select()} />
           <p className="hint">{result.chars.toLocaleString("en-US")} of 8,000 characters used. Later changes to your stack are not in this link, so make a new one after you change it.</p>
           {copied && <p role="status">Copied.</p>}

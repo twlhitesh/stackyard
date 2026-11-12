@@ -88,8 +88,8 @@ export function LibraryWindow({ ws }: { ws: Workspace }) {
   const list = ws.libraryList;
   return (
     <Window title="Stacks" onClose={close} width={460} x={ws.stack ? Math.max(10, window.innerWidth / 2 - 230) : Math.max(10, window.innerWidth - 460 - 24)} y={60}>
-      {!ws.stack && <p>Pick a sample to start. It needs no account and no AI. To have the AI build a stack for you, use the AI menu (adults only, and please don't type private information).</p>}
-      {!ws.library.persistent && <p role="alert">This browser won't let me save, so your stacks stay in memory until you close the page. Export them to keep them.</p>}
+      {!ws.stack && <p>Pick a sample to start. No account or AI needed. To have the AI build one, use the AI menu (adults only; don't type anything private).</p>}
+      {!ws.library.persistent && <p role="alert">This browser won't allow saving, so your stacks are lost when you close the page. Export them to keep them.</p>}
       <h2 style={{ margin: 0, fontSize: 16 }}>Samples</h2>
       <ul className="list">
         {SAMPLES.map((s) => (
@@ -97,7 +97,7 @@ export function LibraryWindow({ ws }: { ws: Workspace }) {
             <button
               onClick={() => {
                 close();
-                void ws.openStack(s.build(), null);
+                void ws.openSample(s.build());
               }}
             >
               <strong>{s.name}</strong>: {s.blurb}

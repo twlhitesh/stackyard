@@ -1,8 +1,9 @@
 import type { Stack } from "../model/types";
 import { buildStackFile, safeFileName } from "./exportFile";
-import { NOTICES, PLAYER_CSS, PLAYER_JS } from "./player-bundle.generated";
 
 export async function stackFileText(stack: Stack): Promise<string> {
+  // the player is half a megabyte of text; it is fetched only when someone exports or shares
+  const { NOTICES, PLAYER_CSS, PLAYER_JS } = await import("./player-bundle.generated");
   return buildStackFile(stack, PLAYER_JS, PLAYER_CSS, NOTICES);
 }
 

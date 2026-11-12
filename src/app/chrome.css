@@ -1,0 +1,118 @@
+/* Window controls, title bars for every kind of window, and the dock.
+   Retro frame (ink rules, hard shadows, pin-stripes) with controls people already know how to use. */
+
+/* ---- red, yellow, green ---- */
+.lights { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 20px; padding: 0 7px; background: var(--chrome-paper); }
+.light { position: relative; width: 13px; height: 13px; padding: 0; border: 1px solid #0003; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: transparent; box-shadow: inset 0 1px 0 #ffffff55; transition: filter 100ms, transform 100ms; }
+.light::after { content: ""; position: absolute; inset: -5px; } /* a bigger target than the dot */
+.light.close { background: #ff5f57; }
+.light.min { background: #febc2e; }
+.light.zoom { background: #28c840; }
+.light svg { width: 9px; height: 9px; fill: none; stroke-width: 1.7; stroke-linecap: round; opacity: 0; transition: opacity 90ms; }
+.light.close svg { stroke: #7a1d18; }
+.light.min svg { stroke: #7a4e00; }
+.light.zoom svg { stroke: #0a5a1f; }
+.lights:hover .light svg, .lights:focus-within .light svg { opacity: 1; }
+.light:active:not(:disabled) { filter: brightness(0.82); transform: scale(0.94); }
+.light:disabled { background: #d9d0c1; cursor: default; box-shadow: none; }
+.light:disabled svg { display: none; }
+.light:focus-visible { outline: 2px solid var(--chrome-ink); outline-offset: 2px; box-shadow: none; }
+
+/* ---- title bars ---- */
+.win-title, .desk-titlebar, .dialog-bar, .panel-bar, .card-titlebar { position: relative; display: flex; align-items: center; justify-content: center; background: var(--stripes); }
+.win-title { height: 26px; padding-left: 0; }
+.win-title span, .dialog-bar span, .panel-bar span, .card-titlebar span:not(.lights) { padding: 0 12px; background: var(--chrome-paper); font-size: 13px; font-weight: 700; line-height: 22px; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dialog { padding: 0; overflow: hidden; border-radius: 0; box-shadow: 6px 6px 0 var(--chrome-ink); }
+.dialog-bar { height: 26px; flex: none; border-bottom: var(--rule); }
+.dialog-body { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+.panel-bar { flex: none; height: 24px; margin: -14px -14px 0; border-bottom: var(--rule); }
+.lens .panel-bar { margin: -18px -18px 0; }
+
+/* the card is a window too */
+.card-titlebar { position: absolute; left: -8px; right: -8px; top: -34px; height: 26px; border: var(--rule); border-bottom: 0; z-index: 1; }
+.stage .card-wrap { transition: transform 520ms cubic-bezier(0.3, 1.2, 0.5, 1), opacity 260ms; transform-origin: var(--origin, 50% 50%); }
+.stage.minimized .card-wrap { transform: scale(0.05); opacity: 0; pointer-events: none; transition-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
+.stage.minimized { pointer-events: none; }
+
+/* side panels: hide (red), roll up (yellow); the window grows the card when both are gone (green) */
+.stackscreen { transition: grid-template-columns 480ms cubic-bezier(0.3, 1.15, 0.5, 1); }
+.rail { align-self: start; height: calc(100vh - var(--bar-h) - 28px); transition: height 460ms cubic-bezier(0.3, 1.1, 0.5, 1), opacity 240ms, transform 360ms cubic-bezier(0.3, 1.1, 0.5, 1), visibility 0s; }
+.lens { max-height: 1400px; transition: max-height 460ms cubic-bezier(0.3, 1.1, 0.5, 1), opacity 240ms, transform 360ms cubic-bezier(0.3, 1.1, 0.5, 1), visibility 0s; }
+.stackscreen[data-rail="shaded"] .rail { height: 26px; }
+.stackscreen[data-lens="shaded"] .lens { max-height: 26px; }
+.stackscreen[data-rail="hidden"] .rail, .stackscreen.focus .rail { opacity: 0; transform: translateX(-26px) scale(0.97); pointer-events: none; visibility: hidden; transition-delay: 0s, 0s, 0s, 360ms; }
+.stackscreen[data-lens="hidden"] .lens, .stackscreen.focus .lens { opacity: 0; transform: translateX(26px) scale(0.97); pointer-events: none; visibility: hidden; transition-delay: 0s, 0s, 0s, 360ms; }
+@media (min-width: 1081px) {
+  .stackscreen[data-rail="hidden"], .stackscreen.focus { grid-template-columns: 0 minmax(0, 1fr) 320px; }
+  .stackscreen[data-lens="hidden"] { grid-template-columns: 248px minmax(0, 1fr) 0; }
+  .stackscreen[data-rail="hidden"][data-lens="hidden"], .stackscreen.focus { grid-template-columns: 0 minmax(0, 1fr) 0; }
+}
+
+/* ---- the dock ---- */
+.dock-wrap { position: fixed; left: 0; right: 0; bottom: 10px; z-index: 45; display: flex; justify-content: center; pointer-events: none; }
+.dock { pointer-events: auto; padding: 9px 14px 12px; background: rgba(251, 246, 236, 0.74); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); border: var(--rule); border-radius: 22px; box-shadow: 4px 4px 0 var(--chrome-ink), 0 18px 36px #1e19142e; }
+.dock ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 12px; height: 52px; }
+.dock-slot { position: relative; flex: none; width: 52px; height: 52px; }
+.dock-item { position: absolute; inset: 0; width: 52px; height: 52px; padding: 0; display: grid; place-items: center; border: var(--rule); border-radius: 13px; background: var(--chrome-paper); box-shadow: 2px 2px 0 var(--chrome-ink); cursor: pointer; color: var(--chrome-ink); will-change: transform; }
+.dock-item:disabled { opacity: 0.4; filter: grayscale(1); cursor: default; }
+.dock-item:focus-visible { outline-offset: 3px; }
+.dock-item.min { background: #fff; }
+.dock-dot { position: absolute; left: 50%; bottom: -9px; width: 5px; height: 5px; transform: translateX(-50%); border-radius: 50%; background: var(--chrome-ink); }
+.dock-tip { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); white-space: nowrap; padding: 3px 10px; border-radius: 8px; background: var(--chrome-ink); color: var(--chrome-paper); font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 110ms; z-index: 3; }
+.dock-slot:hover .dock-tip, .dock-slot:focus-within .dock-tip { opacity: 1; }
+.dock-sep { flex: none; width: 2px; align-self: stretch; margin: 4px 2px; background: var(--chrome-ink); opacity: 0.3; }
+.dock-end { flex: none; width: 1px; height: 52px; }
+.dock-slot.dock-min { transform-origin: 50% 100%; width: auto; }
+.dock-item.min { position: relative; inset: auto; width: auto; height: 52px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.dock-item.min svg, .dock-item.min canvas { flex: none; }
+.dock-min-label { font-size: 13px; font-weight: 700; color: var(--chrome-ink); white-space: nowrap; }
+.dock-slot.dock-min .dock-tip { display: none; }
+
+/* room for the dock: on the desktop below the windows, and with a stack open below the card and its navigation */
+.desk { bottom: 86px; padding: 16px 24px 14px; overflow: hidden; }
+/* the windows never reach into the dock strip: they stop above it and scroll inside */
+.win { max-height: calc(100vh - var(--bar-h) - 118px); }
+.stackscreen { bottom: 86px; grid-template-rows: minmax(0, 1fr); overflow-x: clip; }
+.stackscreen > .stage-col { overflow: hidden; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .dock-wrap { display: none; }
+  .desk { bottom: 0; padding: 12px 12px 16px; }
+  .win { max-height: calc(100vh - var(--bar-h) - 24px); }
+  .stackscreen { bottom: 0; }
+  .rail, .lens { height: auto; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .card-wrap, .stackscreen, .rail, .lens { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dock { background: var(--chrome-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- the page that shows if something stops drawing (Crash.tsx) ---- */
+.crash { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 6px; max-width: 36rem; margin: 0 auto; padding: 32px 24px; color: var(--chrome-ink); background: var(--chrome-paper); font-family: var(--font-ui); }
+html[data-route="app"] .crash { max-width: none; justify-items: center; text-align: center; }
+.crash h1 { margin: 18px 0 4px; font: 400 28px/1.15 var(--font-display); }
+.crash p { margin: 0; font-size: 16.5px; line-height: 1.5; max-width: 34rem; }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 10px; }
+.crash-fine { color: var(--muted); font-size: 14px !important; }
+
+/* ---- the feel of the whole page: one set of small rules that make it behave like an app, not a document ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* no rubber-band bounce or pull-to-refresh on the desk and in a stack: they are screens, not pages */
+html[data-route="app"], html[data-route="app"] body { overscroll-behavior: none; }
+/* buttons and the chrome around cards are not text to select; text you read or type still is */
+button, .menubar, .dock-wrap, .navbar, .ds-title, .ds-balloon, .label { -webkit-user-select: none; user-select: none; }
+img, svg { -webkit-user-drag: none; }
+/* a highlighted word looks like it belongs to Stackyard: lantern yellow on ink-warm text */
+::selection { background: #f6c45399; color: inherit; }
+.card-frame ::selection { background: #000; color: #fff; }
+/* scrollbars: thin, warm, and the same everywhere */
+* { scrollbar-width: thin; scrollbar-color: #6b5f57 transparent; }
+html[data-route="app"] .ds * { scrollbar-color: #5a4f45 transparent; }
+.card-frame * { scrollbar-color: #000 #fff; }
+/* one focus ring for every control the keyboard can reach */
+:focus-visible { outline: 3px solid var(--lantern, #f6c453); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }

@@ -1,36 +1,19 @@
+import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEntry } from "../ai/changes";
-import { confirmAdult, fetchStatus, getJudgeCode, isAdultConfirmed, runGeneration, setJudgeCode } from "../ai/client";
-import type { StatusResponse } from "../ai/protocol";
+import { confirmAdult, getJudgeCode, isAdultConfirmed, runGeneration, setJudgeCode } from "../ai/client";
+import { unavailableText, useStatus } from "./aiStatus";
 import type { Workspace } from "./store";
-import { Pip } from "./Sprite";
+import { BuildSkeleton } from "./BuildSkeleton";
+import { coverageLine } from "../validator/dryRun";
 import { Window } from "./Window";
 
-const EXAMPLES = ["A flashcard quiz about the planets with a score", "A recipe box with four recipes and a button to find a word", "A choose-your-own-adventure about a lost robot", "A times-table practice game with a score"];
+const EXAMPLES = ["A haunted lighthouse: click the lamp, the door and the boat to hear the keeper's story", "A flashcard quiz about the planets with a score", "A choose-your-own-adventure about a lost robot in a junkyard", "A tiny bakery menu that adds up an order"];
 const CHANGE_EXAMPLES = ["Add a score counter", "Add a Home button to every card", "Add a new card with a thank-you message", "Make all the buttons bigger"];
-
-export function useStatus(): StatusResponse | null | undefined {
-  const [s, setS] = useState<StatusResponse | null | undefined>(undefined);
-  useEffect(() => {
-    let live = true;
-    void fetchStatus().then((r) => live && setS(r));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return s;
-}
-
-export function unavailableText(s: StatusResponse | null | undefined): string {
-  if (s === null) return "I couldn't reach the AI helper. Everything else in Stackyard works.";
-  if (s?.state === "off") return "The AI helper is turned off right now. Everything else in Stackyard works.";
-  if (s?.state === "out_of_quota") return "The AI helper is resting until tomorrow (it resets at midnight Pacific Time). Everything else in Stackyard works. Have an access code? Use AI > I have an access code.";
-  return "";
-}
 
 function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
   const status = useStatus();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(ws.aiDraft);
   const [adult, setAdult] = useState(isAdultConfirmed());
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
@@ -46,8 +29,19 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
     ws.emit();
   };
 
-  async function go() {
-    if (!adult) return;
+  // the home page's Build it starts the build straight away (once the 18+ box was ticked before)
+  useEffect(() => {
+    if (!ws.aiAutostart) return;
+    ws.aiAutostart = false;
+    if (adult && valid && !blocked) ((pendingStart.current = false), void go());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Build it from the home page waits for the 18+ box on the very first use; ticking it then starts the build
+  const pendingStart = useRef(ws.aiAutostart);
+
+  async function go(ok = adult) {
+    if (!ok) return;
     confirmAdult();
     setError("");
     ctl.current = new AbortController();
@@ -57,7 +51,14 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
     if (!res.ok) return res.code === "cancelled" ? undefined : setError(res.message);
     if (res.kind === "stack") {
       ws.panels.ai = null;
+      const what = `${res.stack.cards.length} card${res.stack.cards.length === 1 ? "" : "s"}${res.pictures ? ` and ${res.pictures} picture${res.pictures === 1 ? "" : "s"}` : ""}`;
+      // the new stack is burned onto a disc and left on the desk: you put it in the drive yourself
+      if (ws.burnDisc(res.stack)) {
+        ws.flash("built", `Burned ${what} onto a new disc. ${coverageLine(res.coverage)} Put it in the drive to play.`.trim(), 4200);
+        return;
+      }
       await ws.openStack(res.stack, null);
+      ws.flash("built", `Built ${what}. ${coverageLine(res.coverage)}`.trim(), 3600);
       return;
     }
     // apply to the stack as it is now, as one undoable step
@@ -71,36 +72,35 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
     ws.changedParts = new Set(r.entries.filter((e) => e.partId && e.kind !== "removed").map((e) => e.partId!));
     ws.panels.ai = null;
     ws.panels.changes = r;
-    ws.emit();
+    ws.flash("built", `Changed ${r.entries.length} thing${r.entries.length === 1 ? "" : "s"}. You can undo it.`, 3600);
   }
 
   return (
-    <Window title={mode === "create" ? "Make a stack with AI" : "Change this stack with AI"} onClose={close} width={520} x={Math.max(10, window.innerWidth / 2 - 260)} y={50}>
+    <Window title={mode === "create" ? "Make a stack with AI" : "Change this stack with AI"} onClose={close} width={520} x={Math.max(10, window.innerWidth / 2 - 260)} y={68}>
+      {running && <BuildSkeleton stage={stage} />}
       {blocked ? (
         <p role="status">{blocked}</p>
-      ) : (
+      ) : running ? null : (
         <>
           <label>
-            <span>{mode === "create" ? "Describe the app you want, in plain words." : "Say what to change, in plain words."}</span>
+            <span>{mode === "create" ? "Say what you want the app to do." : "Say what to change."}</span>
             <textarea className="txt" rows={5} value={text} maxLength={2000} disabled={running} onChange={(e) => setText(e.target.value)} placeholder={mode === "create" ? EXAMPLES[0] : CHANGE_EXAMPLES[0]} />
           </label>
           <div className="hint">{text.trim().length} of 2,000 characters{text.trim().length > 0 && !valid && text.trim().length < min ? `. Write at least ${min}.` : ""}</div>
-          <div className="row" style={{ flexWrap: "wrap" }}>
+          <div className="ai-ideas" role="group" aria-label="Ideas to try">
             {(mode === "create" ? EXAMPLES : CHANGE_EXAMPLES).map((ex) => (
-              <button key={ex} className="push" disabled={running} onClick={() => setText(ex)}>{ex}</button>
+              <button key={ex} className="chip" disabled={running} onClick={() => setText(ex)}>{ex}</button>
             ))}
           </div>
+          {free && <p className="hint">Don't type anything private.</p>}
+          <p className="hint">The AI writes HyperTalk and draws a picture for each card. Stackyard presses every button on a copy before you see anything, and you can read every script. A build takes about a minute.</p>
           {!isAdultConfirmed() && (
-            <label className="row">
-              <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              <span>I am 18 or older. (The AI helper is for adults. Everything else in Stackyard is for everyone.)</span>
+            <label className={`ai-age${pendingStart.current ? " waiting" : ""}`}>
+              <input type="checkbox" checked={adult} onChange={(e) => (setAdult(e.target.checked), e.target.checked && pendingStart.current && valid && !blocked && ((pendingStart.current = false), void go(true)))} />
+              <span>{pendingStart.current ? <strong>Tick this and I'll start building. </strong> : null}I'm 18 or older. The AI is for adults; the rest of Stackyard is for everyone.</span>
             </label>
-          )}
-          {free && <p className="hint">Please don't type private information. The free AI service may use what you type to improve its products.</p>}
-          <p className="hint">The AI writes plain HyperTalk, then Stackyard tries every button before showing you the result. You can read and change every script.</p>
-        </>
+          )}        </>
       )}
-      {running && <p role="status" aria-live="polite" className="busy"><Pip mood="think" scale={3} /> <span>{stage}...</span></p>}
       {error && <p role="alert">{error}</p>}
       <div className="win-actions">
         <button className="push" onClick={close}>{running ? "Cancel" : "Close"}</button>
@@ -123,9 +123,9 @@ export function ChangesWindow({ ws }: { ws: Workspace }) {
     ws.emit();
   };
   return (
-    <Window title="What the AI changed" onClose={close} width={560} x={60} y={60}>
+    <Window title="What the AI changed" onClose={close} width={360} dock="right" className="changes-win">
       {r.summary && <p>{r.summary}</p>}
-      <p className="hint">The changed parts are outlined on the card. You can undo all of this at once with Edit &gt; Undo.</p>
+      <p className="hint">Changed parts are outlined on the card, which still works while this window is open. Edit &gt; Undo reverses the whole change.</p>
       <ul className="list" aria-label="Changes">
         {r.entries.map((e, i) => (
           <li key={i}>
@@ -158,7 +158,7 @@ function JudgeWindow({ ws }: { ws: Workspace }) {
   };
   return (
     <Window title="Access code" onClose={close} width={380} x={Math.max(10, window.innerWidth / 2 - 190)} y={90}>
-      <p>If you were given an access code (for example, in the Kiroween judging form), enter it here. It lifts the daily limit on the AI helper for this browser session.</p>
+      <p>Enter your access code, for example the one in the Kiroween judging form. It lifts the daily limit for this browser session.</p>
       <input className="txt" type="password" autoComplete="off" aria-label="Access code" value={code} onChange={(e) => setCode(e.target.value)} />
       <div className="win-actions">
         <button className="push" onClick={() => { setJudgeCode(""); setCode(""); }}>Forget it</button>
@@ -184,7 +184,7 @@ function StatsWindow({ ws }: { ws: Workspace }) {
       {s && (
         <>
           <p>The AI helper is {s.state === "available" ? "ready" : s.state === "off" ? "turned off" : "resting until tomorrow"} ({s.mode === "free" ? "free service" : "paid service"}).</p>
-          <p className="hint">Counts for the last 7 days. No prompts, stacks or personal details are stored, only these numbers.</p>
+          <p className="hint">Totals for the last 7 days. Prompts, stacks and personal details are not stored, only these counts.</p>
           <table style={{ width: "100%" }}>
             <tbody>
               {row("Requests started", st.started)}
@@ -207,11 +207,11 @@ function StatsWindow({ ws }: { ws: Workspace }) {
 export function AiWindows({ ws }: { ws: Workspace }) {
   const p = ws.panels;
   return (
-    <>
-      {p.ai && (p.ai === "create" || ws.stack) && <Prompt key={p.ai} ws={ws} mode={p.ai} />}
-      {p.changes && <ChangesWindow ws={ws} />}
-      {p.judge && <JudgeWindow ws={ws} />}
-      {p.stats && <StatsWindow ws={ws} />}
-    </>
+    <AnimatePresence>
+      {p.ai && (p.ai === "create" || ws.stack) && <Prompt key={`ai:${p.ai}`} ws={ws} mode={p.ai} />}
+      {p.changes && <ChangesWindow key="changes" ws={ws} />}
+      {p.judge && <JudgeWindow key="judge" ws={ws} />}
+      {p.stats && <StatsWindow key="stats" ws={ws} />}
+    </AnimatePresence>
   );
 }

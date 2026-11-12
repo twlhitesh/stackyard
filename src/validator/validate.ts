@@ -2,35 +2,44 @@
 
 import type { Handler } from "../interpreter/ast";
 import { BUILTIN_NAMES } from "../interpreter/builtins";
-import { HeadlessHost, SOUND_NAMES } from "../interpreter/host";
+import { SOUND_NAMES } from "../interpreter/host";
 import { parseScript } from "../interpreter/parser";
-import { EFFECTS, PROP_NAMES, Runner, parseEffectWords } from "../interpreter/runner";
-import { HyperTalkError } from "../interpreter/values";
+import { EFFECTS, PROP_NAMES, parseEffectWords } from "../interpreter/runner";
 import { nestingDepth, walkHandler } from "../interpreter/walk";
 import type { ObjectRef, Stack } from "../model/types";
+import { dryRun, type Coverage, type StackCheck } from "./dryRun";
+
+export type { Coverage, StackCheck };
 
 export interface Issue {
   where: string;
   line?: number;
   message: string;
-  kind: "limit" | "syntax" | "unknown" | "reference" | "runtime" | "style";
+  kind: "limit" | "syntax" | "unknown" | "reference" | "runtime" | "style" | "check";
 }
 
 export interface ValidateOptions {
   /** Extra size and style limits for AI-written stacks (Requirement 18.6). */
   aiLimits?: boolean;
   dryRun?: boolean;
+  /** Also press every button in order on one copy, twice, and run `checks`. Default: on for AI-written stacks, off otherwise,
+   *  so opening an old file or a play link is never refused for something only the stricter pass would find. */
+  thorough?: boolean;
+  /** Tests that go with the stack (see StackCheck). Only run in the thorough pass. */
+  checks?: StackCheck[];
 }
 
 export interface ValidationResult {
   ok: boolean;
   issues: Issue[];
+  /** What the dry run really covered. Absent when it did not run (a mistake was found first, or dryRun was off). */
+  coverage?: Coverage;
 }
 
 const MAX_ISSUES = 10;
 const FN_NAMES = ["date", "time", "seconds", "secs", "ticks", "result", "target", "itemdelimiter", ...BUILTIN_NAMES];
 
-interface ScriptOwner {
+export interface ScriptOwner {
   label: string;
   script: string;
   ref: ObjectRef;
@@ -74,8 +83,9 @@ export async function validateStack(stack: Stack, opts: ValidateOptions = {}): P
     }
     handlers.set(o.label, { o, handlers: r.script.handlers, commentLines: r.script.commentLines });
     if (opts.aiLimits) {
-      const lines = o.script.split("\n").length;
-      if (lines > 60) add({ where: o.label, kind: "limit", message: `This script has ${lines} lines, but the limit is 60.` });
+      // blank lines between handlers make a script easier to read, so they do not count
+      const lines = o.script.split("\n").filter((l) => l.trim() !== "").length;
+      if (lines > 60) add({ where: o.label, kind: "limit", message: `This script has ${lines} lines (not counting blank ones), but the limit is 60.` });
       for (const h of r.script.handlers) {
         if (h.endLine - h.line + 1 > 25) add({ where: o.label, line: h.line, kind: "limit", message: `The handler \`${h.name}\` is ${h.endLine - h.line + 1} lines long, but the limit is 25.` });
         if (nestingDepth(h.body) > 3) add({ where: o.label, line: h.line, kind: "limit", message: `The handler \`${h.name}\` nests blocks more than 3 levels deep.` });
@@ -128,27 +138,7 @@ export async function validateStack(stack: Stack, opts: ValidateOptions = {}): P
     }
   }
 
-  if (issues.length === 0 && opts.dryRun !== false) await dryRun(stack, all, add);
-  return { ok: issues.length === 0, issues };
-}
-
-async function dryRun(stack: Stack, all: ScriptOwner[], add: (i: Issue) => void): Promise<void> {
-  const started = Date.now();
-  const attempt = async (label: string, startCard: number, msg: string, to: ObjectRef, openStack = false) => {
-    if (Date.now() - started > 8000) return;
-    const copy: Stack = structuredClone(stack);
-    const runner = new Runner(copy, new HeadlessHost(), startCard);
-    runner.statementLimit = 100000;
-    try {
-      if (openStack) await runner.run("openStack", { type: "stack" });
-      await runner.run(msg, to);
-    } catch (e) {
-      if (e instanceof HyperTalkError) add({ where: e.objectName || label, line: e.line, kind: "runtime", message: `When ${label}: ${e.message}${e.stopped && e.message.includes("too long") ? " (a loop may never end)" : ""}` });
-      else throw e;
-    }
-  };
-  const first = stack.cards[0]!.id;
-  await attempt("the stack opens", first, "openCard", { type: "card", id: first }, true);
-  for (const [i, c] of stack.cards.entries()) await attempt(`card ${c.name ? `"${c.name}"` : i + 1} opens`, c.id, "openCard", { type: "card", id: c.id });
-  for (const o of all) if (o.visibleButton && o.cardId !== null) await attempt(`${o.label} is clicked`, o.cardId, "mouseUp", o.ref);
+  let coverage: Coverage | undefined;
+  if (issues.length === 0 && opts.dryRun !== false) coverage = await dryRun(stack, all, add, { thorough: opts.thorough ?? opts.aiLimits === true, checks: opts.checks ?? [] });
+  return { ok: issues.length === 0, issues, coverage };
 }

@@ -1,4 +1,7 @@
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Lights } from "./Lights";
+import { uiSound } from "./sound";
 import { Pip } from "./Sprite";
 import type { Workspace } from "./store";
 
@@ -31,21 +34,31 @@ function Modal({ children, label, onCancel }: { children: ReactNode; label: stri
     };
   }, [onCancel]);
   return (
-    <div className="dialog-scrim">
-      <div className="dialog" role="dialog" aria-modal="true" aria-label={label} ref={ref}>
-        {children}
-      </div>
-    </div>
+    <m.div className="dialog-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} transition={{ duration: 0.18 }}>
+      <m.div className="dialog" role="dialog" aria-modal="true" aria-label={label} ref={ref} initial={{ opacity: 0, scale: 0.94, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.14 } }} transition={{ type: "spring", bounce: 0.2, visualDuration: 0.38 }}>
+        <div className="dialog-bar">
+          <Lights onClose={onCancel} closeLabel="Close" />
+          <span>{label}</span>
+        </div>
+        <div className="dialog-body">{children}</div>
+      </m.div>
+    </m.div>
   );
 }
 
 export function Dialogs({ ws }: { ws: Workspace }) {
   const d = ws.dialog;
-  const [value, setValue] = useState("");
+  // the dialog stays mounted while it leaves, so it can animate out with its own text
+  return <AnimatePresence>{d && <DialogBody key={`${d.kind}:${"title" in d ? d.title : ""}`} ws={ws} d={d} />}</AnimatePresence>;
+}
+
+function DialogBody({ ws, d }: { ws: Workspace; d: NonNullable<Workspace["dialog"]> }) {
+  const [value, setValue] = useState(d.kind === "ask" ? d.dflt : "");
+  // a dialog arrives with a sound: a low pair for a script error, the opening pair for anything else
   useEffect(() => {
-    if (d?.kind === "ask") setValue(d.dflt);
-  }, [d]);
-  if (!d) return null;
+    if (ws.settings.sound) uiSound(d.kind === "error" ? "error" : "open");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (d.kind === "answer") {
     const done = (s: string) => {
@@ -87,11 +100,11 @@ export function Dialogs({ ws }: { ws: Workspace }) {
     const e = d.error;
     return (
       <Modal label="Script error" onCancel={() => ws.closeDialog()}>
-        <div className="dialog-head"><Pip mood="oops" scale={3} /><h2>Something went wrong in a script</h2></div>
+        <div className="dialog-head"><Pip mood="oops" scale={3} /><h2>A script hit a problem</h2></div>
         <p>{e.message}</p>
         <p className="hint">{e.objectName}{e.handlerName ? `, in \`${e.handlerName}\`` : ""}{e.line ? `, line ${e.line}` : ""}</p>
         <div className="win-actions">
-          <button className="push" onClick={() => ws.closeDialog()}>Cancel</button>
+          <button className="push" onClick={() => ws.closeDialog()}>Close</button>
           {e.ref && !ws.player && (
             <button
               className="push"
@@ -114,7 +127,7 @@ export function Dialogs({ ws }: { ws: Workspace }) {
                 ws.emit();
               }}
             >
-              Script
+              Open the script
             </button>
           )}
         </div>

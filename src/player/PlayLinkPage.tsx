@@ -22,7 +22,7 @@ function Player() {
         <span className="spacer" />
         {w.busy && <button className="push" onClick={() => w.stop()}>Stop</button>}
         <button className="push" aria-pressed={w.showScripts} onClick={() => ((w.showScripts = !w.showScripts), w.emit())}>{w.showScripts ? "\u2713 " : ""}Show scripts</button>
-        <button className="push" onClick={() => void downloadStackFile(w.stack!).catch(() => w.alert("Save failed", "I couldn't build the file. Please try again."))}>Save as a file</button>
+        <button className="push" onClick={() => void downloadStackFile(w.stack!).catch(() => w.alert("Save failed", "The file couldn't be built. Try again."))}>Save as a file</button>
       </div>
       <div className="player-main">
         <CardView ws={w} />

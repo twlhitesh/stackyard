@@ -14,7 +14,7 @@ function numbers(name: string, args: string[]): number[] {
   return flat.filter((a) => a.trim() !== "").map((a) => numArg(name, a));
 }
 
-export const BUILTIN_NAMES = ["random", "round", "trunc", "abs", "min", "max", "average", "sum", "sqrt", "exp", "ln", "sin", "cos", "tan", "atan", "length", "offset", "trim", "$isa", "$isanot"];
+export const BUILTIN_NAMES = ["random", "round", "trunc", "abs", "min", "max", "average", "sum", "sqrt", "exp", "ln", "sin", "cos", "tan", "atan", "length", "offset", "trim", "lowercase", "uppercase", "format", "$isa", "$isanot"];
 
 /** Returns the result text, or undefined when `name` is not a built-in function. */
 export function callBuiltin(name: string, args: string[]): string | undefined {
@@ -76,6 +76,15 @@ export function callBuiltin(name: string, args: string[]): string | undefined {
     }
     case "trim":
       return (args[0] ?? "").replace(/^\s+|\s+$/g, "");
+    case "lowercase":
+      return (args[0] ?? "").toLowerCase();
+    case "uppercase":
+      return (args[0] ?? "").toUpperCase();
+    case "format": {
+      // a number with a fixed number of digits after the point, like format(2.1, 2) = 2.10
+      const places = Math.max(0, Math.min(8, Math.floor(args[1] === undefined || args[1] === "" ? 2 : numArg(name, args[1]))));
+      return numArg(name, args[0]).toFixed(places);
+    }
     case "$isa":
     case "$isanot": {
       const v = args[0] ?? "";

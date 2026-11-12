@@ -1,6 +1,7 @@
 // What the app and the AI function say to each other.
 
-import type { ObjectRef, Stack } from "../model/types";
+import type { ObjectRef, Picture, Rect, Stack } from "../model/types";
+import type { Coverage } from "../validator/dryRun";
 import { MAX_SCRIPT_CHARS, parseRef } from "./scriptHelp";
 
 /** create and change build stacks. explain and fix work on one script (Requirement 33). */
@@ -28,10 +29,29 @@ export interface GenerateRequest {
   problem?: string;
 }
 
-export type ErrorCode = "off" | "region" | "age" | "limit" | "quota" | "blocked" | "badcode" | "bad_request" | "failed" | "unavailable" | "origin";
+export type ErrorCode = "off" | "region" | "age" | "limit" | "quota" | "blocked" | "badcode" | "bad_request" | "failed" | "unavailable" | "origin" | "busy";
+
+/** One card picture to draw after the stack arrives. The ticket proves the AI function planned it. */
+export interface ArtJob {
+  card: number;
+  prompt: string;
+  spots: { part: number; what: string }[];
+  ticket: string;
+}
+
+export interface DrawRequest {
+  job: ArtJob;
+  genId: string;
+  adult: boolean;
+  judgeCode?: string;
+}
+
+export type DrawResponse =
+  | { ok: true; card: number; picture: Picture; boxes: { part: number; rect: Rect }[]; cached: boolean }
+  | { ok: false; code: ErrorCode; message: string };
 
 export type GenerateResponse =
-  | { ok: true; kind: "stack"; stack: Stack; attempts: number }
+  | { ok: true; kind: "stack"; stack: Stack; attempts: number; coverage?: Coverage; art?: ArtJob[]; genId?: string }
   | { ok: true; kind: "changes"; ops: unknown; summary: string; attempts: number }
   | { ok: true; kind: "explanation"; explanation: string; attempts: number }
   | { ok: true; kind: "fix"; script: string; summary: string; attempts: number }
@@ -42,6 +62,8 @@ export interface StatusResponse {
   state: "available" | "out_of_quota" | "off";
   mode: "free" | "paid";
   stats: Record<string, number>;
+  /** the local practice AI is on: it answers every request with the same test quiz */
+  practice?: boolean;
 }
 
 export const MAX_REQUEST_TEXT = 2000;
@@ -91,6 +113,26 @@ function readFeedback(b: Rec): GenerateRequest["feedback"] | Fail | undefined {
   const f = b.feedback as Rec;
   if (!f || !Array.isArray(f.issues) || typeof f.previous !== "string" || f.issues.length > 20 || f.issues.some((i) => typeof i !== "string" || i.length > 600) || f.previous.length > MAX_STACK_JSON_BYTES) return { ok: false, message: NOT_UNDERSTOOD };
   return { issues: f.issues as string[], previous: f.previous };
+}
+
+/** Check a draw request at the trust boundary. The ticket is checked by the function. */
+export function validateDrawRequest(body: unknown): { ok: true; req: DrawRequest } | Fail {
+  const bad: Fail = { ok: false, message: NOT_UNDERSTOOD };
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return bad;
+  const b = body as Rec;
+  const j = b.job as Rec | undefined;
+  if (!j || typeof j !== "object" || typeof b.genId !== "string" || b.genId.length > 64) return bad;
+  if (!Number.isInteger(j.card) || typeof j.prompt !== "string" || j.prompt.length > 600 || typeof j.ticket !== "string" || j.ticket.length > 128 || !Array.isArray(j.spots) || j.spots.length > 10) return bad;
+  const spots: ArtJob["spots"] = [];
+  for (const s of j.spots as unknown[]) {
+    const r = s as Rec;
+    if (!r || !Number.isInteger(r.part) || typeof r.what !== "string" || r.what.length > 80) return bad;
+    spots.push({ part: r.part as number, what: r.what });
+  }
+  return {
+    ok: true,
+    req: { job: { card: j.card as number, prompt: j.prompt, spots, ticket: j.ticket }, genId: b.genId, adult: b.adult === true, judgeCode: typeof b.judgeCode === "string" ? b.judgeCode.slice(0, 100) : undefined },
+  };
 }
 
 export function validateRequest(body: unknown): { ok: true; req: GenerateRequest } | Fail {

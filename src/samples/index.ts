@@ -1,19 +1,22 @@
 import type { Stack } from "../model/types";
-import { hauntedHouse } from "./haunted";
+import { SAMPLE_META, type SampleMeta } from "./catalog";
 import { howStackyardWasBuilt } from "./howBuilt";
-import { planetFlashcards, recipeBox, welcome } from "./others";
+import { cornerShop, ghostFlip, lanternHunt, lightsOut, nightKitchen, poemMachine } from "./pictured";
+import { tourStack } from "./tour";
 
-export interface Sample {
-  key: string;
-  name: string;
-  blurb: string;
+export interface Sample extends SampleMeta {
   build: () => Stack;
 }
 
-export const SAMPLES: Sample[] = [
-  { key: "welcome", name: "Welcome", blurb: "a short tour. Start here.", build: welcome },
-  { key: "haunted", name: "Haunted House", blurb: "a point-and-click ghost story.", build: hauntedHouse },
-  { key: "planets", name: "Planet Flashcards", blurb: "a quiz with a score.", build: planetFlashcards },
-  { key: "recipes", name: "Recipe Box", blurb: "recipes you can edit and search.", build: recipeBox },
-  { key: "built", name: "How Stackyard Was Built", blurb: "the Kiro features behind this project, and the files that show them.", build: howStackyardWasBuilt },
-];
+const BUILDERS: Record<string, () => Stack> = {
+  tour: tourStack,
+  kitchen: nightKitchen,
+  ghost: ghostFlip,
+  poem: poemMachine,
+  lights: lightsOut,
+  hunt: lanternHunt,
+  shop: cornerShop,
+  built: howStackyardWasBuilt,
+};
+
+export const SAMPLES: Sample[] = SAMPLE_META.map((m) => ({ ...m, build: BUILDERS[m.key]! }));

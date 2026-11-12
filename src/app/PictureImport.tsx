@@ -24,7 +24,7 @@ export function PictureImport({ ws }: { ws: Workspace }) {
   async function choose(file: File | undefined) {
     if (!file) return;
     setError("");
-    if (file.size > MAX_BYTES) return setError("That image is bigger than 10 MB. Please choose a smaller one.");
+    if (file.size > MAX_BYTES) return setError("That image is over 10 MB. Choose a smaller one.");
     try {
       const bmp = await createImageBitmap(file);
       const s = Math.min(CARD_W / bmp.width, CARD_H / bmp.height, 1);
@@ -43,7 +43,7 @@ export function PictureImport({ ws }: { ws: Workspace }) {
       setGray(g);
       setSize({ w, h });
     } catch {
-      setError("I couldn't read that image. Try a PNG, JPEG, GIF or WebP file.");
+      setError("Couldn't read that image. Try a PNG, JPEG, GIF or WebP file.");
     }
   }
 
@@ -98,7 +98,7 @@ export function PictureImport({ ws }: { ws: Workspace }) {
           </label>
         </>
       )}
-      <p className="hint">The picture is turned into black and white right here in your browser. It is never sent anywhere.</p>
+      <p className="hint">The picture is turned black and white in your browser and never leaves it.</p>
       <div className="win-actions">
         <button className="push" onClick={close}>Cancel</button>
         <button className="push default" disabled={!gray} onClick={place}>Place picture</button>

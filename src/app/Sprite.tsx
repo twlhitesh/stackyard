@@ -62,11 +62,14 @@ export const ICONS: Record<string, string[]> = {
   house: ["....kk....", "...kyyk...", "..kyyyyk..", ".kkkkkkkk.", ".kwwwwwwk.", ".kwkwwkwk.", ".kwwwwwwk.", ".kwwkkwwk.", ".kwwkkwwk.", ".kkkkkkkk."],
   planet: ["...kkkk...", "..kyyyyk..", ".kyyyyyykk", "kkkkkkkkok", "kyyyyyykok", ".kyyyyyyk.", "kokkkkkkk.", "..kyyyyk..", "...kkkk...", ".........."],
   pot: ["..k.k.k...", "...k.k....", ".kkkkkkkk.", "kkwwwwwwkk", ".kwwwwwwk.", ".kooooook.", ".kooooook.", ".kwwwwwwk.", "..kkkkkk..", ".........."],
-  wave: ["..........", ".kk....kk.", "kyyk..kyyk", "kyyykkyyyk", "kyyyyyyyyk", ".kyyyyyyk.", "..kyyyyk..", "...kyyk...", "....kk....", ".........."],
+  talk: ["..........", ".kkkkkkk..", "kyyyyyyyk.", "kyyyyyyyk.", "kykykykyk.", "kyyyyyyyk.", "kyyyyyyyk.", ".kkyykkk..", "..kyk.....", "..kk......"],
   wrench: ["......kk..", ".....kyyk.", "....kyyk..", "...kyyk...", "..kyyk....", ".kook.....", "kook......", "kok.......", ".k........", ".........."],
   note: ["....kkkk..", "....kyyk..", "....k..k..", "....k..k..", "....k..k..", "..kkk.kkk.", ".kyyk.kyyk", ".kkk..kkk.", "..........", ".........."],
   moon: ["...kkk....", "..kyyk....", ".kyyk.....", ".kyyk.....", ".kyyk.....", ".kyyyk....", "..kyyykkk.", "...kyyyyk.", "....kkkk..", ".........."],
   check: ["..........", "........kk", ".......kmk", "......kmk.", "kk...kmk..", "kmk.kmk...", ".kmkmk....", "..kmk.....", "...k......", ".........."],
+  box: ["..........", ".kkkkkkkk.", "kyyyyyyyyk", "kkkkkkkkkk", "kwwwwwwwwk", "kwwkkkkwwk", "kwwwwwwwwk", "kwwwwwwwwk", ".kkkkkkkk.", ".........."],
+  book: ["..........", ".kkkkkkk..", "kwwkwwwwk.", "kwkkkkkwk.", "kwwwwwwwk.", "kwkkkkwwk.", "kwwwwwwwk.", "kooooooook", ".kkkkkkkk.", ".........."],
+  star: ["....kk....", "....kk....", "...kyyk...", "..kyyyyk..", "kkyyyyyykk", "kkyyyyyykk", "..kyyyyk..", "...kyyk...", "....kk....", "....kk...."],
   bang: ["...kkk....", "..krrrk...", "..krrrk...", "..krrrk...", "...krk....", "...krk....", "....k.....", "...kkk....", "...krk....", "...kkk...."],
 };
 

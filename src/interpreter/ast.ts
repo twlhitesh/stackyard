@@ -35,6 +35,8 @@ export type Expr =
   | { k: "obj"; ref: ObjRef; line: number }
   | { k: "prop"; name: string; of?: ObjRef; line: number }
   | { k: "fn"; name: string; arg?: Expr; line: number }
+  /** there is a card "Help" / there is no button "Go" */
+  | { k: "thereIs"; negate: boolean; ref: ObjRef; line: number }
   | { k: "msgbox" };
 
 interface Pos {
@@ -68,6 +70,13 @@ export type Stmt = Pos &
     | { k: "if"; cond: Expr; then: Stmt[]; else?: Stmt[]; elseLine?: number }
     | { k: "repeat"; form: RepeatForm; body: Stmt[] }
     | { k: "callCmd"; name: string; args: Expr[] }
+    /** delete line 2 of field "List": the chunk and its delimiter go */
+    | { k: "delete"; chunk: Extract<Expr, { k: "chunk" }> }
+    /** sort [lines|items] of <container> [ascending|descending] [text|numeric] */
+    | { k: "sort"; type: "line" | "item"; container: Expr; descending: boolean; numeric: boolean }
+    /** push card remembers this card; pop card goes back to the last one remembered */
+    | { k: "push" }
+    | { k: "pop" }
   );
 
 export type GoTarget =

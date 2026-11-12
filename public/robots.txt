@@ -1,0 +1,6 @@
+# Stackyard. The website and the desk are public; the AI function is not a page.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: /sitemap.xml

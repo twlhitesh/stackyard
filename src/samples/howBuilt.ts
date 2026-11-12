@@ -1,6 +1,6 @@
 // Sample stack: How Stackyard Was Built (Requirement 34).
 // Each card says what one Kiro feature did and names real files. A line that starts with "File: " is checked
-// by tests/howBuilt.test.ts, which fails if the file is not in the repository. Keep the cards honest.
+// Check by hand that every named file exists before a release; the automated check was removed on 2026-11-08. Keep the cards honest.
 
 import type { Stack } from "../model/types";
 import { Bitmap } from "./bitmap";
@@ -25,7 +25,7 @@ const PAGES: Page[] = [
   {
     name: "Start",
     title: "How Stackyard Was Built",
-    body: "This stack has one card for each Kiro feature the project used. Each card names real files in the repository, and a test checks that they exist. Some cards say what did not work or is not proven. Press Next.",
+    body: "This stack has one card for each Kiro feature the project used. Each card names real files in the repository. Some cards say what did not work or is not proven. Press Next.",
     files: ["docs/build-log.md", "README.md"],
     note: "The build log was written while the work happened. It records failures too.",
   },
@@ -39,37 +39,37 @@ const PAGES: Page[] = [
   {
     name: "Specs",
     title: "Specs, not just chat",
-    body: "A spec is requirements, then a design, then a task list, all written before the code. Stackyard has two: stackyard-core for the app and stackyard-mcp for the agent server. Writing requirements first showed the Gemini age and region rules before any code existed.",
+    body: "A spec is requirements, then a design, then a task list, all written before the code. Stackyard has two: stackyard-core for the app and stackyard-mcp for the agent server. Writing requirements first showed the AI vendors' age rules before any code existed.",
     files: [".kiro/specs/stackyard-core/requirements.md", ".kiro/specs/stackyard-core/design.md", ".kiro/specs/stackyard-core/tasks.md", ".kiro/specs/stackyard-mcp/requirements.md"],
     note: "The build log has no side-by-side test of spec work against free chat, so this card gives no numbers for that.",
   },
   {
     name: "Hooks",
     title: "Hooks",
-    body: "A hook runs by itself when something happens. Four are set up: one blocks secrets from being written, one re-runs the language reference tests when the interpreter changes, one checks types and tests when the agent stops, and one asks for a build log entry after each spec task.",
-    files: [".kiro/hooks/guard-secrets.json", ".kiro/hooks/reference-drift.json", ".kiro/hooks/verify-on-stop.json", ".kiro/hooks/build-log.json"],
-    note: "Two of the hooks call small scripts. They live in .kiro/hooks/scripts.",
+    body: "A hook runs by itself when something happens. Two are set up: one blocks secrets from being written, and one asks for a build log entry after each spec task. Two more, which re-ran tests, were removed when the automated tests were.",
+    files: [".kiro/hooks/guard-secrets.json", ".kiro/hooks/build-log.json"],
+    note: "The secrets hook calls a small script in .kiro/hooks/scripts.",
   },
   {
     name: "Hooks, honestly",
     title: "Hooks: what really happened",
-    body: "Only verify-on-stop has a recorded run. It once reported every test file failing with a crash inside the test runner. Nobody could repeat that by hand, so a script now saves the environment of each run. For the other three hooks the build log records no run.",
-    files: ["docs/build-log.md", ".kiro/hooks/verify-on-stop.json", ".kiro/hooks/scripts/verify.mjs"],
+    body: "A hook that ran the tests when the agent stopped once reported every test file failing with a crash inside the test runner. Nobody could repeat that by hand. That hook was removed with the tests, so the cause was never settled. For the two hooks that remain, the build log records no run.",
+    files: ["docs/build-log.md"],
     note: "The cause was never found. Two test runs overlapping is one guess, and it is not proven.",
   },
   {
     name: "MCP server",
     title: "MCP server",
     body: "MCP lets an AI agent use tools. Stackyard has its own MCP server. An agent can make a stack, set a script, check it, press a button, read a field and export one file. A skill file tells an agent how to use it.",
-    files: ["mcp/server.ts", "mcp/create-server.ts", "mcp/mcp.example.json", ".kiro/skills/stackyard-author/SKILL.md", "tests/mcp-stdio.test.ts"],
-    note: "mcp.example.json is a setup to copy into Kiro's MCP settings. No settings file is committed, and no run of Kiro calling the server is recorded. The stdio test uses a plain test client.",
+    files: ["mcp/server.ts", "mcp/create-server.ts", "mcp/mcp.example.json", ".kiro/skills/stackyard-author/SKILL.md"],
+    note: "mcp.example.json is a setup to copy into Kiro's MCP settings. No settings file is committed, and no run of Kiro calling the server is recorded.",
   },
   {
     name: "Property tests",
     title: "Property-based testing",
-    body: "A property test checks a rule against hundreds of random inputs instead of one example. Stackyard tests rules such as: formatting a script twice changes nothing, saving then loading a stack gives the same stack, and a failed edit leaves the files as they were.",
-    files: ["tests/chunks.test.ts", "tests/parser.test.ts", "tests/validator.test.ts", "tests/changeset-properties.test.ts", "tests/mcp-properties.test.ts"],
-    note: "The build log lists bugs that plain unit tests caught. It records none that a property test caught.",
+    body: "A property test checks a rule against hundreds of random inputs instead of one example. Early in the build, Stackyard had them for rules such as: formatting a script twice changes nothing, and saving then loading a stack gives the same stack. On 2026-11-08 the automated tests were removed from the repository and the owner now tests by hand.",
+    files: ["docs/build-log.md"],
+    note: "The removed tests are in the git history. The build log lists bugs that plain unit tests caught. It records none that a property test caught.",
   },
   {
     name: "Not used",
@@ -81,7 +81,7 @@ const PAGES: Page[] = [
   {
     name: "Not proven",
     title: "What is not proven",
-    body: "As of the last build log entry: the AI co-author has not been run against the real Gemini service, only against a fake one in tests. Three hooks have no recorded run. Kiro calling the MCP server is not recorded.",
+    body: "As of 2026-11-10: the AI (Azure: writer, illustrator and eye) has run end to end from a local copy, a handful of times, and never from a deployed app. No hook has a recorded run in the log. Kiro has not been recorded calling Stackyard's own MCP server.",
     files: ["docs/build-log.md", "README.md"],
     note: "This list can go out of date. The build log is the place to look for newer entries.",
   },

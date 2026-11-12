@@ -24,6 +24,14 @@ export interface Host {
   messageBox(text: string): void;
   /** Called after a script changes the stack, so the UI can redraw and save. */
   stackChanged(): void;
+  /** Where the pointer is and where the last click was, in card pixels (0,0 is the card's top left), and whether the button is down. */
+  pointer(): Pointer;
+}
+
+export interface Pointer {
+  mouse: { x: number; y: number };
+  click: { x: number; y: number };
+  down: boolean;
 }
 
 export const SOUND_NAMES = ["boing", "click", "creak", "chime", "ghost", "knock", "thud", "zap"];
@@ -62,4 +70,8 @@ export class HeadlessHost implements Host {
     this.messages.push(text);
   }
   stackChanged(): void {}
+  /** No real pointer: it rests in the middle of the card, and that is where the last click was. */
+  pointer(): Pointer {
+    return { mouse: { x: 256, y: 171 }, click: { x: 256, y: 171 }, down: false };
+  }
 }

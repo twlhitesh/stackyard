@@ -1,0 +1,141 @@
+/* The desktop: a dithered desk and one window with an AI prompt bar, your stacks and the examples, each shown as a
+   preview of its real first card. Cards stay 1-bit; only the frame uses the warm palette.
+   Calm by design: nothing here changes size when you point at things (the description has a fixed height, the prompt
+   box a fixed height, and your stacks live inside this window rather than in a second one that comes and goes). */
+body:has(.desk) { background: var(--chrome-paper) var(--dither-desk); background-size: 4px 4px; }
+.desk { position: absolute; inset: var(--bar-h) 0 0 0; display: flex; align-items: flex-start; justify-content: center; padding: 28px 24px 40px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+.desk-window { position: relative; background: var(--chrome-paper); border: var(--rule); box-shadow: 6px 6px 0 var(--chrome-ink); min-width: 0; }
+.desk-titlebar { position: relative; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--stripes); border-bottom: var(--rule); }
+.desk-name { padding: 0 12px; background: var(--chrome-paper); font-size: 13px; font-weight: 700; line-height: 22px; }
+.desk-main { width: min(1080px, 100%); transition: width 360ms cubic-bezier(0.3, 1.15, 0.5, 1); }
+.desk-main.zoomed { width: min(1320px, 100%); }
+.desk-body { padding: 22px 36px 26px; }
+.desk-head { display: flex; align-items: flex-end; gap: 12px 28px; flex-wrap: wrap; }
+.desk-head h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: -0.5px; }
+.desk-lede { flex: 1; min-width: 18em; margin: 0; max-width: 34em; line-height: 1.5; font-size: 15px; }
+
+/* the AI prompt bar: a fixed two-line box, so typing never moves the page */
+.desk-ask { margin-top: 16px; display: flex; align-items: stretch; gap: 10px; padding: 8px; background: var(--night); border: var(--rule); box-shadow: 4px 4px 0 var(--chrome-ink); }
+.desk-ask textarea { flex: 1; min-width: 0; height: 66px; padding: 10px 14px; border: 2px solid var(--chrome-paper); border-radius: 0; background: var(--chrome-paper); color: var(--chrome-ink); font: inherit; font-size: 16px; line-height: 1.35; resize: none; overflow-y: auto; }
+.desk-ask textarea:focus-visible { outline: 3px solid var(--lantern); outline-offset: 0; }
+.desk-ask .push { flex: none; align-self: stretch; padding: 0 24px; font-size: 15px; background: var(--pumpkin); }
+.desk-ask .push:disabled { background: #e6dccb; color: #5b4f46; border-style: dashed; opacity: 1; cursor: not-allowed; -webkit-background-clip: border-box; background-clip: border-box; }
+.desk-ideas { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.desk-ideas .chip { max-width: 100%; text-align: left; }
+.desk-ai-state { margin: 8px 0 0; min-height: 1.4em; font-size: 12.5px; color: var(--muted); }
+
+/* section heading rows: a heading, and beside it a fixed-height line of text, so rows below never jump */
+.desk-subrow { margin: 18px 0 10px; display: flex; align-items: baseline; gap: 6px 24px; flex-wrap: wrap; }
+.desk-sub { flex: none; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.desk-caption { flex: 1; min-width: 16em; height: 2.9em; margin: 0; overflow: hidden; font-size: 14px; line-height: 1.4; }
+.desk-caption-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desk-more { font-size: 13px; }
+
+/* the galleries: each tile shows the real first card of a stack */
+.gal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 14px 16px; }
+.gal-item { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; border: 0; background: none; color: var(--chrome-ink); font: inherit; text-align: left; cursor: pointer; }
+.gal-thumb { position: relative; display: block; aspect-ratio: 512 / 342; overflow: hidden; background: #fff; border: 2px solid var(--chrome-ink); box-shadow: 0 0 0 0 var(--pumpkin); transition: box-shadow 140ms ease; }
+.gal-item:hover .gal-thumb, .gal-item:focus-visible .gal-thumb { box-shadow: 4px 4px 0 var(--pumpkin); }
+.gal-item:active .gal-thumb { box-shadow: 1px 1px 0 var(--pumpkin); }
+.gal-name { font-size: 14px; font-weight: 700; line-height: 1.2; padding: 0 2px; }
+.gal-item:hover .gal-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.gal-kind { margin-top: -4px; font-size: 12px; color: var(--muted); padding: 0 2px; }
+.gal-item:focus-visible { outline: none; }
+.gal-item:focus-visible .gal-thumb { outline: 3px solid var(--lantern); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .desk { padding: 16px 12px 28px; }
+  .desk-body { padding: 16px 16px 18px; }
+  .desk-head h1 { font-size: 34px; }
+  .desk-ask { flex-direction: column; }
+  .desk-ask .push { padding: 10px 24px; }
+  .desk-ideas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-right: -16px; padding-right: 16px; scroll-snap-type: x proximity; }
+  .desk-ideas .chip { flex: none; white-space: nowrap; scroll-snap-align: start; padding: 6px 12px; }
+  .desk-caption { display: none; }
+  .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* the home window is one frame that fits the screen: title bar fixed, the rest scrolls inside it */
+.desk-main { display: flex; flex-direction: column; max-height: 100%; }
+.desk-titlebar { flex: none; }
+.desk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; overscroll-behavior: contain; }
+@media (max-height: 760px) {
+  .desk-body { padding: 14px 24px 18px; }
+  .desk-head h1 { font-size: 36px; }
+  .desk-lede { font-size: 14px; }
+  .desk-ask { margin-top: 12px; }
+  .desk-ask textarea { height: 54px; padding: 8px 12px; font-size: 15px; }
+  .desk-subrow { margin: 12px 0 8px; }
+}
+@media (max-height: 600px) { .desk-lede, .desk-ai-state { display: none; } }
+
+/* while the AI builds: a blank card of drifting dots, shimmering text, placeholder lines */
+.skel { display: grid; gap: 12px; justify-items: center; padding: 4px 0 2px; }
+.skel-card { position: relative; width: min(100%, calc((100vh - 400px) * 1.497)); min-width: 220px; aspect-ratio: 512 / 342; overflow: hidden; background: var(--night); border: var(--rule); box-shadow: 4px 4px 0 var(--chrome-ink); }
+.skel-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.skel-sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff26 50%, transparent 65%); background-size: 250% 100%; animation: skel-sweep 2.2s ease-in-out infinite; }
+.skel-stage { margin: 0; font-weight: 700; font-size: 15px; text-align: center; }
+.shimmer-text { color: transparent; background: linear-gradient(100deg, var(--muted) 35%, var(--chrome-ink) 50%, var(--muted) 65%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: skel-text 2s linear infinite; }
+.skel-lines { width: 100%; display: grid; gap: 7px; justify-items: start; }
+.skel-lines i { display: block; height: 9px; border-radius: 5px; background: linear-gradient(100deg, #e6dccb 35%, #f7f0e2 50%, #e6dccb 65%) 100% 0 / 250% 100%; animation: skel-text 1.8s linear infinite; }
+.skel-lines i:nth-child(2) { animation-delay: -0.3s; }
+.skel-lines i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes skel-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes skel-text { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skel-sheen, .shimmer-text, .skel-lines i { animation: none; } .shimmer-text { color: var(--chrome-ink); background: none; } }.skel-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.skel-steps li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border: 2px solid currentColor; border-radius: 2px; vertical-align: -1px; }
+.skel-steps li.done { color: var(--chrome-ink); } .skel-steps li.done::before { background: currentColor; }
+.skel-steps li.on { color: var(--pumpkin); } .skel-steps li.on::before { background: var(--pumpkin); }
+.skel-steps .clock { margin-left: 6px; font-weight: 400; } .skel-steps .clock::before { display: none; }
+.win-actions { position: sticky; bottom: 0; background: var(--chrome-paper); padding-top: 6px; }@media (max-height: 640px) {
+  .skel { gap: 8px; }
+  .skel-lines { display: none; }
+  .skel-card { min-width: 0; width: min(100%, calc((100vh - 360px) * 1.497)); }
+}
+
+.gal-blank { display: grid; place-items: center; background: transparent; border: 2px dashed var(--chrome-ink); }
+.gal-blank span { font-family: var(--font-display); font-size: 44px; line-height: 1; color: var(--pumpkin); }
+.desk-caption-hand { height: auto; }
+
+/* starter scripts in the script editor */
+.starters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #fff8e6; border: 2px dashed var(--chrome-ink); border-radius: 8px; }
+.starters-head { flex-basis: 100%; font-size: 13px; font-weight: 700; }
+.starters .chip { font-size: 12.5px; }
+/* the burner in the AI window: a dark well with the disc in it, sized to the room the window has */
+.skel-burner { position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 1; max-height: calc(100vh - 400px); min-height: 150px; border: var(--rule); border-radius: 14px; background: radial-gradient(circle, #3a3242, #241e2b 70%); box-shadow: 4px 4px 0 var(--chrome-ink); overflow: hidden; }
+.skel-burner .burn { --d: min(86%, calc(100vh - 430px)); width: var(--d); height: var(--d); min-width: 130px; min-height: 130px; }
+.skel-eyebrow { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+@media (max-height: 640px) { .skel-burner { width: 170px; min-height: 0; } .skel-burner .burn { --d: 140px; min-width: 0; min-height: 0; } .skel-eyebrow { display: none; } }
+
+/* ---------- the first visit: Pip's walk around the desk (Welcome.tsx) ---------- */
+/* the layer itself lets clicks through; the dim catches them everywhere except over the lit object */
+.welcome { position: fixed; inset: 0; z-index: 1000; pointer-events: none; transition: opacity 0.2s; }
+.welcome.paused { opacity: 0; visibility: hidden; }
+.welcome-dim { position: absolute; inset: 0; overflow: visible; }
+.welcome-dim path { fill: #120a1cc4; pointer-events: auto; }
+.welcome-look { fill: transparent; pointer-events: auto; cursor: default; }
+.welcome-ring { fill: none; stroke: var(--lantern, #f6c453); stroke-width: 3; stroke-dasharray: 8 6; pointer-events: none; animation: welcome-march 1.6s linear infinite; transition: x 380ms cubic-bezier(0.3, 1.05, 0.4, 1), y 380ms cubic-bezier(0.3, 1.05, 0.4, 1), width 380ms cubic-bezier(0.3, 1.05, 0.4, 1), height 380ms cubic-bezier(0.3, 1.05, 0.4, 1); }
+@keyframes welcome-march { to { stroke-dashoffset: -28; } }
+.welcome-card { position: absolute; display: flex; flex-direction: column; pointer-events: auto; transition: left 300ms cubic-bezier(0.3, 1, 0.4, 1), top 300ms cubic-bezier(0.3, 1, 0.4, 1); padding: 22px 22px 16px; background: var(--chrome-paper, #f6efe0); color: var(--chrome-ink, #1e1914); border: 2px solid var(--chrome-ink, #1e1914); box-shadow: 6px 6px 0 var(--chrome-ink, #1e1914), 0 30px 60px #0009; animation: welcome-in 0.34s cubic-bezier(0.22, 0.9, 0.3, 1.05) both; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+.welcome-pip { position: absolute; top: -46px; right: 18px; filter: drop-shadow(2px 3px 0 #0006); }
+.welcome-card h2 { margin: 4px 0 8px; font: 700 21px/1.2 var(--font-ui); }
+.welcome-card p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+/* on a short screen the words scroll and the buttons stay in view */
+.welcome-scroll { min-height: 0; overflow-y: auto; }
+.welcome-todo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0 !important; padding: 8px 10px; background: #f6c4533d; border-left: 3px solid var(--pumpkin, #f2832e); font-weight: 700; }
+.welcome-todo .link { font-weight: 400; }
+.welcome-dots { flex: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0 14px; }
+.welcome-dots i { width: 8px; height: 8px; border: 1.5px solid var(--chrome-ink, #1e1914); }
+.welcome-dots i.seen { background: var(--chrome-ink, #1e1914); }
+.welcome-dots i.on { background: var(--pumpkin, #f2832e); }
+.welcome-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.welcome-end { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .welcome-dim rect, .welcome-ring, .welcome-card { transition: none; animation: none; } }
+/* short screens: a smaller guide, so it can sit beside what it points at */
+@media (max-height: 620px) {
+  .welcome-card { padding: 16px 18px 12px; }
+  .welcome-card h2 { font-size: 18px; margin-bottom: 6px; }
+  .welcome-card p { font-size: 13.5px; line-height: 1.4; margin-bottom: 6px; }
+  .welcome-dots { margin: 8px 0 10px; }
+}

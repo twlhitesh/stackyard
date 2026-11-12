@@ -1,0 +1,20 @@
+{
+  "name": "Stackyard",
+  "short_name": "Stackyard",
+  "description": "Describe a small app in plain words. The AI builds it as a stack of black-and-white cards with scripts you can read, change and keep.",
+  "start_url": "/stackyard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15110e",
+  "theme_color": "#15110e",
+  "categories": ["education", "productivity", "developer"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Open the desk", "url": "/stackyard", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Take the tour", "url": "/stackyard?tour=1", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

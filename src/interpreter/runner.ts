@@ -3,14 +3,15 @@
 import type { Expr, Handler, ObjRef, Script, Stmt } from "./ast";
 import { parseExpression, parseScript, parseStatements } from "./parser";
 import { arithNum, asBool, compareValues, fmtBool, fmtNum, HyperTalkError, MAX_VALUE_CHARS, toNum } from "./values";
-import { countChunks, getChunk, ordinalIndex, putChunk } from "./chunks";
+import { countChunks, deleteChunk, getChunk, ordinalIndex, putChunk, sortChunks } from "./chunks";
 import { callBuiltin } from "./builtins";
+import { ICON_NAMES } from "../model/icons";
 import { SOUND_NAMES, type Host } from "./host";
 import type { Background, Button, Card, Field, ObjectRef, Part, Stack } from "../model/types";
 
 export const MAX_STATEMENTS = 1_000_000;
 export const MAX_DEPTH = 256;
-export const PROP_NAMES = ["name", "shortname", "id", "number", "script", "visible", "enabled", "hilite", "highlight", "autohilite", "showname", "family", "locktext", "sharedtext", "style", "textfont", "textsize", "textstyle", "left", "top", "width", "height", "loc", "location", "rect", "rectangle", "itemdelimiter"];
+export const PROP_NAMES = ["name", "shortname", "id", "number", "script", "visible", "enabled", "hilite", "highlight", "autohilite", "showname", "icon", "family", "locktext", "sharedtext", "style", "textfont", "textsize", "textstyle", "left", "top", "width", "height", "loc", "location", "rect", "rectangle", "itemdelimiter"];
 
 export interface Frame {
   me: ObjectRef;
@@ -34,6 +35,8 @@ export class Runner {
   result = "";
   msgBox = "";
   backStack: number[] = [];
+  /** cards remembered by `push card`, most recent last */
+  pushed: number[] = [];
   pendingEffect: { effect: string; speed: string } | null = null;
   lastFind: { text: string; cardId: number; partId: number; end: number } | null = null;
   /** Lower in the Validator so a dry run cannot take long. */
@@ -138,6 +141,14 @@ export class Runner {
       default:
         return [stack];
     }
+  }
+
+  /** Whether the current card, its background or the stack has a handler for this message (cheap: no parse, no run). */
+  handlesOnCard(message: string): boolean {
+    const card = this.card(this.currentCardId);
+    if (!card) return false;
+    const re = new RegExp(`^\\s*on\\s+${message}\\b`, "im");
+    return [card.script, this.background(card.background)?.script ?? "", this.stack.script].some((s) => re.test(s));
   }
 
   private parsed(o: ObjectRef): Script | undefined {
@@ -371,6 +382,32 @@ export class Runner {
           this.host.unlockScreen(s.effect);
         }
         return;
+      case "delete": {
+        const text = await this.readContainer(s.chunk.of, f, true);
+        const { a, b } = await this.chunkRange(s.chunk.chunk, text, f);
+        await this.putInto(s.chunk.of, deleteChunk(text, s.chunk.chunk.type, a, b, this.itemDelimiter), "into", f);
+        return;
+      }
+      case "sort": {
+        const text = await this.readContainer(s.container, f, true);
+        await this.putInto(s.container, sortChunks(text, s.type, s.descending, s.numeric, this.itemDelimiter), "into", f);
+        return;
+      }
+      case "push":
+        this.pushed.push(this.currentCardId);
+        if (this.pushed.length > 200) this.pushed.shift();
+        return;
+      case "pop": {
+        const id = this.pushed.pop();
+        // a card that was deleted since it was pushed is skipped, as HyperCard did
+        if (id === undefined || !this.card(id)) {
+          this.result = "No card was pushed.";
+          return;
+        }
+        this.result = "";
+        await this.gotoCard(id, f);
+        return;
+      }
       case "if": {
         const c = this.bool(await this.evalExpr(s.cond, f), f);
         if (c) await this.execBlock(s.then, f);
@@ -656,14 +693,14 @@ export class Runner {
     } else {
       const v = await this.evalExpr(c.from, f);
       const n = toNum(v);
-      if (n === undefined) throw this.err(`The ${c.type} number must be a number, but I got \`${v.slice(0, 30)}\`.`, f);
+      if (n === undefined) throw this.err(v.trim() === "" ? `The ${c.type} number is empty. Put a number into that variable first, for example \`put 1 into n\`, in the stack script's \`on openStack\`.` : `The ${c.type} number must be a number, but I got \`${v.slice(0, 30)}\`.`, f);
       a = n;
     }
     let b = a;
     if (c.to) {
       const v = await this.evalExpr(c.to, f);
       const n = toNum(v);
-      if (n === undefined) throw this.err(`The ${c.type} number must be a number, but I got \`${v.slice(0, 30)}\`.`, f);
+      if (n === undefined) throw this.err(v.trim() === "" ? `The ${c.type} number is empty. Put a number into that variable first, for example \`put 1 into n\`, in the stack script's \`on openStack\`.` : `The ${c.type} number must be a number, but I got \`${v.slice(0, 30)}\`.`, f);
       b = n;
     }
     return { a, b };
@@ -740,6 +777,7 @@ export class Runner {
       case "hilite": case "highlight": return fmtBool(p.kind === "button" && b.hilite);
       case "autohilite": return fmtBool(p.kind === "button" && b.autoHilite);
       case "showname": return fmtBool(p.kind === "button" && b.showName);
+      case "icon": return p.kind === "button" ? b.icon : "";
       case "family": return String(p.kind === "button" ? b.family : 0);
       case "locktext": return fmtBool(p.kind === "field" && fl.lockText);
       case "sharedtext": return fmtBool(p.kind === "field" && fl.sharedText);
@@ -778,6 +816,12 @@ export class Runner {
       case "hilite": case "highlight": if (isBtn) b.hilite = this.bool(v, f); break;
       case "autohilite": if (isBtn) b.autoHilite = this.bool(v, f); break;
       case "showname": if (isBtn) b.showName = this.bool(v, f); break;
+      case "icon": {
+        const name = v.trim().toLowerCase();
+        if (name !== "" && !ICON_NAMES.includes(name)) throw this.err(`I don't have an icon called "${v}". The icons are: ${ICON_NAMES.join(", ")}.`, f);
+        if (isBtn) b.icon = name;
+        break;
+      }
       case "family": if (isBtn) b.family = n(); break;
       case "locktext": if (isFld) fl.lockText = this.bool(v, f); break;
       case "textsize": p.textSize = Math.max(6, Math.min(48, n())); break;
@@ -791,6 +835,13 @@ export class Runner {
         if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw this.err("A location looks like `100,50`.", f);
         p.rect.x = Math.round(x - p.rect.w / 2);
         p.rect.y = Math.round(y - p.rect.h / 2);
+        break;
+      }
+      case "rect": case "rectangle": {
+        const nums = v.split(",").map((t) => Number(t.trim()));
+        if (nums.length !== 4 || nums.some((x) => Number.isNaN(x)) || nums[2]! <= nums[0]! || nums[3]! <= nums[1]!) throw this.err("A rectangle looks like `10,10,90,40`: left, top, right, bottom.", f);
+        const [l, t, r, b] = nums.map(Math.round) as [number, number, number, number];
+        p.rect = { x: l, y: t, w: r - l, h: b - t };
         break;
       }
       default:
@@ -853,6 +904,16 @@ export class Runner {
         const parts = layer === "card" ? this.currentCard.parts : this.currentBackground.parts;
         return String(parts.filter((p) => p.kind === e.kind).length);
       }
+      case "thereIs": {
+        let found = true;
+        try {
+          await this.resolve(e.ref, f);
+        } catch (err) {
+          if (!(err instanceof HyperTalkError)) throw err;
+          found = false;
+        }
+        return fmtBool(e.negate ? !found : found);
+      }
       case "chunk": {
         const text = await this.evalExpr(e.of, f);
         const { a, b } = await this.chunkRange(e.chunk, text, f);
@@ -888,6 +949,15 @@ export class Runner {
       case "contains": return fmtBool(l.toLowerCase().includes(r.toLowerCase()));
       case "in": return fmtBool(r.toLowerCase().includes(l.toLowerCase()));
       case "notin": return fmtBool(!r.toLowerCase().includes(l.toLowerCase()));
+      case "within":
+      case "notwithin": {
+        const pt = l.split(",").map((s) => Number(s.trim()));
+        const rc = r.split(",").map((s) => Number(s.trim()));
+        if (pt.length !== 2 || pt.some((n) => Number.isNaN(n))) throw this.err(`A point looks like \`100,50\`, but I got \`${l.slice(0, 30)}\`.`, f);
+        if (rc.length !== 4 || rc.some((n) => Number.isNaN(n))) throw this.err(`A rectangle looks like \`10,10,90,40\` (left, top, right, bottom), but I got \`${r.slice(0, 30)}\`.`, f);
+        const inside = pt[0]! >= rc[0]! && pt[0]! < rc[2]! && pt[1]! >= rc[1]! && pt[1]! < rc[3]!;
+        return fmtBool(e.op === "within" ? inside : !inside);
+      }
     }
     const a = this.num(l, f);
     const b = this.num(r, f);
@@ -915,6 +985,13 @@ export class Runner {
       case "result": return this.result;
       case "target": return this.describe(f.target);
       case "itemdelimiter": return this.itemDelimiter;
+      case "mouseh": return String(Math.round(this.host.pointer().mouse.x));
+      case "mousev": return String(Math.round(this.host.pointer().mouse.y));
+      case "mouseloc": { const p = this.host.pointer().mouse; return `${Math.round(p.x)},${Math.round(p.y)}`; }
+      case "clickh": return String(Math.round(this.host.pointer().click.x));
+      case "clickv": return String(Math.round(this.host.pointer().click.y));
+      case "clickloc": { const p = this.host.pointer().click; return `${Math.round(p.x)},${Math.round(p.y)}`; }
+      case "mouse": return this.host.pointer().down ? "down" : "up";
     }
     throw this.err(`I don't know \`the ${name}\`.`, f);
   }

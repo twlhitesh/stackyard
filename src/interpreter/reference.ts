@@ -3,6 +3,7 @@
 
 import { BUILTIN_NAMES } from "./builtins";
 import { SOUND_NAMES } from "./host";
+import { ICON_NAMES } from "../model/icons";
 import { EFFECTS, SPEEDS } from "./runner";
 
 export type RefKind = "command" | "function" | "property" | "message" | "keyword";
@@ -40,6 +41,9 @@ export const REFERENCE: RefEntry[] = [
   e("wait", "command", "wait <number> [seconds|ticks] | wait until|while <condition>", "Pauses the script. A tick is 1/60 of a second.", "wait 1 second"),
   e("add", "command", "add <number> to <container>", "Adds to a number kept in a variable or field.", 'put 1 into n\nadd 2 to n\nput n into field "Notes"'),
   e("subtract", "command", "subtract <number> from <container>", "Subtracts from a number kept in a variable or field.", "put 5 into n\nsubtract 2 from n"),
+  e("delete", "command", "delete <chunk> of <container>", "Removes part of some text, with its comma or line break, so no gap is left. Good for crossing things off a list.", 'put "milk" & return & "eggs" & return & "tea" into list\ndelete line 2 of list'),
+  e("sort", "command", "sort [lines|items of] <container> [ascending|descending] [numeric]", "Puts the lines (or items) of a field or variable in order: by letters, or by number with numeric. Good for scores and lists.", 'put "pear" & return & "apple" into list\nsort lines of list\nput "3,10,2" into scores\nsort items of scores descending numeric'),
+  e("push card", "command", "push card   |   pop card", "push card remembers the card you are on; pop card goes back to it later. Good for a Help card that can be opened from anywhere.", 'push card\npop card'),
   e("multiply", "command", "multiply <container> by <number>", "Multiplies a number kept in a variable or field.", "put 5 into n\nmultiply n by 3"),
   e("divide", "command", "divide <container> by <number>", "Divides a number kept in a variable or field.", "put 6 into n\ndivide n by 3"),
   e("send", "command", "send <message> to <object>", "Sends a message, such as mouseUp, to another object so its handler runs.", 'send "openCard" to this card'),
@@ -72,12 +76,19 @@ export const REFERENCE: RefEntry[] = [
   e("length", "function", "length(<text>)  or  the length of <text>", "How many characters the text has.", 'put length("hello") into n'),
   e("offset", "function", "offset(<small text>, <big text>)", "Where the small text starts inside the big text, or 0 if it is not there.", 'put offset("lo", "hello") into n'),
   e("trim", "function", "trim(<text>)", "The text without spaces at the start and end.", 'put trim("  hi  ") into t'),
+  e("lowercase", "function", "lowercase(<text>)", "The text in small letters. (Comparing text already ignores capitals, so you rarely need this.)", 'put lowercase("Hello") into t'),
+  e("uppercase", "function", "uppercase(<text>)", "The text in capital letters.", 'put uppercase("Hello") into t'),
+  e("format", "function", "format(<number>, <places>)", "The number with exactly this many digits after the point, so prices look right: format(2.1, 2) is 2.10.", 'put format(2.1, 2) into price'),
   e("the date", "function", "the date", "Today's date, such as 11/7/26.", 'put the date into field "Notes"'),
   e("the time", "function", "the time", "The time of day, such as 10:58 AM.", 'put the time into field "Notes"'),
   e("the seconds", "function", "the seconds", "Seconds since 1970. Subtract two of them to time something.", "put the seconds into t"),
   e("the ticks", "function", "the ticks", "Sixtieths of a second since the stack opened.", "put the ticks into t"),
   e("the result", "function", "the result", "Says how the last `go` or `find` turned out. It is empty if all went well.", 'go to card "nowhere"\nput the result into field "Notes"'),
   e("the target", "function", "the target", "The object that first got the message.", 'put the target into field "Notes"'),
+  e("there is a", "function", "there is a <object>   |   there is no <object>", "true if that card, button or field exists, so a script can check before it goes there.", 'if there is a card "Help" then go to card "Help"'),
+  e("the mouseLoc", "function", "the mouseLoc   |   the mouseH   |   the mouseV   |   the mouse", "Where the pointer is over the card, as x,y in card pixels (mouseH is x, mouseV is y). the mouse is down while the button is held.", "put the mouseH into x\nput the mouseLoc into where"),
+  e("the clickLoc", "function", "the clickLoc   |   the clickH   |   the clickV", "Where the last click was, as x,y in card pixels. With is within, one transparent button over a picture can tell which part was clicked.", "put the clickH into x\nput the clickLoc into spot"),
+  e("is within", "keyword", "<point> is within <rectangle>   |   <point> is not within <rectangle>", "true if a point (x,y) is inside a rectangle (left,top,right,bottom), such as the rect of a button.", 'if the clickLoc is within "0,0,256,342" then put "left half" into side'),
   e("me", "function", "me", "The object whose script is running.", 'put the name of me into field "Notes"'),
   e("the number of", "function", "the number of cards|buttons|fields|chars|words|items|lines [of <text>]", "Counts things.", 'put the number of cards into field "Notes"'),
   e("chunks", "function", "char|word|item|line <n> [to <m>] of <text>   also first, last, middle, any", "Picks part of some text. Items are separated by commas.", 'put "red,green,blue" into c\nput item 2 of c into field "Notes"'),
@@ -87,8 +98,9 @@ export const REFERENCE: RefEntry[] = [
   e("visible", "property", "the visible of <part>", "true or false. Whether you can see the part.", 'set the visible of field "Notes" to true'),
   e("enabled", "property", "the enabled of <button>", "true or false. A button that is not enabled ignores clicks.", 'set the enabled of button "OK" to true'),
   e("hilite", "property", "the hilite of <button>", "true or false. Whether a check box or radio button is on.", 'set the hilite of button "OK" to false'),
+  e("icon", "property", `the icon of <button>   (${ICON_NAMES.join(", ")}, or empty)`, "The small black-and-white picture a button shows. Change it quickly to make a character move.", 'set the icon of button "OK" to "pip-wave"'),
   e("textSize", "property", "the textSize of <part>", "The size of the text, from 6 to 48.", 'set the textSize of field "Notes" to 12'),
-  e("position", "property", "the left, top, width, height or loc of <part>", "Where a part is and how big it is.", 'set the left of button "OK" to 20'),
+  e("position", "property", "the left, top, width, height, loc or rect of <part>   (loc is the centre as x, y; rect is left, top, right, bottom)", "Where a part is and how big it is. Change the loc a little at a time, with a wait between, to make something move.", 'set the left of button "OK" to 20\nset the loc of button "OK" to 100, 80\nset the rect of button "OK" to 10, 10, 90, 40'),
   e("mouseUp", "message", "on mouseUp", "Sent when a click finishes on a button, a locked field or a card.", "put 1 into n"),
   e("mouseDown", "message", "on mouseDown", "Sent when the mouse button goes down on a button, a locked field or a card.", "put 1 into n"),
   e("mouseEnter", "message", "on mouseEnter", "Sent when the pointer moves onto a part. Not sent on touch screens.", "put 1 into n"),
@@ -100,6 +112,8 @@ export const REFERENCE: RefEntry[] = [
   e("openBackground", "message", "on openBackground", "Sent when a card of a different background appears.", "put 1 into n"),
   e("closeBackground", "message", "on closeBackground", "Sent when leaving a card for one with a different background.", "put 1 into n"),
   e("keyDown", "message", "on keyDown theKey", "Sent when a key is pressed and no field is being typed in.", "put 1 into n"),
+  e("arrowKey", "message", "on arrowKey theKey", "Sent when an arrow key is pressed; theKey is left, right, up or down. If no script handles it, left and right go to the previous and next card. Use it to steer something.", 'put "left" into theKey\nif theKey is "left" then put 1 into n'),
+  e("idle", "message", "on idle", "Sent to the card about ten times a second while nothing else is running. Use it to move something a little at a time. Keep it very short.", "put 1 into n"),
   e("openField", "message", "on openField", "Sent when a person starts typing in a field.", "put 1 into n"),
   e("closeField", "message", "on closeField", "Sent when a person finishes typing in a field.", "put 1 into n"),
   e("returnInField", "message", "on returnInField", "Sent when Return is pressed inside a field.", "put 1 into n"),

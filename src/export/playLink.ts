@@ -6,14 +6,14 @@ import { MAX_STACK_BYTES, loadStackText, saveStackText, type LoadResult } from "
 import type { Stack } from "../model/types";
 import { validateStack } from "../validator/validate";
 
-export const PLAY_PREFIX = "#play=";
+import { PLAY_PREFIX, isPlayHash } from "./playHash";
+export { PLAY_PREFIX, isPlayHash };
 /** The most characters of compressed data a play link may carry (Requirement 32.1). */
 export const MAX_PLAY_CHARS = 8000;
 
 const NO_COMPRESSION = "This browser can't make or open play links. Use File > Export as one file instead, and share that file.";
 const DAMAGED = "This play link is damaged or cut short, so I can't open it. Ask the person who sent it to make a new one.";
 
-export const isPlayHash = (hash: string): boolean => hash.startsWith(PLAY_PREFIX);
 const supported = (): boolean => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
 
 class TooBig extends Error {}

@@ -11,8 +11,9 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "api", "mcp", "tests", "vite.config.ts"]
+  "include": ["src", "api", "mcp", "vite.config.ts"]
 }

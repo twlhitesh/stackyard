@@ -1,0 +1,234 @@
+/* Fusion: the 1987 desktop (striped windows, hard shadows, 2px ink rules, dithered grey) with a modern layer on top
+   (smooth scroll, drifting wave lines, eyes that follow you, links drawn with a pen). Loaded last, so it wins.
+   Cards are not touched here: they stay pure black and white. */
+
+:root {
+  --rule: 2px solid var(--chrome-ink);
+  --hard: 4px 4px 0 var(--chrome-ink);
+  --bar-h: 56px;
+}
+
+/* ---- the desk: cream paper on the home screen, dithered grey behind a stack ---- */
+body:has(.home) { background: var(--chrome-paper); }
+
+/* ---- menu bar: cream, ruled, like a desktop ---- */
+.menubar { background: var(--chrome-paper); color: var(--chrome-ink); border-bottom: var(--rule); }
+.menubar .brand { color: var(--chrome-ink); }
+.menu > button { color: var(--chrome-ink); border-radius: 0; font-weight: 500; }
+.menu > button[aria-expanded="true"], .menu > button:hover { background: var(--chrome-ink); color: var(--chrome-paper); }
+.menu-list { background: var(--chrome-paper); color: var(--chrome-ink); border: var(--rule); border-radius: 0; box-shadow: var(--hard); }
+.menu-list button { border-radius: 0; }
+.menu-list button:hover:not(:disabled), .menu-list button:focus-visible { background: var(--chrome-ink); color: var(--chrome-paper); }
+.menu-list hr { border-top: 1px dotted var(--chrome-ink); }
+.bar-btn { background: var(--pumpkin); color: var(--chrome-ink); border: var(--rule); border-radius: 0; box-shadow: 2px 2px 0 var(--chrome-ink); }
+.bar-btn:hover { background: var(--lantern); }
+
+/* ---- windows: striped title, square close box, hard shadow ---- */
+.win { border: var(--rule); border-radius: 0; box-shadow: 6px 6px 0 var(--chrome-ink); }
+.win-title { height: 26px; background: var(--stripes); border-bottom: var(--rule); }
+.win-title span { font-weight: 700; font-size: 13px; padding: 0 12px; background: var(--chrome-paper); }
+
+/* ---- buttons: rounded like the originals, with a hard shadow that presses in ---- */
+.push { border: 2px solid var(--chrome-ink); border-radius: 10px; background: var(--chrome-paper); color: var(--chrome-ink); box-shadow: 3px 3px 0 var(--chrome-ink); transition: transform 90ms ease, box-shadow 90ms ease, background 120ms; }
+.push:hover:not(:disabled) { background: var(--lantern); box-shadow: 3px 3px 0 var(--chrome-ink); transform: translate(-1px, -1px); }
+.push.default { background: var(--pumpkin); box-shadow: 3px 3px 0 var(--chrome-ink); }
+.push:active:not(:disabled) { background: var(--chrome-ink); color: var(--chrome-paper); box-shadow: 0 0 0 var(--chrome-ink); transform: translate(3px, 3px); }
+.push.ghost { background: transparent; color: var(--chrome-ink); border-color: var(--chrome-ink); }
+.push.ghost:hover:not(:disabled) { background: var(--chrome-ink); color: var(--chrome-paper); }
+
+/* ---- drawn-line links ---- */
+.cta-line-host { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--chrome-ink); cursor: pointer; }
+.cta-line-host .cta-line { display: block; width: clamp(80px, 9vw, 150px); height: 28px; position: relative; flex: none; }
+.cta-line-host .cta-line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cta-line-host path { fill: none; stroke: var(--chrome-ink); stroke-width: 1.5; }
+.cta-line-host circle { fill: var(--chrome-ink); }
+.cta-line-host:hover .cta-label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cta-line-host.cta-primary { background: var(--lantern); padding: 8px 14px; border: var(--rule); box-shadow: var(--hard); }
+.cta-line-host.cta-primary:hover { background: var(--pumpkin); }
+.cta-line-host.cta-primary:active { transform: translate(4px, 4px); box-shadow: none; }
+
+/* ---- the home screen ---- */
+.home { background: var(--chrome-paper); color: var(--chrome-ink); padding: 0; scroll-behavior: auto; overflow-x: hidden; }
+.home > .home-inner { max-width: none; }
+.home-inner > section, .home-inner > footer, .home-inner > nav { max-width: none; margin: 0; }
+.home .eyebrow { color: var(--muted); }
+.home .eyebrow.light { color: var(--muted); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 0; padding: 0; min-height: min(720px, calc(100vh - var(--bar-h))); align-items: stretch; color: var(--chrome-ink); }
+.hero-copy { padding: clamp(40px, 7vw, 96px) clamp(24px, 5.5vw, 80px) 56px; display: flex; flex-direction: column; justify-content: center; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 4.1vw, 60px); line-height: 1.1; letter-spacing: 0; margin: 18px 0 22px; text-wrap: balance; }
+.hero-sub { font-size: 18px; line-height: 1.6; color: var(--chrome-ink); margin: 0 0 28px; max-width: 34em; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; }
+
+/* the wave field: ink lines, a ruled frame, and Pip inside */
+.wave-field { position: relative; overflow: hidden; }
+.wave-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.hero-waves { border-left: var(--rule); min-height: 420px; }
+
+/* eye strip: six ruled tokens */
+.eye-cell .eye { width: 64px; height: 64px; }
+.eye .pupil-group { transition: none; }
+.eye .twinkle { animation: twinkle 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes twinkle { 0%, 90%, 100% { transform: scale(1); } 94% { transform: scale(0.4); } }
+.eye-label { font-size: 12px; font-weight: 700; text-align: center; line-height: 1.15; padding: 0 6px; }
+
+/* sections: flat, separated by ruled lines */
+.band { background: var(--chrome-paper); color: var(--chrome-ink); border-radius: 0; box-shadow: none; margin: 0 !important; border-bottom: var(--rule); padding: clamp(40px, 6vw, 80px) clamp(24px, 5.5vw, 80px); }
+.band h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.08; letter-spacing: -0.3px; }
+.contrast { background: var(--chrome-ink); color: var(--chrome-paper); }
+.card-frame.demo-frame { box-shadow: 0 0 0 6px var(--chrome-paper), 0 0 0 8px var(--chrome-ink), 12px 12px 0 8px var(--chrome-ink); }
+
+.foot { background: var(--desk) var(--desk-pattern); color: var(--fog); padding: 56px 24px 32px; }
+
+/* reveal on scroll */
+[data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+[data-reveal].in { opacity: 1; transform: none; }
+
+@media (max-width: 1080px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero-waves { border-left: 0; border-top: var(--rule); min-height: 380px; }
+}
+@media (max-width: 640px) {
+  .eye-cell { width: 33.333%; flex: 1 0 33.333%; border-bottom: var(--rule); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .eye .twinkle { animation: none; }
+}
+
+/* ================= a stack open on the desk ================= */
+:root { --dither-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='1' height='1' fill='%231e1914' fill-opacity='.28'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%231e1914' fill-opacity='.28'/%3E%3C/svg%3E"); }
+body:has(.stackscreen) { background: var(--chrome-paper) var(--dither-desk); background-size: 4px 4px; }
+
+/* side panels are windows: ruled, hard shadow, striped title bar with a close box */
+.rail, .lens, .coach { border: var(--rule); border-radius: 0; box-shadow: 6px 6px 0 var(--chrome-ink); position: relative; overflow: hidden; }
+/* Up to 1240 px wide the script panel is a drawer over the right edge (stack.css). The rule above must not pull it
+   back into the grid: there it took a second grid row and squeezed the card's row to a few pixels. The drawer opens
+   from the dock, from Author mode and from the Scripts button alike. */
+@media (max-width: 1240px) {
+  .lens { position: fixed; }
+  .stackscreen[data-lens="open"] .lens { transform: none; }
+}
+.rail-home { border: 2px solid var(--chrome-ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--chrome-ink); background: var(--chrome-paper); }
+.rail-try, .lens-words li { border: 2px solid var(--chrome-ink); border-radius: 0; background: var(--chrome-paper); }
+.rail-card { border-radius: 0; }
+.rail-card.on { outline: 2px solid var(--chrome-ink); }
+.lens .code, .coach .code { border-radius: 0; }
+.coach-scene { border-radius: 0; border: var(--rule); }
+.coach-progress, .coach-progress span { border-radius: 0; }
+.coach-dots .dot { border-radius: 0; border: 1px solid var(--chrome-ink); }
+
+/* the card sits in its own window */
+.stage .card-wrap { border-radius: 0; box-shadow: 0 0 0 6px var(--chrome-paper), 0 0 0 8px var(--chrome-ink), 12px 12px 0 8px var(--chrome-ink); margin-top: 18px; }
+
+/* navigation under the card: square buttons with hard shadows, in ink on the grey desk */
+.navbar { color: var(--chrome-ink); }
+.nav-btn { border: 2px solid var(--chrome-ink); border-radius: 10px; background: var(--chrome-paper); color: var(--chrome-ink); box-shadow: 3px 3px 0 var(--chrome-ink); }
+.nav-btn:hover { background: var(--lantern); color: var(--chrome-ink); }
+.nav-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.nav-where strong { font-weight: 700; }
+.nav-where span { color: var(--chrome-ink); }
+.nav-sep { background: var(--chrome-ink); }
+.navbar .switch { color: var(--chrome-ink); font-weight: 600; }
+.navbar .reveal-more { display: inline-flex; gap: 12px; margin-left: 12px; font-size: 13px; animation: reveal-in 0.2s ease-out both; }
+.navbar .reveal-more .link { color: var(--chrome-ink); }
+/* the switch under the card: off is a cream track with an ink knob on the left; on is orange with the knob on the right
+   (the track used to be cream in both states and the knob cream too, so it never showed whether it was on) */
+.navbar .switch input { width: 38px; height: 22px; background: var(--chrome-paper); border: 2px solid var(--chrome-ink); }
+.navbar .switch input::after { top: 2px; left: 2px; width: 14px; height: 14px; background: var(--chrome-ink); transition: transform 180ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.navbar .switch input:checked { background: var(--pumpkin); }
+.navbar .switch input:checked::after { transform: translateX(16px); }
+.navbar .switch input:focus-visible { outline: 3px solid var(--lantern); outline-offset: 2px; }
+.authorbar { border: var(--rule); border-radius: 0; box-shadow: var(--hard); }
+.authorbar .seg { border: 2px solid var(--chrome-ink); border-radius: 0; background: var(--chrome-paper); }
+
+/* ---- review fixes ---- */
+
+/* ================= second pass: fewer things, each one placed on purpose ================= */
+
+/* labels say something or they go: sentence case, no tracking, no all-caps */
+.eyebrow, .lens-eyebrow { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.hero-kicker { margin: 0; font-size: 14px; color: var(--muted); }
+.hero h1 { margin: 14px 0 20px; }
+.hero-ai { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; font-size: 14px; color: var(--chrome-ink); }
+.hero-ai::before { content: ""; width: 10px; height: 10px; background: var(--lantern); border: 2px solid var(--chrome-ink); flex: none; }
+.hero-ai[data-state="available"]::before { background: var(--moss); }
+.hero-ai[data-state="off"]::before, .hero-ai[data-state="out_of_quota"]::before, .hero-ai[data-state="unreachable"]::before { background: var(--rose); }
+
+/* ways in: six eyes, and a real card from whichever one you are on */
+.ways { display: grid; grid-template-columns: auto minmax(0, 1fr); border-top: var(--rule); border-bottom: var(--rule); background: var(--chrome-paper); }
+.eye-strip { display: grid; grid-template-columns: repeat(3, 128px); }
+.eye-cell { height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 0; border-right: var(--rule); border-bottom: var(--rule); background: var(--chrome-paper); color: var(--chrome-ink); cursor: pointer; font: inherit; transition: background 140ms; }
+.eye-cell:nth-child(n + 4) { border-bottom: 0; }
+.eye-cell.on { background: var(--lantern); }
+.eye-cell.last { background: var(--chrome-ink); color: var(--chrome-paper); }
+.eye-cell.last.on { background: var(--pumpkin); color: var(--chrome-ink); }
+.eye-cell:focus-visible { outline-offset: -6px; }
+.ways-preview { display: flex; align-items: center; gap: 32px; padding: 28px clamp(24px, 4vw, 64px); min-width: 0; }
+.ways-body { min-width: 0; max-width: 30em; }
+.ways-body h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
+.ways-body p { margin: 0 0 10px; color: var(--chrome-ink); line-height: 1.5; }
+
+/* the demo: a plain cream section, the card on its own window */
+.band h2 { max-width: 22em; }
+
+/* the contrast: one dark section, because that is the point of it */
+.contrast h2 { max-width: 24em; }
+
+/* ask: copy on the left, four ideas as ruled rows on the right */
+.ask { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+.ask-copy p { margin: 0 0 14px; max-width: 34em; line-height: 1.6; }
+.ask-stat strong { font-family: var(--font-display); font-size: 26px; font-weight: 400; }
+.ask .fine { color: var(--muted); font-size: 14px; }
+.ask-ideas { display: flex; flex-direction: column; border-bottom: var(--rule); }
+.idea { display: block; width: 100%; text-align: left; border: 0; border-top: var(--rule); border-radius: 0; background: none; color: var(--chrome-ink); padding: 16px 4px; font: inherit; font-size: 17px; cursor: pointer; transition: background 140ms, padding 160ms var(--ease); }
+.idea:hover { background: var(--lantern); padding-left: 16px; }
+.idea.own { font-weight: 700; }
+
+/* the playground is one click away, not on the page */
+.rail-try summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; align-items: center; gap: 10px; }
+.rail-try summary::-webkit-details-marker { display: none; }
+.rail-try summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--chrome-ink); font-weight: 700; line-height: 1; }
+.rail-try[open] summary::before { content: "−"; }
+.rail-try { padding: 10px 12px; }
+.rail-try ul { margin-top: 12px; }
+
+/* the stack screen: the rail keeps only the things you use */
+.rail-title { font-size: 26px; }
+
+@media (max-width: 1080px) {
+  .ways { grid-template-columns: minmax(0, 1fr); }
+  .eye-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ways-preview { border-top: var(--rule); }
+  .ask { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ways-preview { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .eye-cell { height: 112px; }
+  .eye-cell .eye { width: 52px; height: 52px; }
+}
+
+/* ---- audit fixes ---- */
+/* the hero leaves room for the first row of eyes, so the way in is visible without scrolling */
+.hero { min-height: min(600px, calc(100vh - var(--bar-h) - 150px)); }
+.hero-copy { padding-block: clamp(32px, 5vw, 64px) 40px; }
+.hero h1 { font-size: clamp(30px, 3.2vw, 46px); line-height: 1.12; }
+.hero-sub { font-size: 17px; max-width: 32em; }
+/* the demo: sentence-case label, and six step pills that fit in one row */
+
+/* the script panel is as tall as what is in it, not the whole screen */
+.lens { align-self: start; }
+.rail { max-height: calc(100vh - var(--bar-h) - 28px); }
+
+/* phones: leave room above the card for its title bar so it does not slide under the menu bar */
+@media (max-width: 760px) {
+  .stage { padding-top: 52px; }
+  .stage .card-wrap { margin-top: 0; }
+}
+
+@media (max-width: 760px) { :root { --bar-h: 52px; } }
+
+/* who it is for: the person under the pointer, said big */
+.ways-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ways-big { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; margin: 0 0 18px !important; max-width: 20em; }.ways-preview .ways-body h3 { font-family: var(--font-ui); font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+.ways-body .ways-big { line-height: 1.22; margin-bottom: 20px; }

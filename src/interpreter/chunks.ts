@@ -75,3 +75,45 @@ export function putChunk(text: string, type: ChunkType, a: number, b: number, va
   if (mode === "before") return text.slice(0, first.start) + value + text.slice(first.start);
   return text.slice(0, last.end) + value + text.slice(last.end);
 }
+
+/**
+ * Remove a chunk and one delimiter next to it, so no empty line or item is left behind (HyperTalk's `delete`).
+ * Deleting past the end changes nothing.
+ */
+export function deleteChunk(text: string, type: ChunkType, a: number, b: number, delim = ","): string {
+  const sp = spansOf(text, type, delim);
+  const from = Math.max(1, Math.floor(a));
+  const to = Math.min(sp.length, Math.max(from, Math.floor(b)));
+  if (from > sp.length) return text;
+  let start = sp[from - 1]!.start;
+  let end = sp[to - 1]!.end;
+  if (type === "char") return text.slice(0, start) + text.slice(end);
+  if (to < sp.length) end = sp[to]!.start; // take the delimiter (or the spaces) after it
+  else if (from > 1) start = sp[from - 2]!.end; // the last one: take the delimiter before it
+  return text.slice(0, start) + text.slice(end);
+}
+
+/** Sort the lines or items of some text. Text sorts ignore capital letters; numeric sorts put non-numbers last. */
+export function sortChunks(text: string, type: "line" | "item", descending: boolean, numeric: boolean, delim = ","): string {
+  const sep = type === "line" ? "\n" : delim;
+  const parts = text.split(sep);
+  const num = (s: string) => {
+    const n = Number(s.trim());
+    return s.trim() !== "" && Number.isFinite(n) ? n : undefined;
+  };
+  const cmp = (x: string, y: string): number => {
+    if (numeric) {
+      const nx = num(x), ny = num(y);
+      if (nx === undefined || ny === undefined) return nx === undefined ? (ny === undefined ? 0 : 1) : -1;
+      return nx - ny;
+    }
+    return x.localeCompare(y, "en", { sensitivity: "base" });
+  };
+  // non-numbers stay last whichever way the sort goes
+  parts.sort((x, y) => {
+    const c = cmp(x, y);
+    if (numeric && (num(x) === undefined || num(y) === undefined)) return c;
+    return descending ? -c : c;
+  });
+  return parts.join(sep);
+}

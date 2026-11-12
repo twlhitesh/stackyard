@@ -1,0 +1,121 @@
+/* The notch (Notch.tsx) is plain DOM: a black pill whose width, height and radius are animated. Nothing in it is filtered,
+   clipped to a path, scaled or blurred, so the edges and the words stay sharp while it moves. */
+.capsule { position: fixed; top: calc((var(--bar-h) - 32px) / 2); left: 50%; width: 0; height: 0; z-index: 55; color: var(--chrome-paper); }
+.notch-body { position: absolute; top: 0; left: 0; overflow: hidden; background: #000; cursor: default; user-select: none; -webkit-user-select: none; transition: background-color 120ms; }
+.notch-body[data-pressed] { background: #181818; }
+.notch-layer { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; }
+.notch-sat { position: absolute; top: 0; left: 0; background: #000; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.notch-sat-inner { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; color: var(--chrome-paper); }
+.notch-sat[data-tone="bad"] .notch-sat-inner { color: var(--rose); }
+.sat-text { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* a live level meter while a sound plays */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 18px; height: 16px; flex: none; }
+.eq i { display: block; width: 3px; height: 100%; background: var(--moss); transform-origin: 50% 100%; animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
+.eq i:nth-child(3) { animation-delay: -0.55s; animation-duration: 1.1s; }
+.eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.8s; }
+@keyframes eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(0.6); } }
+/* The status capsule: one ink shape that measures its content and morphs to fit, hanging from the bar.
+   Width and height are set from the content (Capsule.tsx), so every change is one smooth spring, not a jump
+   between fixed sizes. */
+
+
+
+
+/* what it says. Absolutely placed so its natural size can be measured whatever the capsule is doing. */
+.capsule-content { flex: none; width: max-content; min-width: 150px; max-width: min(560px, calc(100vw - 24px)); animation: capsule-in 220ms ease-out both; }
+@keyframes capsule-in { from { opacity: 0; } to { opacity: 1; } }
+.capsule-face { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 16px; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; border-radius: 999px; }
+button.capsule-face { cursor: pointer; transition: background-color 140ms; }
+button.capsule-face:hover { background-color: #ffffff1a; }
+button.capsule-face:active { background-color: #ffffff2e; }
+.capsule-face:focus-visible { outline: 2px solid var(--lantern); outline-offset: -4px; box-shadow: none; }
+.capsule .pip { animation: bob 1.6s steps(2) infinite; flex: none; }
+.capsule[data-tone="ai"] .pip, .capsule[data-tone="busy"] .pip { animation-duration: 0.5s; }
+.capsule-text { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.capsule-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capsule-detail { font-size: 12.5px; color: var(--fog); white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+.capsule[data-tone="good"] .capsule-title { color: var(--moss); }
+.capsule[data-tone="bad"] .capsule-title { color: var(--rose); }
+.capsule-stop { flex: none; margin-left: 4px; border: 0; border-radius: 999px; background: var(--rose); color: var(--chrome-ink); font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 14px; cursor: pointer; transition: transform 120ms var(--ease), background 120ms; }
+.capsule-stop:hover { background: var(--chrome-paper); }
+.capsule-stop:active { transform: scale(0.94); }
+
+/* the deck: previous, next, Cards, Author, and a dot for every card */
+.deck { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 24px 18px; }
+.deck-row { display: flex; align-items: center; gap: 10px; }
+.deck-where { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; text-align: center; }
+.deck-where strong { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-where span { font-size: 11.5px; color: var(--fog); font-variant-numeric: tabular-nums; }
+.deck-btn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--dusk); background: transparent; color: var(--chrome-paper); font: inherit; font-size: 20px; line-height: 1; padding: 0 0 3px; cursor: pointer; transition: background 120ms, color 120ms, transform 120ms var(--ease); }
+.deck-btn:hover { background: var(--chrome-paper); color: var(--chrome-ink); }
+.deck-btn:active { transform: scale(0.9); }
+.deck-sep { flex: none; width: 1px; height: 22px; background: var(--dusk); }
+.deck-chip { flex: none; border: 1.5px solid var(--dusk); border-radius: 999px; background: transparent; color: var(--chrome-paper); font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 12px; cursor: pointer; transition: background 120ms, color 120ms; }
+.deck-chip:hover { background: var(--lantern); color: var(--chrome-ink); border-color: var(--lantern); }
+.deck-chip[aria-pressed="true"] { background: var(--pumpkin); color: var(--chrome-ink); border-color: var(--pumpkin); }
+.deck-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 16px; }
+.deck-dots button { position: relative; width: 8px; height: 8px; padding: 0; border: 0; background: var(--dusk); cursor: pointer; transition: background 120ms, transform 160ms var(--spring); }
+.deck-dots button::after { content: ""; position: absolute; inset: -8px; } /* a 24px target (WCAG 2.2, 2.5.8) around the 8px dot */
+.deck-dots button:hover { background: var(--chrome-paper); transform: scale(1.5); }
+.deck-dots button.on { background: var(--lantern); transform: scale(1.35); }
+.deck button:focus-visible { outline: 2px solid var(--lantern); outline-offset: 2px; box-shadow: none; }
+
+/* the AI build: steps, a timer and a progress bar that fills as the work moves on */
+.capsule[data-kind="ai"] .capsule-face { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px 24px 18px; }
+.ai-head { display: flex; align-items: center; gap: 12px; }
+.capsule[data-kind="ai"] .capsule-text { flex-direction: column; align-items: flex-start; gap: 1px; }
+.capsule[data-kind="ai"] .capsule-detail { color: var(--lantern); white-space: normal; }
+.ai-live { display: flex; flex-direction: column; gap: 8px; }
+.ai-steps { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: 11.5px; font-weight: 600; color: var(--fog); }
+.ai-steps li { display: flex; align-items: center; gap: 6px; }
+.ai-steps em { font-style: normal; color: var(--lantern); }
+.ai-dot { width: 8px; height: 8px; border: 1.5px solid var(--dusk); background: transparent; }
+.ai-steps li.done { color: var(--moss); }
+.ai-steps li.done .ai-dot { background: var(--moss); border-color: var(--moss); }
+.ai-steps li.on { color: var(--chrome-paper); }
+.ai-steps li.on .ai-dot { background: var(--lantern); border-color: var(--lantern); animation: ai-blink 0.9s steps(2) infinite; }
+.ai-clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--fog); }
+@keyframes ai-blink { 50% { background: transparent; } }
+.capsule-progress { position: relative; height: 4px; background: var(--track); overflow: hidden; }
+.capsule-progress span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pumpkin); transition: width 700ms var(--ease); }
+.capsule-progress span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #fbf6ec88, transparent); transform: translateX(-100%); animation: shimmer 1.4s var(--ease) infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* a finished build throws a few sparks from Pip's corner */
+.capsule-sparks { position: absolute; left: 30px; top: 50%; width: 0; height: 0; pointer-events: none; }
+.capsule-sparks span { position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; background: var(--lantern); animation: spark 760ms var(--ease) both; }
+.capsule-sparks span:nth-child(3n + 1) { background: var(--pumpkin); }
+.capsule-sparks span:nth-child(3n + 2) { background: var(--moss); }
+@keyframes spark { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)); opacity: 0; } }
+
+@media (max-width: 760px) {
+  .capsule[data-kind="idle"] .capsule-detail { display: none; }
+  .capsule-content { min-width: 130px; }
+  .deck-chip { padding: 3px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capsule, .capsule-content, .capsule-progress span { transition: none; animation: none; }
+  .capsule-sparks span, .capsule-progress span::after, .ai-steps li.on .ai-dot { animation: none; }
+  .capsule-sparks { display: none; }
+}
+
+/* a small caret says the idle capsule opens */
+button.capsule-face::after { content: ""; flex: none; margin-top: 3px; border: 4px solid transparent; border-top-color: var(--fog); border-bottom-width: 0; transition: transform 200ms var(--spring), border-top-color 120ms; }
+button.capsule-face:hover::after { border-top-color: var(--lantern); transform: translateY(2px); }
+
+@media (max-width: 760px) {
+  .deck { padding: 14px 16px 16px; }
+  .deck-row { gap: 6px; }
+  .deck-sep { display: none; }
+  .deck-btn { width: 28px; height: 28px; }
+  .deck-chip { padding: 2px 8px; font-size: 12px; }
+  .deck-where { flex: 1 1 60px; }
+}
+
+/* music in the notch: a small turning disc beside it, and the player inside the open deck */
+.sat-disc { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #000 0 14%, #cfc9be 15% 20%, transparent 21%), conic-gradient(from 0deg, #d9d4ca, #fff, #a9a398, #e8e3d9, #fff, #b5afa4, #d9d4ca); }
+.sat-disc.on { animation: mp-spin 2.2s linear infinite; }
+.deck-music { padding-top: 10px; border-top: 1px solid #ffffff1a; }
+@media (prefers-reduced-motion: reduce) { .sat-disc.on { animation: none; } }

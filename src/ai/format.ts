@@ -1,5 +1,7 @@
 // The format the AI reads and writes, and how it becomes a Stack. Names, not ids, so a model can use it.
 
+import { ICON_NAMES } from "../model/icons";
+import type { StackCheck } from "../validator/dryRun";
 import { CARD_H, CARD_W, allocId, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Stack } from "../model/types";
 
 export class AiFormatError extends Error {}
@@ -37,6 +39,11 @@ export function partFromAi(raw: unknown, stack: Stack, where: string, layer: "ca
     if (!BUTTON_STYLES.includes(style)) bad(`Button "${name}" has an unknown style "${style}". Use one of: ${BUTTON_STYLES.join(", ")}.`);
     b.style = style as typeof b.style;
     b.showName = raw.showName !== false;
+    if (raw.icon !== undefined && raw.icon !== "") {
+      const icon = text(raw.icon, 20, `The icon of button "${name}"`).toLowerCase();
+      // an icon is decoration: a name the model invented is simply left off instead of failing the whole stack
+      if (ICON_NAMES.includes(icon)) b.icon = icon;
+    }
     b.visible = raw.visible !== false;
     b.textSize = Math.max(6, Math.min(48, num(raw.size, 13)));
     if (raw.family !== undefined) b.family = Math.max(0, Math.min(15, num(raw.family, 0)));
@@ -93,7 +100,7 @@ export function stackFromAi(raw: unknown): Stack {
 // ---------- reading a stack back into the AI format ----------
 function partToAi(p: Part): J {
   const base: J = { name: p.name, x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h };
-  if (p.kind === "button") return { type: "button", ...base, style: p.style, ...(p.visible ? {} : { visible: false }), ...(p.script ? { script: p.script } : {}) };
+  if (p.kind === "button") return { type: "button", ...base, style: p.style, ...(p.icon ? { icon: p.icon } : {}), ...(p.visible ? {} : { visible: false }), ...(p.script ? { script: p.script } : {}) };
   if (p.kind === "field") return { type: "field", ...base, text: p.text, style: p.style, locked: p.lockText, size: p.textSize, ...(p.script ? { script: p.script } : {}) };
   return { type: "shape", shape: p.shape, ...base };
 }
@@ -111,4 +118,56 @@ export function stackToAi(stack: Stack): J {
       parts: c.parts.map(partToAi),
     })),
   };
+}
+
+/** A card picture the model asked for, and the buttons that should sit on objects in it. */
+export interface ArtPlan {
+  card: number;
+  prompt: string;
+  spots: { part: number; what: string }[];
+}
+
+/**
+ * Read the "picture" of each card and the "spot" of each button from the model's answer. Ids come from the
+ * stack that stackFromAi built from the same answer (cards and parts are in the same order). Forgiving:
+ * anything not in the expected shape is dropped, because a missing picture never breaks a stack.
+ */
+export function artPlanFromAi(raw: unknown, stack: Stack, max: number): ArtPlan[] {
+  if (!isObj(raw) || !Array.isArray(raw.cards)) return [];
+  const out: ArtPlan[] = [];
+  raw.cards.forEach((c, i) => {
+    const card = stack.cards[i];
+    if (!card || !isObj(c) || typeof c.picture !== "string" || out.length >= max) return;
+    const prompt = c.picture.replace(/\s+/g, " ").trim().slice(0, 600);
+    if (prompt.length < 8) return;
+    const spots: ArtPlan["spots"] = [];
+    (Array.isArray(c.parts) ? c.parts : []).forEach((p, j) => {
+      const part = card.parts[j];
+      if (!part || part.kind !== "button" || !isObj(p) || typeof p.spot !== "string") return;
+      const what = p.spot.replace(/\s+/g, " ").trim().slice(0, 80);
+      if (what && spots.length < 10) spots.push({ part: part.id, what });
+    });
+    out.push({ card: card.id, prompt, spots });
+  });
+  return out;
+}
+
+/**
+ * The tiny tests the model may send with a new stack ("checks"). They are optional and forgiving: anything that is not
+ * in the expected shape is dropped rather than sent back, so a badly written test never costs a retry.
+ */
+export function checksFromAi(raw: unknown): StackCheck[] {
+  if (!isObj(raw) || !Array.isArray(raw.checks)) return [];
+  const out: StackCheck[] = [];
+  for (const c of raw.checks.slice(0, 5)) {
+    if (!isObj(c) || !Array.isArray(c.do) || !isObj(c.expect)) continue;
+    const steps = c.do.filter((s): s is string => typeof s === "string" && s.length > 0 && s.length <= 160).slice(0, 8);
+    const e = c.expect;
+    if (steps.length === 0 || steps.length !== c.do.length || typeof e.field !== "string" || !e.field) continue;
+    const equals = typeof e.equals === "string" ? e.equals.slice(0, 200) : typeof e.equals === "number" ? String(e.equals) : undefined;
+    const contains = typeof e.contains === "string" ? e.contains.slice(0, 200) : undefined;
+    if (equals === undefined && contains === undefined) continue;
+    out.push({ do: steps, expect: { field: e.field.slice(0, 100), ...(equals !== undefined ? { equals } : { contains }) } });
+  }
+  return out;
 }

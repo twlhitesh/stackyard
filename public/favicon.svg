@@ -1,0 +1,8 @@
+<svg role="img" aria-label="Stackyard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges"><g style="paint-order:stroke">
+  <rect x="9" y="1" width="13" height="16" fill="#f6c453" stroke="#1e1914" stroke-width="1.5"/>
+  <rect x="5" y="4" width="13" height="16" fill="#f2832e" stroke="#1e1914" stroke-width="1.5"/>
+  <path d="M1 7 H11 L15 11 V23 H1 Z" fill="#fbf6ec" stroke="#1e1914" stroke-width="1.5"/>
+  <path d="M11 7 V11 H15" fill="none" stroke="#1e1914" stroke-width="1.5"/>
+  <rect x="4" y="14" width="2" height="2" fill="#1e1914"/>
+  <rect x="9" y="14" width="2" height="2" fill="#1e1914"/>
+  <rect x="5" y="18" width="5" height="1.5" fill="#1e1914"/></g></svg>

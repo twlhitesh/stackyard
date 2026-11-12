@@ -1,0 +1,166 @@
+/* The stack screen: card list, stage and script lens, plus the tour coach. Panels are cream sheets
+   floating on the desk; the card sits between them on the night plum. */
+.stackscreen { position: absolute; inset: var(--bar-h) 0 0 0; display: grid; grid-template-columns: 248px minmax(0, 1fr) 320px; gap: 0; }
+.rail, .lens, .coach { margin: 14px; background: var(--chrome-paper); color: var(--chrome-ink); border-radius: 18px; box-shadow: 0 24px 50px #0a061866; overflow-y: auto; display: flex; flex-direction: column; min-height: 0; }
+.rail { margin-right: 0; padding: 14px 14px 18px; gap: 16px; }
+.lens { margin-left: 0; padding: 18px 18px 16px; gap: 14px; }
+
+.rail-home { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--paper-deep); color: var(--chrome-ink); font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.rail-home:hover { background: var(--lantern); }
+.rail-head { padding: 0 4px; }
+.rail-title { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.rail-pitch { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
+.rail-stats { margin: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail-try { padding: 12px 14px; background: var(--well); border-radius: 12px; border: 1.5px solid var(--paper-deep); }
+.rail-try ul { margin: 8px 0 0; padding-left: 16px; font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+.rail-try .link { display: block; font-size: 12.5px; margin-top: 2px; }
+.rail-cards ol { list-style: none; margin: 8px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rail-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 6px; border-radius: 10px; font: inherit; color: inherit; cursor: pointer; }
+.rail-card:hover { background: var(--paper-deep); }
+.rail-card.on { background: var(--chrome-ink); color: var(--chrome-paper); }
+.rail-card .card-thumb { box-shadow: 0 0 0 1px var(--chrome-ink); }
+.rail-card-name { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rail-card-num { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail-card.on .rail-card-num { color: var(--fog); }
+
+.stage-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* the stage leaves 40px at the top so the status capsule never covers the card, even at its largest */
+.stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 40px 24px 12px; overflow: hidden; }
+.stage .card-wrap { box-shadow: 0 0 0 8px var(--chrome-paper), 0 0 0 9.5px var(--chrome-ink), 0 34px 70px #0a0618b3; border-radius: 3px; }
+.stage .card-frame { box-shadow: none; }
+.navbar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 16px 18px; color: var(--chrome-paper); flex-wrap: wrap; }
+.nav-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--dusk); background: #fbf6ec0d; color: var(--chrome-paper); font-size: 24px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding-bottom: 3px; transition: background 160ms, transform 160ms var(--ease); }
+.nav-btn:hover { background: var(--chrome-paper); color: var(--chrome-ink); }
+.nav-btn:active { transform: scale(0.94); }
+.nav-where { display: flex; flex-direction: column; align-items: center; min-width: 150px; line-height: 1.25; }
+.nav-where strong { font-size: 14px; font-weight: 600; }
+.nav-where span { font-size: 12px; color: var(--fog); font-variant-numeric: tabular-nums; }
+.nav-sep { width: 1px; height: 26px; background: var(--dusk); margin: 0 6px; }
+.navbar .switch { color: var(--chrome-paper); }
+.navbar .switch input { background: var(--dusk); }
+.lens-toggle { display: none; }
+
+.authorbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 24px 0; padding: 8px 10px; background: var(--chrome-paper); border-radius: 14px; box-shadow: 0 14px 30px #0a061866; }
+.authorbar .seg { background: var(--paper-deep); }
+.authorbar .seg button { color: var(--chrome-ink); }
+.authorbar .seg button[aria-pressed="true"] { background: var(--pumpkin); color: var(--chrome-ink); }
+.authorbar .push { min-height: 30px; padding: 3px 12px; font-size: 13px; }
+.ab-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-right: 10px; border-right: 1.5px solid var(--paper-deep); }
+.ab-group:last-of-type { border-right: 0; }
+.ab-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.authorbar-hint { flex-basis: 100%; margin: 2px 2px 0; font-size: 13px; color: var(--chrome-ink); }
+/* short screens (a laptop with the browser's own bars): less space around the card, so the card gets it */
+@media (max-height: 620px) {
+  .stage { padding: 34px 12px 4px; }
+  .navbar { padding: 2px 12px 4px; gap: 8px; }
+  .nav-btn { width: 32px; height: 32px; font-size: 20px; }
+  .nav-where { line-height: 1.1; }
+}
+/* smaller screens: one row that scrolls sideways, so the card keeps its room (every button still has its tooltip) */
+@media (max-width: 1240px), (max-height: 700px) {
+  .authorbar { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px 8px; margin: 8px 12px 0; scrollbar-width: thin; }
+  .ab-group { flex: none; flex-wrap: nowrap; gap: 4px; padding-right: 6px; }
+  .ab-label, .authorbar-hint { display: none; }
+  .authorbar .push { min-height: 28px; padding: 2px 10px; }
+}
+
+/* ---- the script lens ---- */
+.lens-title { font-family: var(--font-code); font-weight: 600; font-size: 15px; margin: 2px 0 0; overflow-wrap: anywhere; }
+.lens-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lens-words { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lens-words li { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1.5px solid var(--paper-deep); }
+.lens-when { font-size: 12px; font-weight: 600; color: var(--muted); }
+.lens-what { font-size: 14.5px; font-weight: 500; }
+.lens-code .code { max-height: 46vh; }
+.lens-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.lens-empty { margin: 0; color: var(--muted); font-size: 14px; }
+.lens-list { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1.5px solid var(--paper-deep); }
+.lens-tip { margin: auto 0 0; font-size: 12.5px; color: var(--muted); }
+.lens-tip kbd { color: var(--chrome-ink); }
+/* the part shown in the lens is marked on the card in pure black (cards stay 1-bit) */
+.part.lensed { outline: 2px dashed #000; outline-offset: 2px; }
+
+/* ---- the tour coach ---- */
+.coach { margin-right: 0; padding: 0; gap: 0; }
+/* the coach scrolls as a whole; its parts keep their size instead of being squeezed */
+.coach > * { flex-shrink: 0; }
+.coach-top { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 12px; }
+.coach-progress { height: 6px; border-radius: 3px; background: var(--paper-deep); overflow: hidden; }
+.coach-progress span { display: block; height: 100%; background: var(--moss); border-radius: 3px; transition: width 400ms var(--ease); }
+.coach-dots { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.coach-dots li { flex: 1; min-width: 0; }
+.coach-dots .dot { width: 100%; height: 8px; border-radius: 4px; border: 0; background: var(--paper-deep); cursor: pointer; padding: 0; }
+.coach-dots .dot.done { background: var(--moss); }
+.coach-dots .dot.on { background: var(--pumpkin); }
+.coach-scene { position: relative; margin: 0 16px; height: 128px; border-radius: 16px; background: var(--desk) var(--desk-pattern); display: flex; align-items: flex-end; justify-content: center; gap: 22px; padding-bottom: 18px; overflow: hidden; animation: capsule-in 360ms var(--ease) both; }
+.coach-scene::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: var(--desk-dot); }
+.coach-scene .pip, .coach-scene .icon { position: relative; animation: bob 1.4s steps(2) infinite; }
+.coach-scene .icon { animation-delay: 0.7s; margin-bottom: 18px; }
+.coach-scene.won .pip { animation: hop 0.5s var(--spring) 3; }
+@keyframes hop { 50% { transform: translateY(-14px); } }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti .bit { position: absolute; top: -8px; width: 6px; height: 6px; animation: fall 1.6s var(--ease) both; }
+.bit.pumpkin { background: var(--pumpkin); } .bit.lantern { background: var(--lantern); } .bit.moss { background: var(--moss); } .bit.rose { background: var(--rose); }
+@keyframes fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(150px) rotate(180deg); } }
+.coach-body { padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 10px; animation: capsule-in 360ms var(--ease) both; }
+.coach-title { font-family: var(--font-display); font-weight: 400; font-size: 25px; line-height: 1.15; margin: 0; }
+.coach-body p { margin: 0; font-size: 14.5px; }
+.tasks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tasks li { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--well); border: 1.5px solid var(--paper-deep); transition: background 200ms, border-color 200ms; }
+.tasks li .link { grid-column: 2; justify-self: start; font-size: 13px; margin-top: 4px; }
+.tasks .tick { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--chrome-ink); margin-top: 1px; }
+.tasks li.done { background: #8fc9a233; border-color: var(--moss); }
+.tasks li.done .tick { background: var(--moss); border-color: var(--moss); box-shadow: inset 0 0 0 4px var(--chrome-paper); animation: pop 260ms var(--spring); }
+.task-text { font-size: 14.5px; font-weight: 500; }
+.task-text em { font-weight: 400; color: var(--muted); font-style: normal; }
+.annotated { display: flex; flex-direction: column; gap: 8px; }
+.annotated .code { font-size: 12px; }
+.annotated dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.annotated dt code { font-size: 12px; background: var(--paper-deep); padding: 1px 6px; border-radius: 4px; }
+.annotated dd { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.pipeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pipeline li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.pipe-n { width: 24px; height: 24px; border-radius: 50%; background: var(--chrome-ink); color: var(--lantern); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
+.finale { display: flex; flex-direction: column; gap: 8px; }
+.finale-tile { text-align: left; display: flex; flex-direction: column; gap: 2px; border: 1.5px solid var(--paper-deep); background: var(--well); border-radius: 12px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.finale-tile:hover { border-color: var(--chrome-ink); }
+.finale-tile span { font-size: 13px; color: var(--muted); }
+.coach-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; padding: 14px 18px 18px; border-top: 1.5px solid var(--paper-deep); position: sticky; bottom: 0; background: var(--chrome-paper); }
+.stackscreen:has(.coach) { grid-template-columns: 340px minmax(0, 1fr) 320px; }
+/* when the card is drawn larger than a whole-pixel size, smooth its pictures instead of making uneven pixels */
+.card-frame.soft canvas { image-rendering: auto; }
+
+/* narrower screens: the lens becomes a drawer, then the card list folds away */
+@media (max-width: 1240px) {
+  .stackscreen, .stackscreen:has(.coach) { grid-template-columns: 248px minmax(0, 1fr); }
+  .stackscreen:has(.coach) { grid-template-columns: 330px minmax(0, 1fr); }
+  .lens { position: fixed; right: 0; top: var(--bar-h); bottom: 0; width: min(360px, 92vw); margin: 12px; z-index: 40; transform: translateX(110%); transition: transform 300ms var(--ease); }
+  .lens-open .lens { transform: none; }
+  .lens-toggle { display: inline-flex; }
+}
+@media (max-width: 820px) {
+  .stackscreen, .stackscreen:has(.coach) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .rail { display: none; }
+  .stage { padding: 30px 8px 8px; }
+  /* during the tour on a phone the card comes first at the full screen width, and the guide sits under it */
+  .stackscreen:has(.coach) { grid-template-rows: auto minmax(0, 1fr); }
+  .stackscreen:has(.coach) .stage { flex: none; height: calc((100vw - 36px) * 0.668 + 60px); }
+  .coach { order: 2; margin: 0 8px 8px; }
+  .coach-scene { height: 96px; }
+  .authorbar { margin: 8px 8px 0; }
+  .authorbar-hint { display: none; }
+  .nav-sep { display: none; }
+}
+
+/* Editing a script happens in the script panel, which grows to make room; the card stays in view and keeps running. */
+@media (min-width: 1241px) {
+  .stackscreen.editing, .stackscreen.editing[data-rail="hidden"], .stackscreen.editing.focus { grid-template-columns: 248px minmax(0, 1fr) 460px; }
+  .stackscreen.editing[data-rail="hidden"], .stackscreen.editing.focus { grid-template-columns: 0 minmax(0, 1fr) 460px; }
+  .stackscreen.editing:has(.coach) { grid-template-columns: 330px minmax(0, 1fr) 460px; }
+}
+.lens-editor { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.lens-editor .editor { min-height: 0; max-height: 50vh; background: var(--chrome-paper); }
+.lens-editor .editor textarea { min-width: 0; width: 100%; }
+.lens-editor .errors { max-height: 120px; }
+.lens-editor .win-actions { justify-content: flex-start; flex-wrap: wrap; }
+.lens-editor .lens-tip { margin: 0; }

@@ -45,6 +45,10 @@ export function walkHandler(h: Handler, v: Visitor): void {
       case "fn":
         expr(e.arg, e.line);
         break;
+      case "thereIs":
+        // `there is a card "Help"` asks whether it exists, so a missing one is not a mistake: only its name is visited
+        expr(e.ref.value, e.line);
+        break;
     }
   };
   const stmts = (list: Stmt[]): void => list.forEach(stmt);
@@ -119,6 +123,12 @@ export function walkHandler(h: Handler, v: Visitor): void {
       }
       case "callCmd":
         s.args.forEach((a) => expr(a, l));
+        break;
+      case "delete":
+        expr(s.chunk, l);
+        break;
+      case "sort":
+        expr(s.container, l);
         break;
     }
   };

@@ -1,9 +1,11 @@
 // Entry point of the Stack_Player: runs inside an exported file. No editing, no AI, no network.
 
 import { createRoot } from "react-dom/client";
+import { domAnimation, LazyMotion } from "motion/react";
 import "@fontsource/pixelify-sans/latin-400.css";
 import "@fontsource/vt323/latin-400.css";
 import "../app/styles.css";
+import "../app/effects.css";
 import "./player.css";
 import { CardView } from "../app/CardView";
 import { Dialogs } from "../app/Dialogs";
@@ -57,7 +59,7 @@ const tag = document.getElementById(STACK_TAG_ID);
 const loaded = loadStackText(tag?.textContent ?? "");
 const root = createRoot(document.getElementById("root")!);
 if (loaded.ok) {
-  root.render(<Player />);
+  root.render(<LazyMotion features={domAnimation}><Player /></LazyMotion>);
   void ws.openStack(loaded.stack, "player");
   window.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === ".") (e.preventDefault(), ws.stop());

@@ -1,5 +1,6 @@
 import type { CSSProperties, PointerEvent as RPointerEvent } from "react";
 import type { Button, Field, ObjectRef, Part, Rect } from "../model/types";
+import { ButtonFace, textStyle } from "./CardFace";
 import type { Workspace } from "./store";
 
 export type DragMode = "move" | "se" | "e" | "s";
@@ -15,10 +16,6 @@ interface Props {
   onAuthorDown: (e: RPointerEvent, part: Part, mode: DragMode) => void;
 }
 
-function textStyle(p: Part): CSSProperties {
-  const s = p.textStyle;
-  return { fontSize: p.textSize, fontWeight: s.includes("bold") ? 700 : 400, fontStyle: s.includes("italic") ? "italic" : "normal", textDecoration: s.includes("underline") ? "underline" : "none" };
-}
 
 export function PartView({ ws, part, layer, owner, rect, text, selected, onAuthorDown }: Props) {
   const ref: ObjectRef = { type: "part", id: part.id, layer, owner };
@@ -26,16 +23,19 @@ export function PartView({ ws, part, layer, owner, rect, text, selected, onAutho
   const changed = ws.changedParts.has(part.id);
   const found = ws.findMatch?.partId === part.id && ws.findMatch.cardId === ws.cardId;
   const style: CSSProperties = { left: rect.x, top: rect.y, width: rect.w, height: rect.h, ...textStyle(part) };
-  const cls = ["part", !part.visible && !author ? "hidden" : "", part.script.trim() ? "has-script" : "", selected ? "selected" : "", changed ? "changed" : "", found ? "found" : "", author && !part.visible ? "ghost" : ""].filter(Boolean).join(" ");
+  const cls = ["part", !part.visible && !author ? "hidden" : "", part.script.trim() ? "has-script" : "", selected ? "selected" : "", changed ? "changed" : "", found ? "found" : "", author && !part.visible ? "ghost" : "", ws.lens?.type === "part" && ws.lens.id === part.id && !ws.player ? "lensed" : ""].filter(Boolean).join(" ");
   const label = part.name || `${part.kind} ${part.id}`;
-  const opensScript = (e: RPointerEvent | React.MouseEvent) => (e.ctrlKey || e.metaKey) && e.altKey;
+  // with Reveal scripts on, a click on a part that has a script opens it to read, instead of running it
+  const reading = ws.showScripts && !author && !ws.player && !!part.script.trim();
+  const opensScript = (e: RPointerEvent | React.MouseEvent) => reading || ((e.ctrlKey || e.metaKey) && e.altKey);
+  const showScript = () => ((ws.panels.script = { ref }), ws.emit());
 
   const common = {
     style,
     "data-part": part.id,
   };
   const authorProps = author
-    ? { tabIndex: 0, onPointerDown: (e: RPointerEvent) => onAuthorDown(e, part, "move"), onFocus: () => { if (ws.selection !== part.id) { ws.selection = part.id; ws.emit(); } }, onDoubleClick: () => { ws.panels.info = part.id; ws.emit(); } }
+    ? { tabIndex: 0, onPointerDown: (e: RPointerEvent) => onAuthorDown(e, part, "move"), onFocus: () => { if (ws.selection !== part.id) ws.select(part.id); }, onDoubleClick: () => { ws.panels.info = part.id; ws.emit(); } }
     : {};
   const handles = author && selected ? (
     <>
@@ -92,16 +92,20 @@ export function PartView({ ws, part, layer, owner, rect, text, selected, onAutho
         aria-pressed={b.style === "checkBox" || b.style === "radioButton" ? b.hilite : undefined}
         onPointerDown={author ? authorProps.onPointerDown : press}
         onPointerUp={release}
-        onPointerEnter={(e) => !author && e.pointerType === "mouse" && void ws.send("mouseEnter", ref)}
+        onPointerEnter={(e) => { ws.lensOn(ref); if (!author && e.pointerType === "mouse") void ws.send("mouseEnter", ref); }}
         onPointerLeave={(e) => !author && e.pointerType === "mouse" && void ws.send("mouseLeave", ref)}
         onClick={(e) => {
-          if (!author && e.detail === 0) void ws.send("mouseDown", ref).then(clicked); // keyboard: Enter or Space
+          if (author || e.detail !== 0) return;
+          if (reading) return showScript();
+          void ws.send("mouseDown", ref).then(clicked); // keyboard: Enter or Space
         }}
+        data-reveal={reading ? "" : undefined}
+        title={reading ? `Read the script of ${label}` : undefined}
         tabIndex={0}
-        onFocus={authorProps.onFocus}
+        onFocus={(e) => { ws.lensOn(ref); authorProps.onFocus?.(); void e; }}
         onDoubleClick={authorProps.onDoubleClick}
       >
-        {b.showName ? b.name : ""}
+        <ButtonFace b={b} h={rect.h} />
         {handles}
       </button>
     );
@@ -122,6 +126,7 @@ export function PartView({ ws, part, layer, owner, rect, text, selected, onAutho
           onBlur={() => !author && void ws.send("closeField", ref)}
           onChange={(e) => {
             ws.typeInField(part.id, e.target.value);
+            ws.markEdited();
             ws.dirty();
           }}
           onKeyDown={(e) => e.key === "Enter" && !author && void ws.send("returnInField", ref)}
@@ -132,7 +137,7 @@ export function PartView({ ws, part, layer, owner, rect, text, selected, onAutho
   }
   const m = found ? ws.findMatch! : null;
   return (
-    <div className={`${cls} fld ${f.style}`} {...common} role="group" aria-label={label} onPointerDown={(e) => (opensScript(e) ? ((ws.panels.script = { ref }), ws.emit()) : void ws.send("mouseDown", ref))} onPointerUp={() => void ws.send("mouseUp", ref)}>
+    <div className={`${cls} fld ${f.style}`} {...common} role="group" aria-label={label} data-reveal={reading ? "" : undefined} title={reading ? `Read the script of ${label}` : undefined} onPointerDown={(e) => (opensScript(e) ? showScript() : void ws.send("mouseDown", ref))} onPointerUp={() => !reading && void ws.send("mouseUp", ref)}>
       {m ? (
         <>
           {text.slice(0, m.start)}

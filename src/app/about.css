@@ -1,0 +1,60 @@
+/* /about (About.tsx): one long page to read. A contents list on the left follows along; the text is one cream sheet. */
+.about { position: absolute; inset: var(--bar-h) 0 0 0; overflow-y: auto; padding: 32px 24px 64px; }
+.about-grid { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; align-items: start; }
+
+.about-toc { position: sticky; top: 8px; color: var(--chrome-ink); }
+.about-toc-head { margin: 6px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.about-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.about-toc button { width: 100%; text-align: left; padding: 6px 10px; border: 0; border-left: 3px solid transparent; background: none; color: #5b5047; font: inherit; font-size: 14px; cursor: pointer; }
+.about-toc button:hover { color: var(--chrome-ink); background: #1e19140a; }
+.about-toc button.on { color: var(--chrome-ink); border-left-color: var(--pumpkin); background: #f2832e1a; font-weight: 700; }
+.about-toc button:focus-visible { outline: 2px solid var(--lantern); outline-offset: 1px; }
+
+.about-body { background: var(--chrome-paper); color: var(--chrome-ink); border: var(--rule); box-shadow: 8px 8px 0 #0a0618; padding: 48px 56px 56px; font-size: 16.5px; line-height: 1.65; }
+.about-head { margin-bottom: 8px; }
+.about-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pumpkin); }
+.about h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; margin: 8px 0 14px; }
+.about-lede { font-size: 18px; color: #4a4038; margin: 0 0 22px; max-width: 40em; }
+.about-short { display: flex; gap: 18px; align-items: flex-start; padding: 18px 20px; background: #f6c45330; border-left: 4px solid var(--lantern); }
+.about-short .pip { flex: none; margin-top: 4px; }
+.about-short p { margin: 0; }
+
+.about-sec { padding-top: 34px; scroll-margin-top: 16px; }
+.about-sec h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.2; margin: 0 0 12px; padding-top: 22px; border-top: 2px solid var(--paper-deep); }
+.about-sec p { margin: 0 0 14px; max-width: 42em; }
+.about-note { font-size: 15px; color: #5b5047; }
+.about-dated { font-size: 14px; font-weight: 700; color: var(--pumpkin); }
+.about-list { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; max-width: 44em; }
+.about-steps { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 10px; max-width: 44em; }
+.about-steps li::marker { font-family: var(--font-display); color: var(--pumpkin); }
+.about code { background: #1e19140f; padding: 1px 5px; border-radius: 3px; }
+.about-code { margin: 4px 0 18px; padding: 14px 18px; background: var(--chrome-ink); color: var(--chrome-paper); font-family: var(--font-code); font-size: 14px; line-height: 1.6; overflow-x: auto; max-width: 42em; }
+.about-code:focus-visible { outline: 3px solid var(--lantern); }
+.about-files code { white-space: nowrap; }
+.about-tools { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.about-tools li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.about-tools b { width: 56px; flex: none; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+/* the parts drawing: three rows of boxes, the shared core in the middle */
+.about-arch { margin: 6px 0 20px; display: grid; gap: 6px; }
+.arch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.arch-box { flex: 1 1 180px; display: grid; gap: 2px; padding: 10px 14px; border: 2px solid var(--chrome-ink); background: #fff; box-shadow: 3px 3px 0 var(--chrome-ink); }
+.arch-box b { font-size: 15px; }
+.arch-box span { font-size: 13px; line-height: 1.35; color: #5b5047; }
+.arch-box.core { background: #f6c45340; }
+.arch-box.ext { background: var(--chrome-ink); color: var(--chrome-paper); }
+.arch-box.ext span { color: var(--fog); }
+.arch-join { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.arch-join::before { content: "↓ "; }
+
+.about-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-toc { display: none; }
+  .about-body { padding: 30px 22px 40px; font-size: 16px; }
+}
+@media (max-width: 520px) {
+  .about { padding: 16px 8px 40px; }
+  .about-short { flex-direction: column; }
+}

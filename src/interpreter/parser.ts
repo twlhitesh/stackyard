@@ -9,8 +9,10 @@ const CHUNK_WORDS: Record<string, ChunkType> = { char: "char", character: "char"
 const CHUNK_PLURALS: Record<string, ChunkType> = { chars: "char", characters: "char", words: "word", items: "item", lines: "line" };
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "last", "middle", "any", "next", "prev", "previous"];
 const OBJ_WORDS: Record<string, ObjKind> = { button: "button", btn: "button", field: "field", fld: "field", card: "card", cd: "card", background: "background", bkgnd: "background", bg: "background", stack: "stack" };
+/** Words that join a command together. They can never be a variable name (`put into` is a mistake, not a variable). */
+const RESERVED = ["into", "before", "after", "then", "else", "end", "of", "to", "from", "by", "with", "while", "until", "times", "and", "or", "not", "is", "contains", "div", "mod"];
 const CONSTS = ["true", "false", "empty", "pi", "return", "space", "tab", "comma", "quote", "cr", "lf", "linefeed", "colon"];
-const THE_ZERO = ["date", "time", "seconds", "secs", "ticks", "result", "itemdelimiter", "target", "sound", "mouseh", "mousev"];
+const THE_ZERO = ["date", "time", "seconds", "secs", "ticks", "result", "itemdelimiter", "target", "sound", "mouseh", "mousev", "mouseloc", "clickh", "clickv", "clickloc", "mouse"];
 const ONE_ARG_FNS = ["length", "abs", "round", "trunc", "sqrt", "random", "number", "average", "min", "max", "sum", "exp", "ln", "sin", "cos", "tan", "atan"];
 
 class Fail extends Error {
@@ -142,6 +144,9 @@ export class Parser {
       else if (this.w("contains")) (op = "contains"), this.next();
       else if (this.w("is") && this.isW(this.at(1), "in")) (op = "in"), (this.p += 2);
       else if (this.w("is") && this.isW(this.at(1), "not") && this.isW(this.at(2), "in")) (op = "notin"), (this.p += 3);
+      // a point inside a rectangle: if the clickLoc is within the rect of button "Door"
+      else if (this.w("is") && this.isW(this.at(1), "within")) (op = "within"), (this.p += 2);
+      else if (this.w("is") && this.isW(this.at(1), "not") && this.isW(this.at(2), "within")) (op = "notwithin"), (this.p += 3);
       else break;
       l = { k: "bin", op, l, r: this.parseConcat(), line: tk.line };
     }
@@ -289,7 +294,23 @@ export class Parser {
     if (tk.kind !== "word") return this.fail(`I expected a value here, but found ${this.show(tk)}.`);
     const lw = tk.text.toLowerCase();
     const nx = this.at(1);
-    if (lw === "the") return this.parseThe();
+    if (lw === "the") {
+      // "the first word of ...", "the last card": "the" before an ordinal is only decoration.
+      const after = this.at(2);
+      const ordinalThing = nx.kind === "word" && ORDINALS.includes(nx.text.toLowerCase()) && after.kind === "word" && (CHUNK_WORDS[after.text.toLowerCase()] || OBJ_WORDS[after.text.toLowerCase()]);
+      if (!ordinalThing) return this.parseThe();
+      this.next();
+      return this.parsePrimary();
+    }
+    if (lw === "there" && this.isW(nx, "is")) {
+      // there is a card "Help" / there is no button "Go"
+      this.p += 2;
+      const negate = this.isW(this.t, "no") || (this.isW(this.t, "not") && this.isW(this.at(1), "a", "an"));
+      if (this.isW(this.t, "not")) this.next();
+      if (!this.eatW("a") && !this.eatW("an") && !this.eatW("no")) this.fail(`I expected \`a\`, \`an\` or \`no\` after \`there is\`, but found ${this.show(this.t)}.`);
+      if (!this.startsObjRef()) this.fail(`I expected a card, background, button or field after \`there is a\`, such as \`there is a card "Help"\`, but found ${this.show(this.t)}.`);
+      return { k: "thereIs", negate, ref: this.parseObjRef(), line: tk.line };
+    }
     if (CHUNK_WORDS[lw] && (nx.kind === "num" || nx.kind === "word" || (nx.kind === "op" && nx.text === "("))) {
       this.next();
       return this.parseChunkOf(CHUNK_WORDS[lw]!, this.parseAtom());
@@ -316,6 +337,7 @@ export class Parser {
       this.next();
       return { k: "call", name: tk.text, args, line: tk.line };
     }
+    if (RESERVED.includes(lw)) return this.fail(`I expected a value here, but found the word \`${tk.text}\`, which HyperTalk keeps for itself.`);
     this.next();
     return { k: "var", name: tk.text };
   }
@@ -335,7 +357,7 @@ export class Parser {
       const lw1 = w1.kind === "word" ? w1.text.toLowerCase() : "";
       if (CHUNK_PLURALS[lw1]) {
         this.next();
-        if (!this.eatW("of")) this.fail(`I expected \`of\` after \`the number of ${lw1}\`, but found ${this.show(this.t)}.`);
+        if (!this.eatW("of") && !this.eatW("in")) this.fail(`I expected \`of\` or \`in\` after \`the number of ${lw1}\`, but found ${this.show(this.t)}.`);
         return { k: "count", type: CHUNK_PLURALS[lw1]!, of: this.parsePrimary() };
       }
       if (lw1 === "this" && this.isW(this.at(1), "card")) return this.p += 2, { k: "prop", name: "number", of: { how: "this", kind: "card" }, line: the.line };
@@ -358,8 +380,13 @@ export class Parser {
 
   // ---------- statements ----------
   private parseContainer(): Expr {
+    const first = this.t;
     const e = this.parsePrimary();
     if (e.k === "var" || e.k === "chunk" || e.k === "msgbox" || (e.k === "obj" && e.ref.kind === "field")) return e;
+    // a single built-in word such as `target`, `me` or `pi` used as if it were a variable name
+    if (first.kind === "word" && this.t.line === first.line && this.p > 0 && this.at(-1) === first) {
+      return this.fail(`\`${first.text}\` is a word HyperTalk keeps for itself, so it can't hold a value. Use another name for the variable, like \`secret${first.text[0]!.toUpperCase()}${first.text.slice(1)}\`.`, first);
+    }
     return this.fail("I can only put things into a variable, a field or the message box.");
   }
 
@@ -429,7 +456,14 @@ export class Parser {
         let of: ObjRef | undefined;
         if (this.eatW("of")) of = this.parseObjRef();
         this.expectW("to", `after the property \`${prop.text}\``);
-        return mk({ k: "set", prop: prop.text.toLowerCase(), of, value: this.parseExpr() });
+        // a point or a rectangle may be written as a bare list: set the loc of me to 100, 50
+        let value = this.parseExpr();
+        while (this.isOp(",")) {
+          this.next();
+          const line = prop.line;
+          value = { k: "bin", op: "&", l: { k: "bin", op: "&", l: value, r: { k: "str", v: "," }, line }, r: this.parseExpr(), line };
+        }
+        return mk({ k: "set", prop: prop.text.toLowerCase(), of, value });
       }
       case "go":
         return mk({ k: "go", target: this.parseGo() });
@@ -529,6 +563,37 @@ export class Parser {
         }
         return mk({ k: "unlock", effect });
       }
+      case "delete": {
+        const at = this.t;
+        const target = this.parsePrimary();
+        if (target.k !== "chunk") return this.fail("I can only delete part of some text, such as `delete line 2 of field \"List\"` or `delete the last word of x`.", at);
+        return mk({ k: "delete", chunk: target });
+      }
+      case "sort": {
+        // sort [the] [lines|items] [of] <container> [ascending|descending] [text|numeric], the options in any order
+        this.eatW("the");
+        let type: "line" | "item" = "line";
+        if (this.w("lines", "items")) {
+          type = this.next().text.toLowerCase() === "items" ? "item" : "line";
+          this.expectW("of", `after \`sort ${type}s\``);
+        }
+        const container = this.parseContainer();
+        if (container.k === "chunk") this.fail("Sort a whole field or variable, such as `sort lines of field \"List\"`.");
+        let descending = false;
+        let numeric = false;
+        while (this.w("ascending", "descending", "text", "numeric")) {
+          const o = this.next().text.toLowerCase();
+          if (o === "descending") descending = true;
+          if (o === "ascending") descending = false;
+          if (o === "numeric") numeric = true;
+          if (o === "text") numeric = false;
+        }
+        return mk({ k: "sort", type, container, descending, numeric });
+      }
+      case "push":
+      case "pop":
+        this.expectW("card", `after \`${lw}\``);
+        return mk({ k: lw });
       case "if":
         return this.parseIf(d, line);
       case "repeat":
@@ -634,9 +699,10 @@ export class Parser {
       this.expectW("to", "in the `repeat with` line");
       form = { t: "with", v: v.text, from, to: this.parseExpr(), down };
     } else {
+      // repeat [for] <number> [times]: both little words are optional, as in HyperTalk 2.2
       this.eatW("for");
       const n = this.parseExpr();
-      this.expectW("times", "after the number of repeats");
+      this.eatW("times");
       form = { t: "times", n };
     }
     this.expectEol();

@@ -17,7 +17,7 @@ function devApi(): Plugin {
           const headers = new Headers();
           for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
           const request = new Request(`http://${req.headers.host ?? "localhost"}${url}`, { method: req.method, headers, body: req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks) });
-          const route = path === "/api/status" ? { file: "/api/status.ts", method: "GET" } : path === "/api/generate" ? { file: "/api/generate.ts", method: "POST" } : null;
+          const route = path === "/api/status" ? { file: "/api/status.ts", method: "GET" } : path === "/api/generate" ? { file: "/api/generate.ts", method: "POST" } : path === "/api/draw" ? { file: "/api/draw.ts", method: "POST" } : path === "/api/music" ? { file: "/api/music.ts", method: "GET" } : null;
           if (!route || req.method !== route.method) {
             res.statusCode = route ? 405 : 404;
             return res.end("Not found");
@@ -36,12 +36,23 @@ function devApi(): Plugin {
   };
 }
 
+/**
+ * Social cards and the canonical link need the site's full address. It comes from SITE_URL, or on Vercel from the
+ * production domain Vercel provides (VERCEL_PROJECT_PRODUCTION_URL). Without either (local builds) the links stay
+ * relative, which is fine for the page itself; only link previews need the full address.
+ */
+function siteUrl(env: Record<string, string>): Plugin {
+  const raw = env.SITE_URL || process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  const url = raw.replace(/\/+$/, "");
+  return { name: "stackyard-site-url", transformIndexHtml: (html) => html.replaceAll("%SITE_URL%", url) };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   // the API handlers read process.env, so make .env.local visible to them in development
   for (const [k, v] of Object.entries(env)) if (process.env[k] === undefined) process.env[k] = v;
   return {
-    plugins: [react(), devApi()],
-    test: { include: ["tests/**/*.test.ts", "src/**/*.test.ts"] },
+    plugins: [react(), devApi(), siteUrl(env)],
   };
 });
+

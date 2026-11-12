@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { confirmAdult, isAdultConfirmed, runScriptHelp, type HelpResult } from "../ai/client";
-import { unavailableText, useStatus } from "./AiWindows";
+import { unavailableText, useStatus } from "./aiStatus";
 import type { ScriptHelpRequest, Workspace } from "./store";
 import { Window } from "./Window";
 
@@ -51,12 +51,12 @@ export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRe
         <p role="status">{blocked}</p>
       ) : (
         <>
-          <p>{explain ? "The AI will read this script and explain it in a few plain sentences." : "The AI will look for the mistake and suggest a corrected script. Stackyard checks the new script before it shows it to you, and nothing changes unless you accept."}</p>
+          <p>{explain ? "The AI reads this script and explains it in a few plain sentences." : "The AI looks for the mistake and suggests a corrected script. Stackyard checks it first, and nothing changes unless you accept."}</p>
           {!explain && req.problem && <p className="hint">The problem: {req.problem}</p>}
           {!isAdultConfirmed() && (
             <label className="row">
               <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              <span>I am 18 or older. (The AI helper is for adults. Everything else in Stackyard is for everyone.)</span>
+              <span>I'm 18 or older. The AI is for adults; the rest of Stackyard is for everyone.</span>
             </label>
           )}
           <p className="hint">{explain ? "The script is sent to the AI service." : "The script and the cards and scripts of your stack (not the pictures) are sent to the AI service."}{status?.mode === "free" ? " Please don't keep private information in them. The free service may use what it receives to improve its products." : ""}</p>

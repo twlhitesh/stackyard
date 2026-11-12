@@ -1,0 +1,22 @@
+# Stackyard
+
+> Stackyard brings back HyperCard-style stacks with an AI co-author. You describe a small app in plain words, the AI builds it as a stack of black-and-white cards, and every script is HyperTalk, a language that reads like English. Stackyard's own interpreter runs the stack in the browser, so you can open any button, read its script, change a word, and it still works. Every stack is a disc that you put into a drive on a desk.
+
+Built for Kiroween 2026 (category: Resurrection). Inspired by HyperCard (Apple, 1987 to 2004); not affiliated with Apple.
+
+## Use it
+
+- [The website](/): what Stackyard is, and who it is for
+- [How Stackyard works](/about): the whole project on one page: the idea, the AI pipeline, the HyperTalk interpreter, the architecture, the MCP server for AI agents, how Kiro was used, and what is proven and what is not
+- [The desk](/stackyard): the app itself. Drag a disc onto the drive to play it; describe an app in "Burn a new disc" to have the AI make one (18+ only; the AI is the one part that needs the network)
+- [Guided tour](/stackyard?tour=1)
+- [Language reference](/stackyard?reference=1): every HyperTalk command, function and property Stackyard knows, with a working example each
+
+## How it works (for reviewers, human or AI)
+
+- The interpreter never turns script text into JavaScript: scripts are parsed to a tree and walked (src/interpreter/).
+- Anything the AI returns is parsed, run on a hidden copy with every button pressed, and checked by the same validator the app uses (src/validator/) before a person sees it. Problems go back to the AI in plain English, up to three times.
+- A stack exports to one HTML file that runs offline, with a strict Content Security Policy and no network access.
+- Error messages a person can see are plain English.
+- An MCP server (mcp/) gives any AI agent 14 tools to build, run, check and export stacks, using the same interpreter and checker.
+- Specs, steering, hooks and the build log live in /.kiro and docs/ in the repository.

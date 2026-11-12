@@ -63,8 +63,11 @@ function PartInfo({ ws, part, close }: { ws: Workspace; part: Part; close: () =>
   const b = part as Button;
   const f = part as Field;
   void b; void f;
-  const ok = () => {
+  const savePart = () => {
     ws.updatePart(part.id, { ...d, name: String(d.name).slice(0, 100), textSize: Math.max(6, Math.min(48, Number(d.textSize) || 12)), ...(part.kind === "button" ? { family: Math.max(0, Math.min(15, Math.floor(Number(d.family) || 0))) } : {}) });
+  };
+  const ok = () => {
+    savePart();
     close();
   };
   return (
@@ -106,7 +109,7 @@ function PartInfo({ ws, part, close }: { ws: Workspace; part: Part; close: () =>
       <div className="win-actions">
         <button className="push" onClick={() => { ws.duplicatePart(part.id); close(); }}>Duplicate</button>
         <button className="push" onClick={() => { ws.deletePart(part.id); close(); }}>Delete</button>
-        <button className="push" onClick={() => { ws.panels.info = null; ws.panels.script = { ref: { type: "part", id: part.id, layer: ws.runner!.findPart(part.id)!.layer, owner: ws.runner!.findPart(part.id)!.owner } }; ws.emit(); }}>Script...</button>
+        <button className="push" onClick={() => { savePart(); ws.panels.info = null; ws.panels.script = { ref: { type: "part", id: part.id, layer: ws.runner!.findPart(part.id)!.layer, owner: ws.runner!.findPart(part.id)!.owner } }; ws.emit(); }}>Script...</button>
         <button className="push" onClick={close}>Cancel</button>
         <button className="push default" onClick={ok}>OK</button>
       </div>
