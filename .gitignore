@@ -1,14 +1,23 @@
 node_modules
 dist
+dist-player
+src/export/player-bundle.generated.ts
+
+# secrets and local settings (the template is .env.example)
 .env
-.env.local
 .env.*
 !.env.example
 .vercel
-*.log
-dist-player
-src/export/player-bundle.generated.ts
-test-results
-playwright-report
-shots
+
+# local stacks written by the MCP server
 /stacks/
+
+# logs and tool scratch
+*.log
+.playwright-mcp/
+
+# asset pipeline inputs (large originals, not redistributed; see scripts/README.md)
+docs/research/desk-art/raw/
+docs/research/sounds/src/
+docs/research/sounds/takes/
+docs/research/sounds/envelopes.txt

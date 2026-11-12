@@ -19,13 +19,13 @@ Stackyard brings back HyperCard (Apple, 1987 to 2004) with an AI co-author. You 
 - Look: every card is 1-bit black and white in the style of late-1980s desktop software, 512x342. The app frame around the cards uses a warm palette (cream, warm ink, night plum, pumpkin, lantern yellow; see src/app/palette.ts), soft depth and original pixel characters: Pip, an index card with a face, is the guide. A status capsule hangs from the menu bar. Free lookalike fonts, original icons, art and sounds only. Never call the capsule a "Dynamic Island" (an Apple trademark).
 
 ## AI provider
-- Gemini API behind one serverless function. Try Gemini 3.8 Flash first and fall back to Gemini 3.5 Flash-Lite on quota errors.
-- Gemini API Additional Terms (effective Mar 23, 2026, https://ai.google.dev/gemini-api/terms): API users must be 18 or older; the API must not be part of an app directed at or likely to be accessed by under-18s; only paid services may serve users in the EEA, Switzerland and the UK. So the AI co-author is for adult authors (18+ confirmation), the live app is not aimed at children, and every path built for players has no AI. Pending the builder's decision: D1 in .kiro/specs/stackyard-core/requirements.md.
-- Free-tier limits are tight: about 20 requests a day on 3.8 Flash and 500 on 3.5 Flash-Lite as of Oct 2026. Check AI Studio for the project's real limits.
-- On the free tier Google may use prompts to improve its products, so the UI tells users not to enter private data.
-- Recommended for the judging period (Dec 16, 2026 to Jan 29, 2027), pending the builder's decision: switch to a paid Gemini project with a spending cap. The free daily quota would restrict judges, and Gemini's terms require paid services for users in the EEA, Switzerland and the UK. Switching must be a configuration change, not a code change.
-- Public visitors get a per-visitor rate limit. Judges get an access code, shared only in the private Devpost form, that bypasses it.
-- Keep the provider behind an interface so another provider, such as Amazon Bedrock, can be added later.
+- Azure AI Foundry (Azure for Students, $100 credit, UAE North, pay-per-call deployments only, never hourly "provisioned" billing) behind one serverless function. Details and prices: docs/research/azure/azure-setup.md.
+- Roles: the writer (`writer`, gpt-5-mini, reasoning "low") writes stacks; the illustrator (`art`, FLUX.2 pro) draws card pictures; the eye (`eye`, gpt-4.1-mini) finds the clickable objects in a picture. Groq (openai/gpt-oss-120b) is the text backup when Azure is busy or out of credit.
+- Pictures are turned into 1-bit card pictures by our own code (api/_lib/png.ts, Atkinson dithering). Only positions of hotspot buttons change after drawing, never scripts. A stack works without its pictures.
+- Spending: two dollar fences keep the credit alive until Jan 29, 2027: a daily picture budget (AI_ART_DAILY_USD, $6 by default) and a lifetime picture cap (AI_ART_TOTAL_USD, $80 by default), which is the hard stop. Only the builder and the judges use the app, so per-visitor caps are set high. An Azure budget emails at $25, $50 and $75; reaching $100 disables the subscription.
+- Both vendors require users to be 18 or older, so the AI co-author is for adult authors (18+ confirmation) and every path built for players has no AI. Neither vendor trains on prompts.
+- Judges get an access code, shared only in the private Devpost form.
+- Everything is configuration: vendors, models, deployments and budgets come from environment variables (.env.example).
 
 ## Prior art to stand apart from
 - Decker: HyperCard-like tool with its own scripting language (Lil).

@@ -25,7 +25,7 @@ Sources: the Official Rules (copy provided by the builder on Nov 7, 2026) and ht
 - Judges must be able to use it free of charge and without restriction until the judging period ends. Test credentials go in the private Devpost form field.
 - Judges may skip testing and score from the description, images and video alone, so the video and description carry the most weight.
 - Judging may use expert panels, peer review, automated AI-driven analysis, or a mix. Keep the repo, README and /.kiro folder easy for a person or an AI reviewer to follow.
-- Third-party APIs and data must be used within their terms. Gemini API terms require paid services for users in the EEA, Switzerland and the UK.
+- Third-party APIs and data must be used within their terms (Azure AI Foundry, Groq).
 - The submission must be original, not infringe anyone's IP, and comply with the licenses of any open source it uses.
 - Insufficient use of Kiro can lead to disqualification. All materials must be in English.
 - Before any prize is paid, the winner's identity, qualifications and role in building the project are verified.

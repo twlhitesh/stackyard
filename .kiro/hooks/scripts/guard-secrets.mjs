@@ -9,6 +9,10 @@ const patterns = [
   [/GEMINI_API_KEY\s*[=:]\s*["']?(?!\s|["']|$)[A-Za-z0-9_-]{12,}/, "a value for GEMINI_API_KEY"],
   [/JUDGE_CODE(?:_HASHES)?\s*[=:]\s*["']?(?!\s|["']|$)[A-Za-z0-9_-]{6,}/, "a judge access code"],
   [/UPSTASH_REDIS_REST_TOKEN\s*[=:]\s*["']?[A-Za-z0-9_=-]{16,}/, "an Upstash token"],
+  [/gsk_[A-Za-z0-9]{40,}/, "a Groq API key"],
+  [/(?:GROQ_API_KEY|AZURE_AI_KEY)\s*[=:]\s*["']?(?!\s|["']|$)[A-Za-z0-9_-]{12,}/, "a value for an AI provider key"],
+  [/sk-lf-[A-Za-z0-9-]{16,}/, "a Langfuse secret key"],
+  [/(?:LANGFUSE_SECRET_KEY|AI_TOKEN_SECRET|AI_SALT)\s*[=:]\s*["']?(?!\s|["']|$)[A-Za-z0-9_-]{12,}/, "a value for a server secret"],
 ];
 
 for (const [re, what] of patterns) {
