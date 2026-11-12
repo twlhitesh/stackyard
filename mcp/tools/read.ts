@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { REFERENCE, type RefEntry } from "../../src/interpreter/reference";
 import { stackToAi } from "../../src/ai/format";
+import { coverageLine } from "../../src/validator/dryRun";
 import { validateStack } from "../../src/validator/validate";
 import { ToolFail } from "../errors";
 import { outline } from "../outline";
@@ -81,23 +82,25 @@ export function registerReadTools(ctx: ToolContext): void {
 
   defineTool(ctx, "validate_stack", {
     title: "Validate a stack",
-    description: "Check a stack the way the in-app AI is checked: every script is parsed, every command and name is looked up, then each card is opened and each visible button is pressed on a copy. Returns a list of problems. Never changes the file.",
+    description: "Check a stack the way the in-app AI is checked: every script is parsed, every command and name is looked up, then each card is opened and each visible button is pressed on a copy, then every button is pressed again in order on one copy so state carries over, then any `checks` you give are run. Returns the problems and a `coverage` count of what was really run, so you can see what was not checked. Never changes the file.",
     input: z.object({
       stack: stackArg,
       ai_limits: z.boolean().optional().describe("Default true: also enforce the AI size and readability limits (20 cards, 25 parts per card, short handlers with a comment first)."),
       dry_run: z.boolean().optional().describe("Default true: open every card and press every visible button on a copy."),
+      thorough: z.boolean().optional().describe("Default: same as ai_limits. Also press every button in order, twice, on one copy, and run `checks`."),
+      checks: z.array(z.object({
+        do: z.array(z.string()).min(1).max(8).describe('Steps such as press button "Right", press button "Next" on card "Q1", go to card "Q2", type "Mars" into field "Answer".'),
+        expect: z.object({ field: z.string(), equals: z.string().optional(), contains: z.string().optional() }).strict(),
+      }).strict()).max(5).optional().describe("Tiny tests: do the steps, then the field should say (or contain) the text. They run only in the thorough pass."),
     }).strict(),
     readOnly: true,
-  }, async ({ stack: name, ai_limits, dry_run }) => {
+  }, async ({ stack: name, ai_limits, dry_run, thorough, checks }) => {
     const { stack, stackName } = await ctx.store.load(name);
-    const result = await validateStack(stack, { aiLimits: ai_limits !== false, dryRun: dry_run !== false });
-    if (result.ok) {
-      const parts = [...stack.cards.flatMap((c) => c.parts), ...stack.backgrounds.flatMap((b) => b.parts)];
-      const buttons = parts.filter((p) => p.kind === "button" && p.visible).length;
-      const tried = dry_run === false ? "scripts checked, no dry run" : `${plural(stack.cards.length, "card")} opened and ${plural(buttons, "visible button")} pressed`;
-      return ok(`"${stackName}" passed: ${tried}.`, { ok: true, issues: [] });
-    }
-    return ok(`"${stackName}" has ${plural(result.issues.length, "problem")}.`, { ok: false, issues: result.issues });
+    const result = await validateStack(stack, { aiLimits: ai_limits !== false, dryRun: dry_run !== false, thorough, checks });
+    const said = result.coverage ? ` ${coverageLine(result.coverage)}` : "";
+    const notes = result.coverage?.notes.length ? ` Not checked: ${result.coverage.notes.join(" ")}` : "";
+    if (result.ok) return ok(`"${stackName}" passed: ${dry_run === false ? "scripts checked, no dry run." : `${plural(stack.cards.length, "card")} opened.${said}`}${notes}`, { ok: true, issues: [], coverage: result.coverage ?? null });
+    return ok(`"${stackName}" has ${plural(result.issues.length, "problem")}.`, { ok: false, issues: result.issues, coverage: result.coverage ?? null });
   });
 
   defineTool(ctx, "read_fields", {

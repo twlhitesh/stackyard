@@ -2,7 +2,8 @@
 // create and change build stacks. explain and fix work on one script (Requirement 33).
 
 import { applyChanges } from "../../src/ai/changes";
-import { AiFormatError, stackFromAi, stackToAi } from "../../src/ai/format";
+import { normalizeSymbols, repairGlobals } from "./repair";
+import { AiFormatError, artPlanFromAi, checksFromAi, stackFromAi, stackToAi } from "../../src/ai/format";
 import { changeMessage, createMessage, explainMessage, fixMessage } from "../../src/ai/prompts";
 import type { GenerateRequest, GenerateResponse } from "../../src/ai/protocol";
 import { checkFix, explanationProblems, issueText, withScript } from "../../src/ai/scriptHelp";
@@ -46,10 +47,101 @@ export function prepare(r: GenerateRequest): Prepared {
 const pass = (body: Success): Checked => ({ ok: true, body });
 const problems = (issues: string[], kind: string): Checked => ({ ok: false, issues, kinds: new Set([kind]) });
 
-async function checkCreate(r: GenerateRequest, parsed: unknown): Promise<Checked> {
+const hits = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * Models often put a visible button on top of a text field. Rather than spend a retry, move the button just
+ * above the field (or below it, if there is no room). Only positions change; invisible hotspot buttons stay.
+ */
+export function tidyLayout(stack: Stack): void {
+  for (const holder of [...stack.backgrounds, ...stack.cards]) {
+    const bg = "background" in holder ? stack.backgrounds.find((b) => b.id === holder.background) : undefined;
+    const fields = [...holder.parts, ...(bg?.parts ?? [])].filter((p) => p.kind === "field" && p.visible && p.style !== "transparent");
+    for (const b of holder.parts) {
+      if (b.kind !== "button" || !b.visible || b.style === "transparent") continue;
+      for (const f of fields) {
+        if (!hits(b.rect, f.rect)) continue;
+        const above = f.rect.y - b.rect.h - 6;
+        const below = f.rect.y + f.rect.h + 6;
+        b.rect.y = above >= 0 ? above : Math.min(342 - b.rect.h, below);
+      }
+    }
+  }
+}
+
+const WHEN: Record<string, string> = {
+  mouseup: "when this is clicked",
+  mousedown: "when the mouse goes down here",
+  mouseenter: "when the pointer arrives",
+  mouseleave: "when the pointer leaves",
+  opencard: "when this card opens",
+  closecard: "when this card closes",
+  openstack: "when the stack opens",
+  closestack: "when the stack closes",
+  openbackground: "when this background opens",
+  closebackground: "when this background closes",
+  keydown: "when a key is pressed",
+  openfield: "when someone starts typing here",
+  closefield: "when someone finishes typing here",
+  returninfield: "when Return is pressed in this field",
+};
+
+/**
+ * The checker wants a plain-words comment as the first line of every handler. It is a style rule, so when a model
+ * forgets it the comment is added here instead of spending a whole retry.
+ */
+/** global a b c with no commas is a common slip; HyperTalk wants global a, b, c. */
+export function fixGlobals(script: string): string {
+  return script.replace(/^(\s*global)\s+([A-Za-z_]\w*(?:[ \t,]+[A-Za-z_]\w*)*)[ \t]*$/gim, (_m, kw: string, names: string) => `${kw} ${names.split(/[ \t,]+/).filter(Boolean).join(", ")}`);
+}
+
+export function addMissingComments(script: string): string {
+  const lines = script.split("\n");
+  const out: string[] = [];
+  lines.forEach((line, i) => {
+    out.push(line);
+    const m = /^(\s*)(on|function)\s+([A-Za-z_]\w*)/i.exec(line);
+    if (!m || /^\s*--/.test(lines[i + 1] ?? "")) return;
+    const name = m[3]!;
+    const words = name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+    out.push(`${m[1]}  -- ${WHEN[name.toLowerCase()] ?? words}`);
+  });
+  return out.join("\n");
+}
+
+export function tidyScripts(stack: Stack): void {
+  const each = (fn: (s: string) => string) => {
+    stack.script = fn(stack.script);
+    for (const h of [...stack.backgrounds, ...stack.cards]) {
+      h.script = fn(h.script);
+      for (const p of h.parts) p.script = fn(p.script);
+    }
+  };
+  each(normalizeSymbols);
+  each(fixGlobals);
+  repairGlobals(stack);
+  each(addMissingComments);
+}
+
+async function checkCreate(r: GenerateRequest, parsed: unknown, maxPictures: number): Promise<Checked> {
   const stack = stackFromAi(parsed);
-  const val = await validateStack(stack, { aiLimits: true });
-  if (val.ok) return pass({ ok: true, kind: "stack", stack, attempts: r.attempt });
+  tidyLayout(stack);
+  tidyScripts(stack);
+  const checks = checksFromAi(parsed);
+  let val = await validateStack(stack, { aiLimits: true, checks });
+  // The AI's own tests are guesses about its stack. On a later attempt, if the scripts are fine and only those guesses
+  // are wrong, keep the stack and leave the wrong tests out, saying so in the report.
+  if (!val.ok && r.attempt >= 2 && val.issues.every((i) => i.kind === "check")) {
+    const dropped = val.issues.length;
+    const again = await validateStack(stack, { aiLimits: true });
+    if (again.ok && again.coverage) {
+      again.coverage.notes = [...(again.coverage.notes ?? []), `The AI wrote ${dropped} test${dropped === 1 ? "" : "s"} of its own that did not match what the stack does, so ${dropped === 1 ? "it was" : "they were"} left out. Every button was still pressed.`];
+      val = again;
+    }
+  }
+  // tickets are signed by the handler; pictures never change scripts, so they need no second check
+  const art = maxPictures > 0 ? artPlanFromAi(parsed, stack, maxPictures).map((a) => ({ ...a, ticket: "" })) : [];
+  if (val.ok) return pass({ ok: true, kind: "stack", stack, attempts: r.attempt, coverage: val.coverage, ...(art.length ? { art } : {}) });
   return { ok: false, issues: val.issues.map(issueText), kinds: new Set(val.issues.map((i) => i.kind)) };
 }
 
@@ -80,10 +172,10 @@ async function checkFixAnswer(r: GenerateRequest, base: Stack, parsed: unknown):
 }
 
 /** Read the model's answer and check it. Anything that does not pass comes back as plain-English problems. */
-export async function checkAnswer(r: GenerateRequest, base: Stack | null, text: string): Promise<Checked> {
+export async function checkAnswer(r: GenerateRequest, base: Stack | null, text: string, maxPictures = 0): Promise<Checked> {
   try {
     const parsed = parseModelJson(text);
-    if (r.mode === "create") return await checkCreate(r, parsed);
+    if (r.mode === "create") return await checkCreate(r, parsed, maxPictures);
     if (r.mode === "change") return await checkChange(r, base!, parsed);
     if (r.mode === "explain") return checkExplain(r, parsed);
     return await checkFixAnswer(r, base!, parsed);

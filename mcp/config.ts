@@ -1,4 +1,4 @@
-// Where stacks live. STACKYARD_STACKS_DIR is the only environment variable the server reads.
+// Where stacks live. STACKYARD_STACKS_DIR is the only variable this file reads (server.ts also reads LANGFUSE_* for tracing).
 import path from "node:path";
 
 export interface Config {

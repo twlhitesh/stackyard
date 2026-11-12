@@ -1,23 +1,37 @@
-// Counters for limits and statistics. Only numbers are stored, never prompts or stacks.
+// Counters for limits and statistics, plus a small cache of finished pictures.
+// Only numbers and generated pictures are stored, never prompts in readable form, stacks or people.
 
 export interface CounterStore {
-  /** Add 1 and return the new value. The key disappears after ttlSeconds. */
-  incr(key: string, ttlSeconds: number): Promise<number>;
+  /** Add `by` (default 1) and return the new value. The key disappears after ttlSeconds. */
+  incr(key: string, ttlSeconds: number, by?: number): Promise<number>;
   get(key: string): Promise<number>;
+  /** Text values, used for the picture cache. Optional: a store without them simply never caches. */
+  getText?(key: string): Promise<string | null>;
+  setText?(key: string, value: string, ttlSeconds: number): Promise<void>;
 }
 
 export class MemoryStore implements CounterStore {
   private m = new Map<string, { n: number; exp: number }>();
+  private t = new Map<string, { v: string; exp: number }>();
   constructor(private now: () => number = Date.now) {}
-  async incr(key: string, ttl: number): Promise<number> {
+  async incr(key: string, ttl: number, by = 1): Promise<number> {
     const cur = this.m.get(key);
-    const n = cur && cur.exp > this.now() ? cur.n + 1 : 1;
-    this.m.set(key, { n, exp: cur && cur.exp > this.now() ? cur.exp : this.now() + ttl * 1000 });
+    const live = cur && cur.exp > this.now();
+    const n = (live ? cur.n : 0) + by;
+    this.m.set(key, { n, exp: live ? cur.exp : this.now() + ttl * 1000 });
     return n;
   }
   async get(key: string): Promise<number> {
     const cur = this.m.get(key);
     return cur && cur.exp > this.now() ? cur.n : 0;
+  }
+  async getText(key: string): Promise<string | null> {
+    const cur = this.t.get(key);
+    return cur && cur.exp > this.now() ? cur.v : null;
+  }
+  async setText(key: string, value: string, ttl: number): Promise<void> {
+    if (this.t.size > 200) this.t.delete(this.t.keys().next().value!);
+    this.t.set(key, { v: value, exp: this.now() + ttl * 1000 });
   }
 }
 
@@ -29,13 +43,20 @@ export class UpstashStore implements CounterStore {
     if (!r.ok) throw new Error(`store ${r.status}`);
     return ((await r.json()) as { result: unknown }).result;
   }
-  async incr(key: string, ttl: number): Promise<number> {
-    const n = Number(await this.cmd("INCR", key));
-    if (n === 1) await this.cmd("EXPIRE", key, ttl);
+  async incr(key: string, ttl: number, by = 1): Promise<number> {
+    const n = Number(by === 1 ? await this.cmd("INCR", key) : await this.cmd("INCRBY", key, by));
+    if (n === by) await this.cmd("EXPIRE", key, ttl);
     return n;
   }
   async get(key: string): Promise<number> {
     return Number((await this.cmd("GET", key)) ?? 0);
+  }
+  async getText(key: string): Promise<string | null> {
+    const v = await this.cmd("GET", key);
+    return typeof v === "string" ? v : null;
+  }
+  async setText(key: string, value: string, ttl: number): Promise<void> {
+    await this.cmd("SET", key, value, "EX", ttl);
   }
 }
 

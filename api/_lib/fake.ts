@@ -100,3 +100,12 @@ export class FakeProvider implements AIProvider {
     return { kind: "unavailable" };
   }
 }
+
+/** A fake picture for browser tests: a fixed starry scene, with every spot boxed in a row along the bottom. */
+export async function fakeDraw(prompt: string, spots: { part: number; what: string }[]): Promise<import("./art").DrawResult> {
+  const { Bitmap, stars } = await import("../../src/samples/bitmap");
+  const b = stars(new Bitmap(), 120, prompt.length, 200);
+  b.disc(400, 70, 36).disc(388, 62, 36, 4, 0).rect(0, 260, 512, 82, 2);
+  const boxes = spots.map((s, i) => ({ part: s.part, rect: { x: 20 + i * 90, y: 270, w: 80, h: 60 } }));
+  return { kind: "ok", drawn: { picture: b.toPicture(`${FAKE_PROVIDER_MARKER}: ${prompt.slice(0, 200)}`), boxes }, looked: spots.length > 0 };
+}
