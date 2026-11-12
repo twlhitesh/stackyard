@@ -97,8 +97,9 @@ function ink(p: Picture): HTMLCanvasElement | null {
     if (inked >= p.width * p.height * 0.12) {
       g.putImageData(img, 0, 0);
       const big = document.createElement("canvas");
-      big.width = p.width * 3;
-      big.height = p.height * 3;
+      const up = p.width > 512 ? 1 : 3; // finer pictures need no enlarging
+      big.width = p.width * up;
+      big.height = p.height * up;
       const bg = big.getContext("2d")!;
       bg.imageSmoothingEnabled = false;
       bg.drawImage(c, 0, 0, big.width, big.height);

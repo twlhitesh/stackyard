@@ -427,3 +427,9 @@ A reviewer read the zip and wrote a work list (Downloads, "Stackyard product and
   reason; the next one drew all 8. The cause was not captured, because the app swallowed the server's message. It now
   carries the first reason through to the slate ("`pictureProblem`"), so the next time says why.
 - **Guard hook widened:** it now also blocks Langfuse keys and the server's signing secrets (tested: 3 blocked, 3 let through).
+
+## 2026-11-12: no access codes, sharper pictures
+
+- Removed the judge access code and every per-person limit (visitor caps, judge reserve, wrong-code lockout, the Access code window). Only the shared budgets remain: the daily call budget and the daily and lifetime picture dollars, counted in Upstash. Langfuse content capture is now one switch (off in production).
+- Found by screenshot at 1920x1080 and at 2x: cards were drawn at a fractional size with the 512x342 dither smoothed, which smeared it. Pictures are now stored at 1024x684 (the illustrator already draws 1024 wide; the old path threw half of it away), and drawn with a repeat-then-shrink step that keeps dots crisp at any size. Older 512 pictures still load and now stay sharp too. Samples keep their 512 art, because their hotspots were placed by eye on those pictures.
+- Checked: typecheck, npm run check, npm run build; one real FLUX picture dithered at 1024x684 (about 117 KB of text, instead of 29 KB).

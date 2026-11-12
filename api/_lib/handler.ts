@@ -58,17 +58,6 @@ function visitorId(req: Request, c: AiConfig): string {
   return sha(`${c.salt}|${ip}`).slice(0, 32);
 }
 
-/** Judges (and the builder) give an access code. Five wrong codes in an hour lock the visitor out for that hour. */
-async function checkJudge(d: Deps, visitor: string, code: string | undefined, today: string, now: Date): Promise<"public" | "judge" | "bad" | "locked"> {
-  if (!code) return "public";
-  const hourKey = `badcode:${visitor}:${today}:${now.getUTCHours()}`;
-  if ((await d.store.get(hourKey)) >= 5) return "locked";
-  const h = sha(d.config.salt + code);
-  if (d.config.judgeCodeHashes.some((x) => safeEqual(x, h))) return "judge";
-  await d.store.incr(hourKey, 3700);
-  return "bad";
-}
-
 /** Proof that this AI function planned this picture for this visitor, so /api/draw can't be used to draw anything else. */
 function artTicket(c: AiConfig, genId: string, visitor: string, a: Pick<ArtJob, "card" | "prompt" | "spots">): string {
   return hmac(c.tokenSecret, `art|${genId}|${visitor}|${a.card}|${artKey(a.prompt, a.spots)}`);
@@ -101,35 +90,23 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     if (!c.enabled) return fail("off", "The AI helper is turned off right now. Everything else in Stackyard still works.");
     if (!r.adult) return fail("age", "The AI helper is for adults (18 or older). Everything else in Stackyard still works.");
     const visitor = visitorId(req, c);
-    const judge = await checkJudge(d, visitor, r.judgeCode, today, now);
-    if (judge === "locked") return fail("limit", "Too many wrong access codes. Please try again in an hour.");
-    if (judge === "bad") return fail("badcode", "That access code is not right.");
-    const isJudge = judge === "judge";
 
     // ---- limits ----
     const budgetKey = `budget:${today}`;
     const used = await d.store.get(budgetKey);
-    const visitorCap = Math.floor((c.dailyBudget * (100 - c.judgeReservePct)) / 100);
     const quotaMsg = "The AI helper is resting until tomorrow (it resets at midnight Pacific Time). Everything else in Stackyard works.";
-    if (used >= c.dailyBudget || (!isJudge && used >= visitorCap)) {
+    if (used >= c.dailyBudget) {
       await stat("refusals");
       return fail("quota", quotaMsg);
     }
     let genId = r.genId ?? "";
     if (r.attempt === 1) {
-      if (!isJudge) {
-        const n = await d.store.incr(`gen:${visitor}:${today}`, DAY);
-        if (n > c.visitorDailyLimit) {
-          await stat("refusals");
-          return fail("limit", `You have used your ${c.visitorDailyLimit} AI requests for today. They come back at midnight Pacific Time. Everything else in Stackyard works.`);
-        }
-      }
       genId = randomUUID();
       await stat("started");
     } else if (!safeEqual(hmac(c.tokenSecret, `${genId}.${r.attempt}.${visitor}`), r.token ?? "")) {
       return fail("bad_request", "That request was not understood.", 400);
     }
-    tr.context({ sessionId: genId, userId: visitor, tags: [r.mode, isJudge ? "judge" : "public"], judge: isJudge });
+    tr.context({ sessionId: genId, userId: visitor, tags: [r.mode] });
 
     // ---- build the conversation ----
     const prep = prepare(r);
@@ -140,7 +117,7 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     // ---- ask the model (primary, then fallback on quota or when the primary does not answer) ----
     // With a fallback, the primary gets primaryTimeoutMs (90 s by default) and the fallback only what is left of 57 s.
     const system = systemFor(r.mode);
-    tr.result({ input: { mode: r.mode, request: r.text || r.script || "" }, meta: { mode: r.mode, attempt: r.attempt, tier: isJudge ? "judge" : "public" } });
+    tr.result({ input: { mode: r.mode, request: r.text || r.script || "" }, meta: { mode: r.mode, attempt: r.attempt, tier: c.tier } });
     const hasFallback = !!c.fallbackModel && c.fallbackModel !== c.primaryModel;
     const call = async (model: string, timeoutMs: number): Promise<ProviderResult> => {
       const ctl = new AbortController();
@@ -286,12 +263,8 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
     if (!v.req.adult) return failDraw("age", "The AI helper is for adults (18 or older). Everything else in Stackyard still works.");
 
     const visitor = visitorId(req, c);
-    const judge = await checkJudge(d, visitor, v.req.judgeCode, today, now);
-    if (judge === "locked") return failDraw("limit", "Too many wrong access codes. Please try again in an hour.");
-    if (judge === "bad") return failDraw("badcode", "That access code is not right.");
-    const isJudge = judge === "judge";
     if (!safeEqual(artTicket(c, genId, visitor, job), job.ticket)) return failDraw("bad_request", "That request was not understood.", 400);
-    tr.context({ sessionId: genId, userId: visitor, tags: ["draw", isJudge ? "judge" : "public"], judge: isJudge });
+    tr.context({ sessionId: genId, userId: visitor, tags: ["draw"] });
 
     tr.result({ input: { prompt: job.prompt, spots: job.spots.map((s) => s.what) }, meta: { card: job.card, spots: job.spots.length } });
     const key = `pic:${artKey(job.prompt, job.spots)}`;
@@ -311,11 +284,11 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
       }
     }
 
-    // ---- money: per-visitor count and the shared daily dollar budget (kept in thousandths of a dollar) ----
+    // ---- money: the shared daily and lifetime dollar budgets (kept in thousandths of a dollar) ----
     const cost = Math.round((c.art.pictureUsd + (job.spots.length ? c.art.lookUsd : 0)) * 1000);
     const usdKey = `artusd:${today}`;
     const spent = await d.store.get(usdKey);
-    const cap = Math.floor(c.art.dailyUsd * 1000 * (isJudge ? 1 : c.art.publicPct / 100));
+    const cap = Math.floor(c.art.dailyUsd * 1000);
     const tomorrow = "The AI has used today's pictures (they come back at midnight Pacific Time). The stack works without them, and you can import your own picture into any card.";
     if (spent + cost > cap) {
       await stat("refusals");
@@ -326,9 +299,6 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
       await stat("refusals");
       return failDraw("quota", "The AI has used all the pictures it is allowed. The stack works without them, and you can import your own picture into any card.");
     }
-    const countKey = `pics:${visitor}:${today}`;
-    const limit = isJudge ? c.art.judgeDailyPictures : c.art.visitorDailyPictures;
-    if ((await d.store.get(countKey)) >= limit) return failDraw("limit", `You have used your ${limit} AI pictures for today. They come back at midnight Pacific Time. The stack works without them.`);
     // each ticket gets a few tries (the illustrator turns some away when it is busy), even without a cache
     if ((await d.store.incr(`ticket:${job.ticket.slice(0, 32)}`, DAY)) > 6) return failDraw("limit", "That picture was already drawn.");
 
@@ -364,7 +334,6 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
     }
     await d.store.incr(usdKey, DAY, cost);
     await d.store.incr("artusd:total", 400 * 24 * 3600, cost);
-    await d.store.incr(countKey, DAY);
     await stat("pictures");
     const whatOf = new Map(job.spots.map((s) => [s.part, s.what.toLowerCase()]));
     await d.store.setText?.(key, JSON.stringify({ picture: res.drawn.picture, boxes: res.drawn.boxes.map((b) => ({ what: whatOf.get(b.part) ?? "", rect: b.rect })) }), PICTURE_CACHE_SECONDS).catch(() => undefined);
@@ -384,7 +353,7 @@ export async function handleStatus(_req: Request, d: Deps): Promise<Response> {
   try {
     if (c.enabled) {
       const used = await d.store.get(`budget:${pacificDay(now)}`);
-      if (used >= Math.floor((c.dailyBudget * (100 - c.judgeReservePct)) / 100)) state = "out_of_quota";
+      if (used >= c.dailyBudget) state = "out_of_quota";
     }
     const days = Array.from({ length: 7 }, (_, i) => pacificDay(new Date(now.getTime() - i * 86400000)));
     await Promise.all(STAT_NAMES.map(async (n) => {

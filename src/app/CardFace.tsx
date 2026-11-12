@@ -5,7 +5,7 @@
 import { memo, type CSSProperties } from "react";
 import { CARD_ICONS, iconRuns } from "../model/icons";
 import type { Button, Card, Part, Stack } from "../model/types";
-import { PictureCanvas } from "./PictureCanvas";
+import { DeviceScale, PictureCanvas } from "./PictureCanvas";
 
 export function textStyle(p: Part): CSSProperties {
   const s = p.textStyle;
@@ -77,7 +77,9 @@ export const CardThumb = memo(
     return (
       <div className="card-thumb" style={{ width, height: Math.round(342 * s) }}>
         <div className="card-frame-thumb" style={{ transform: `scale(${s})` }}>
-          <CardFaceContent stack={stack} card={card} />
+          <DeviceScale.Provider value={s * (window.devicePixelRatio || 1)}>
+            <CardFaceContent stack={stack} card={card} />
+          </DeviceScale.Provider>
         </div>
       </div>
     );

@@ -81,7 +81,7 @@ describe ──► api/generate ──► writer model (Azure gpt-5-mini, Groq b
 - **`src/model/`** stack types and schema. **`src/export/`** single-file export and play links.
   **`src/player/`** the read-only runtime inlined into exported files, with a Content-Security-Policy that blocks the network.
 - **`src/ai/`** the AI format, change sets, prompts and protocol, shared by the app and the function.
-- **`api/`** the serverless functions. `_lib/handler.ts` holds the logic: origin check, 18+ gate, judge codes,
+- **`api/`** the serverless functions. `_lib/handler.ts` holds the logic: origin check, 18+ gate,
   per-visitor and daily limits, dollar fences for pictures, signed retry tokens, model fallback. `_lib/trace.ts` is the
   Langfuse tracer.
 - **`mcp/`** the MCP server: 14 tools to list, create, edit, validate, run and export stacks, using the same

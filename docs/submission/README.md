@@ -48,7 +48,7 @@ A project can win one Overall or one Category prize, plus any number of bonus pr
 | By | What |
 | --- | --- |
 | Nov 13 | Repo public, MIT shown in About, CI green; eligibility and name checked; credits requested |
-| Nov 15 | Deployed; judge code made; uptime check green; Langfuse keys set and one traced build seen |
+| Nov 15 | Deployed; uptime check green; Langfuse keys set and one traced build seen |
 | Nov 18 | Re-run `npm run check` and `npm run eval:ai`; update every number in `description.md`, the README and `/about` |
 | Nov 22 | Demo script rehearsed; every "Needs you" line in it closed |
 | Nov 25 | Video recorded and cut; uploaded Public; opened signed out |

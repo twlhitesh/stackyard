@@ -14,7 +14,7 @@ deps.provider = {
     return out;
   },
 };
-console.log("config:", JSON.stringify({ primary: deps.config.primaryModel, fallback: deps.config.fallbackModel, dailyBudget: deps.config.dailyBudget, visitorDailyLimit: deps.config.visitorDailyLimit, primaryTimeoutMs: deps.config.primaryTimeoutMs }));
+console.log("config:", JSON.stringify({ primary: deps.config.primaryModel, fallback: deps.config.fallbackModel, dailyBudget: deps.config.dailyBudget, primaryTimeoutMs: deps.config.primaryTimeoutMs }));
 const origin = "http://localhost:5173";
 const res = await handleGenerate(new Request(origin + "/api/generate", { method: "POST", headers: { origin, host: "localhost:5173", "x-forwarded-for": "10.9.9.9", "content-type": "application/json" }, body: JSON.stringify({ mode: "create", text: "A tiny lemonade stand: click the lemons, the sugar and the jug, then sell a cup.", adult: true, attempt: 1 }) }), deps);
 const j = await res.json() as Record<string, unknown>;

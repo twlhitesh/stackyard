@@ -24,7 +24,6 @@ Every script states its purpose and how to run it in its first lines. Grouped by
 | --- | --- |
 | `build-player.mjs` | Builds the read-only player that is inlined into exported HTML files (runs before `dev`, `build` and `typecheck`) |
 | `serve-dist.mjs` | Serves `dist/` with the same rewrites and headers as `vercel.json`, to check a build before it ships |
-| `judge-code.mjs` | Makes the hash for `JUDGE_CODE_HASHES` from an access code |
 
 ## Asset pipeline (run once, outputs are committed)
 

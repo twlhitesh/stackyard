@@ -3,6 +3,10 @@
 export const FORMAT_VERSION = 1;
 export const CARD_W = 512;
 export const CARD_H = 342;
+/** New pictures are stored this many times finer than the card (1024 x 684), so they stay sharp on big and high-density screens. Older 512 x 342 pictures still load. */
+export const PICTURE_SCALE = 2;
+/** The largest picture a stack may hold, in picture pixels. */
+export const PICTURE_MAX_SCALE = 3;
 
 export interface Rect {
   x: number;

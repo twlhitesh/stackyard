@@ -1,7 +1,7 @@
 import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEntry } from "../ai/changes";
-import { confirmAdult, getJudgeCode, isAdultConfirmed, runGeneration, setJudgeCode } from "../ai/client";
+import { confirmAdult, isAdultConfirmed, runGeneration } from "../ai/client";
 import { unavailableText, useStatus } from "./aiStatus";
 import type { Workspace } from "./store";
 import { BuildSkeleton } from "./BuildSkeleton";
@@ -150,23 +150,6 @@ export function ChangesWindow({ ws }: { ws: Workspace }) {
   );
 }
 
-function JudgeWindow({ ws }: { ws: Workspace }) {
-  const [code, setCode] = useState(getJudgeCode());
-  const close = () => {
-    ws.panels.judge = false;
-    ws.emit();
-  };
-  return (
-    <Window title="Access code" onClose={close} width={380} x={Math.max(10, window.innerWidth / 2 - 190)} y={90}>
-      <p>Enter your access code, for example the one in the Kiroween judging form. It lifts the daily limit for this browser session.</p>
-      <input className="txt" type="password" autoComplete="off" aria-label="Access code" value={code} onChange={(e) => setCode(e.target.value)} />
-      <div className="win-actions">
-        <button className="push" onClick={() => { setJudgeCode(""); setCode(""); }}>Forget it</button>
-        <button className="push default" onClick={() => { setJudgeCode(code.trim()); close(); }}>Use this code</button>
-      </div>
-    </Window>
-  );
-}
 
 function StatsWindow({ ws }: { ws: Workspace }) {
   const s = useStatus();
@@ -210,7 +193,6 @@ export function AiWindows({ ws }: { ws: Workspace }) {
     <AnimatePresence>
       {p.ai && (p.ai === "create" || ws.stack) && <Prompt key={`ai:${p.ai}`} ws={ws} mode={p.ai} />}
       {p.changes && <ChangesWindow key="changes" ws={ws} />}
-      {p.judge && <JudgeWindow key="judge" ws={ws} />}
       {p.stats && <StatsWindow key="stats" ws={ws} />}
     </AnimatePresence>
   );

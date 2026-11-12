@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { CARD_H, CARD_W } from "../model/types";
+import { CARD_H, CARD_W, PICTURE_SCALE } from "../model/types";
+const FULL_W = CARD_W * PICTURE_SCALE;
+const FULL_H = CARD_H * PICTURE_SCALE;
 import { atkinsonDither, packBits } from "./dither";
 import type { Workspace } from "./store";
 import { Window } from "./Window";
@@ -27,7 +29,7 @@ export function PictureImport({ ws }: { ws: Workspace }) {
     if (file.size > MAX_BYTES) return setError("That image is over 10 MB. Choose a smaller one.");
     try {
       const bmp = await createImageBitmap(file);
-      const s = Math.min(CARD_W / bmp.width, CARD_H / bmp.height, 1);
+      const s = Math.min(FULL_W / bmp.width, FULL_H / bmp.height, 1);
       const w = Math.max(1, Math.round(bmp.width * s));
       const h = Math.max(1, Math.round(bmp.height * s));
       const c = document.createElement("canvas");
@@ -65,12 +67,12 @@ export function PictureImport({ ws }: { ws: Workspace }) {
 
   const place = () => {
     if (!bits.current) return;
-    // centre the picture on a full white card-sized bitmap
-    const full = new Uint8Array(CARD_W * CARD_H);
-    const ox = Math.floor((CARD_W - size.w) / 2);
-    const oy = Math.floor((CARD_H - size.h) / 2);
-    for (let y = 0; y < size.h; y++) for (let x = 0; x < size.w; x++) full[(y + oy) * CARD_W + x + ox] = bits.current[y * size.w + x]!;
-    const picture = { width: CARD_W, height: CARD_H, data: packBits(full, CARD_W, CARD_H), description: desc.trim().slice(0, 500) };
+    // centre the picture on a full white bitmap the shape of the card
+    const full = new Uint8Array(FULL_W * FULL_H);
+    const ox = Math.floor((FULL_W - size.w) / 2);
+    const oy = Math.floor((FULL_H - size.h) / 2);
+    for (let y = 0; y < size.h; y++) for (let x = 0; x < size.w; x++) full[(y + oy) * FULL_W + x + ox] = bits.current[y * size.w + x]!;
+    const picture = { width: FULL_W, height: FULL_H, data: packBits(full, FULL_W, FULL_H), description: desc.trim().slice(0, 500) };
     const cardId = ws.cardId;
     ws.edit((s) => {
       if (target === "background") {
@@ -88,7 +90,7 @@ export function PictureImport({ ws }: { ws: Workspace }) {
       {gray && (
         <>
           <div style={{ overflow: "auto", maxHeight: 260, border: "2px solid #000" }}>
-            <canvas ref={preview} width={size.w} height={size.h} style={{ imageRendering: "pixelated", display: "block" }} aria-label="Preview of the black and white picture" role="img" />
+            <canvas ref={preview} width={size.w} height={size.h} style={{ imageRendering: "auto", display: "block", width: size.w / PICTURE_SCALE, height: size.h / PICTURE_SCALE }} aria-label="Preview of the black and white picture" role="img" />
           </div>
           <label className="row"><span>Brightness</span><input type="range" min={-100} max={100} value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></label>
           <label className="row"><span>Contrast</span><input type="range" min={-100} max={100} value={contrast} onChange={(e) => setContrast(Number(e.target.value))} /></label>

@@ -1,4 +1,4 @@
-// PreToolUse guard: blocks file writes that contain an API key or the judge access code.
+// PreToolUse guard: blocks file writes that contain an API key or secret.
 // The hook receives JSON on stdin. Exit code 2 blocks the tool call and shows stderr to the agent.
 let input = "";
 process.stdin.setEncoding("utf8");

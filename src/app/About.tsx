@@ -194,7 +194,7 @@ export default function About() {
                 <li><code>src/validator/</code> the checker. The app, the AI function and the MCP server all use this one copy, so they agree on what "works" means.</li>
                 <li><code>src/model/</code> what a stack is, and how one is loaded and checked for shape.</li>
                 <li><code>src/ai/</code> the format the AI writes, the instructions it gets, and what the app and the function say to each other.</li>
-                <li><code>api/</code> the server function: the AI, the picture budget, the judges' access code, and optional tracing (Langfuse).</li>
+                <li><code>api/</code> the server function: the AI, the picture budget, the daily and lifetime spending limits, and optional tracing (Langfuse).</li>
                 <li><code>mcp/</code> the MCP server.</li>
                 <li><code>src/app/</code> the interface. <code>src/player/</code> the player that goes inside exported files. <code>src/samples/</code> the example stacks.</li>
               </ul>

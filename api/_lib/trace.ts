@@ -6,7 +6,7 @@
 //
 // Privacy: the handler promises that prompts, stacks and people are not stored. Tracing keeps that promise:
 //   - always sent: timings, model names, token counts, cost, outcome, issue kinds, check coverage, a salted visitor hash
-//   - sent only when LANGFUSE_CAPTURE_CONTENT=1 AND the request carried a valid judge or builder access code:
+//   - sent only when LANGFUSE_CAPTURE_CONTENT=1 (off by default, and off in production):
 //     the text of the request and the model's answer
 // A failure here never changes what the person gets: every call is wrapped and bounded.
 
@@ -17,7 +17,7 @@ export interface TraceConfig {
   baseUrl: string;
   publicKey: string;
   secretKey: string;
-  /** Send prompt and answer text for judge/builder requests (never for public visitors). */
+  /** Send prompt and answer text too. Off unless LANGFUSE_CAPTURE_CONTENT=1. */
   captureContent: boolean;
   environment: string;
   release: string;
@@ -67,14 +67,14 @@ export interface Step {
   message?: string;
   /** Small facts about the step (counts, kinds, ids). Never user text. */
   meta?: Record<string, Scalar>;
-  /** User text and model text. Dropped unless content capture is allowed for this request. */
+  /** User text and model text. Dropped unless content capture is on. */
   input?: unknown;
   output?: unknown;
 }
 
 export interface Tracer {
   /** Facts shared by every step: they become the trace's session, user and tags. */
-  context(c: { sessionId?: string; userId?: string; tags?: string[]; judge?: boolean }): void;
+  context(c: { sessionId?: string; userId?: string; tags?: string[]; }): void;
   step(s: Step): void;
   /** What the whole request was and what came back. Input is dropped unless content capture is allowed; output should be a short summary. */
   result(r: { input?: unknown; output?: unknown; meta?: Record<string, Scalar> }): void;
@@ -101,7 +101,7 @@ export function createTracer(cfg: TraceConfig, traceName: string, f: typeof fetc
   const began = Date.now();
   const spans: unknown[] = [];
   const scores: { name: string; value: number; comment?: string }[] = [];
-  let ctx: { sessionId?: string; userId?: string; tags?: string[]; judge?: boolean } = {};
+  let ctx: { sessionId?: string; userId?: string; tags?: string[]; } = {};
   let worst: "DEFAULT" | "WARNING" | "ERROR" = "DEFAULT";
   const rank = { DEFAULT: 0, WARNING: 1, ERROR: 2 } as const;
   let sent = false;
@@ -131,7 +131,7 @@ export function createTracer(cfg: TraceConfig, traceName: string, f: typeof fetc
       ctx = { ...ctx, ...c };
     },
     step(s) {
-      const content = cfg.captureContent && !!ctx.judge;
+      const content = cfg.captureContent;
       if (s.level && rank[s.level] > rank[worst]) worst = s.level;
       const meta: Record<string, Scalar | undefined> = {};
       for (const [k, v] of Object.entries(s.meta ?? {})) meta[`langfuse.observation.metadata.${k}`] = v;
@@ -163,7 +163,7 @@ export function createTracer(cfg: TraceConfig, traceName: string, f: typeof fetc
       if (sent) return;
       sent = true;
       const end = Date.now();
-      const content = cfg.captureContent && !!ctx.judge;
+      const content = cfg.captureContent;
       const rootMeta: Record<string, Scalar | undefined> = {};
       for (const [k, v] of Object.entries(rootResult.meta ?? {})) rootMeta[`langfuse.observation.metadata.${k}`] = v;
       const root = span(rootId, undefined, traceName, began, end, {

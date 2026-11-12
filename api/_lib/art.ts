@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { atkinsonDither, packBits } from "../../src/app/dither.js";
-import { CARD_H, CARD_W, type Picture, type Rect } from "../../src/model/types.js";
+import { CARD_H, CARD_W, PICTURE_SCALE, type Picture, type Rect } from "../../src/model/types.js";
 import type { ArtConfig } from "./config.js";
 import { coverResize, decodePngGray, stretch } from "./png.js";
 
@@ -38,11 +38,12 @@ async function postJson(f: typeof fetch, url: string, headers: Record<string, st
   return { status: r.status, json };
 }
 
-/** 1-bit 512 x 342 picture from a PNG. */
+/** 1-bit picture from a PNG, at PICTURE_SCALE times the card size (the illustrator draws 1024 wide, so none of its detail is thrown away). */
 export function pictureFromPng(png: Uint8Array, description: string): Picture {
-  const gray = stretch(coverResize(decodePngGray(png), CARD_W, CARD_H));
-  const bits = atkinsonDither(gray, CARD_W, CARD_H);
-  return { width: CARD_W, height: CARD_H, data: packBits(bits, CARD_W, CARD_H), description: description.slice(0, 500) };
+  const w = CARD_W * PICTURE_SCALE, h = CARD_H * PICTURE_SCALE;
+  const gray = stretch(coverResize(decodePngGray(png), w, h));
+  const bits = atkinsonDither(gray, w, h);
+  return { width: w, height: h, data: packBits(bits, w, h), description: description.slice(0, 500) };
 }
 
 /** Ask the vision model where each spot is. Boxes that are missing or nonsense are left out. */

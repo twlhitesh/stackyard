@@ -22,9 +22,8 @@ Stackyard brings back HyperCard (Apple, 1987 to 2004) with an AI co-author. You 
 - Azure AI Foundry (Azure for Students, $100 credit, UAE North, pay-per-call deployments only, never hourly "provisioned" billing) behind one serverless function. Details and prices: docs/research/azure/azure-setup.md.
 - Roles: the writer (`writer`, gpt-5-mini, reasoning "low") writes stacks; the illustrator (`art`, FLUX.2 pro) draws card pictures; the eye (`eye`, gpt-4.1-mini) finds the clickable objects in a picture. Groq (openai/gpt-oss-120b) is the text backup when Azure is busy or out of credit.
 - Pictures are turned into 1-bit card pictures by our own code (api/_lib/png.ts, Atkinson dithering). Only positions of hotspot buttons change after drawing, never scripts. A stack works without its pictures.
-- Spending: two dollar fences keep the credit alive until Jan 29, 2027: a daily picture budget (AI_ART_DAILY_USD, $6 by default) and a lifetime picture cap (AI_ART_TOTAL_USD, $80 by default), which is the hard stop. Only the builder and the judges use the app, so per-visitor caps are set high. An Azure budget emails at $25, $50 and $75; reaching $100 disables the subscription.
+- Spending: two dollar fences keep the credit alive until Jan 29, 2027: a daily picture budget (AI_ART_DAILY_USD, $6 by default) and a lifetime picture cap (AI_ART_TOTAL_USD, $80 by default), which is the hard stop. Only the builder and the judges use the app, so there are no per-person limits or access codes: the two dollar fences and the daily call budget (kept in Upstash) are the only limits. An Azure budget emails at $25, $50 and $75; reaching $100 disables the subscription.
 - Both vendors require users to be 18 or older, so the AI co-author is for adult authors (18+ confirmation) and every path built for players has no AI. Neither vendor trains on prompts.
-- Judges get an access code, shared only in the private Devpost form.
 - Everything is configuration: vendors, models, deployments and budgets come from environment variables (.env.example).
 
 ## Prior art to stand apart from

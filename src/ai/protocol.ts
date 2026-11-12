@@ -14,7 +14,6 @@ export interface GenerateRequest {
   stack?: unknown;
   /** the person confirmed they are 18 or older */
   adult: boolean;
-  judgeCode?: string;
   /** 1, 2 or 3 */
   attempt: number;
   genId?: string;
@@ -29,7 +28,7 @@ export interface GenerateRequest {
   problem?: string;
 }
 
-export type ErrorCode = "off" | "region" | "age" | "limit" | "quota" | "blocked" | "badcode" | "bad_request" | "failed" | "unavailable" | "origin" | "busy";
+export type ErrorCode = "off" | "region" | "age" | "limit" | "quota" | "blocked" | "bad_request" | "failed" | "unavailable" | "origin" | "busy";
 
 /** One card picture to draw after the stack arrives. The ticket proves the AI function planned it. */
 export interface ArtJob {
@@ -43,7 +42,6 @@ export interface DrawRequest {
   job: ArtJob;
   genId: string;
   adult: boolean;
-  judgeCode?: string;
 }
 
 export type DrawResponse =
@@ -131,7 +129,7 @@ export function validateDrawRequest(body: unknown): { ok: true; req: DrawRequest
   }
   return {
     ok: true,
-    req: { job: { card: j.card as number, prompt: j.prompt, spots, ticket: j.ticket }, genId: b.genId, adult: b.adult === true, judgeCode: typeof b.judgeCode === "string" ? b.judgeCode.slice(0, 100) : undefined },
+    req: { job: { card: j.card as number, prompt: j.prompt, spots, ticket: j.ticket }, genId: b.genId, adult: b.adult === true },
   };
 }
 
@@ -159,7 +157,6 @@ export function validateRequest(body: unknown): { ok: true; req: GenerateRequest
       text: text.text,
       stack: mode === "change" || mode === "fix" ? b.stack : undefined,
       adult: b.adult === true,
-      judgeCode: typeof b.judgeCode === "string" ? b.judgeCode.slice(0, 100) : undefined,
       attempt,
       genId: typeof b.genId === "string" ? b.genId.slice(0, 64) : undefined,
       token: typeof b.token === "string" ? b.token.slice(0, 128) : undefined,

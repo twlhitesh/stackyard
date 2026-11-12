@@ -40,8 +40,8 @@ Narration is written for about 2.3 words per second. Read it aloud once with a s
 | --- | --- |
 | On screen | 0:00 to 0:04: the desk, the slate in the middle. 0:04 to 0:10: type "A times-table quiz for a 3rd grader that keeps score and says well done at the end", tick 18+, press Enter. The burner works; the slate shows the steps. 0:10 to 0:13: cut the wait, caption "waiting time cut". 0:13 to 0:20: the disc goes into the drive and the first card appears. Read the line saying what was checked (cards opened, buttons pressed). 0:20 to 0:28: click through two questions; the score field changes. |
 | Narration | "A third-grade teacher wants a times-table game that keeps score. She describes it. An AI builds it, but Stackyard doesn't trust it: it opens every card and presses every button first, and only then hands it over." |
-| Rehearse | Run the same request twice with the access code; note the attempts. Use the take where it passes cleanly; keep one where it retried, in case you want to show the checker working. Check the request is the one in `scripts/eval-ai.ts` (it passed 4 of 4 in the measured runs). |
-| Needs you | Live app with the AI keys set and the access code (`docs/DEPLOY.md`). |
+| Rehearse | Run the same request twice; note the attempts. Use the take where it passes cleanly; keep one where it retried, in case you want to show the checker working. Check the request is the one in `scripts/eval-ai.ts` (it passed 4 of 4 in the measured runs). |
+| Needs you | Live app with the AI keys set (`docs/DEPLOY.md`). |
 
 ### 2. Read it. Change one word. It still runs. (0:28 to 0:50)
 
@@ -121,7 +121,7 @@ the second question click in beat 1. Never cut: the build and the changed word (
       other tabs closed. Windows: Do Not Disturb on, clean desktop, screen recorder at 1080p, microphone tested.
 - [ ] `git status` is clean and what is on screen is the version you will submit.
 - [ ] `Invoke-RestMethod <live address>/api/status` says `state: available`. `STACKYARD_FAKE_AI` is not set anywhere.
-- [ ] The access code works (AI menu on the desk, "Access code"). Keep it out of frame; never show it on screen.
+- [ ] A real build works on the live address without any code.
 - [ ] Kiro: Stackyard's MCP server reconnected and showing its 14 tools.
 - [ ] A real mouse (pointer effects need one); no touch screen.
 - [ ] Every number you say matches the day's commands: `npm run check`, `npm run eval:ai`, the file size, the card count.

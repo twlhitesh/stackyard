@@ -15,7 +15,7 @@ let cached: Deps | null = null;
 export function buildDeps(env: Record<string, string | undefined>): Deps {
   const config = readConfig(env);
   if (fakeAiAllowed(env)) {
-    return { config: { ...config, enabled: true, visitorDailyLimit: 1000, primaryModel: "fake:fake", fallbackModel: "", art: { ...config.art, enabled: true } }, store: new MemoryStore(), provider: new RouterProvider({ fake: new FakeProvider() }), draw: fakeDraw };
+    return { config: { ...config, enabled: true, primaryModel: "fake:fake", fallbackModel: "", art: { ...config.art, enabled: true } }, store: new MemoryStore(), provider: new RouterProvider({ fake: new FakeProvider() }), draw: fakeDraw };
   }
   const routes: Record<string, AIProvider> = {};
   for (const [name, p] of Object.entries(config.providers)) routes[name] = new OpenAiCompatProvider(p);

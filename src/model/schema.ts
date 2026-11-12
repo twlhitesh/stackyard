@@ -1,6 +1,6 @@
 // Checks untrusted stack data (saved, imported or AI-made) and rebuilds it field by field.
 
-import { FORMAT_VERSION, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Picture, type Stack } from "./types.js";
+import { CARD_H, CARD_W, FORMAT_VERSION, PICTURE_MAX_SCALE, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Picture, type Stack } from "./types.js";
 
 export const MAX_STACK_BYTES = 5 * 1024 * 1024;
 const LIMITS = { name: 100, script: 30000, text: 200000, cards: 500, backgrounds: 100, parts: 200, picture: 400000 };
@@ -43,7 +43,7 @@ function arr(x: unknown, what: string, max: number): unknown[] {
 function picture(x: unknown, what: string): Picture | undefined {
   if (x === undefined) return undefined;
   if (!isObj(x)) return bad(`${what} picture is not valid.`);
-  return { width: int(x.width, "picture width", 1, 1, 512), height: int(x.height, "picture height", 1, 1, 342), data: str(x.data, "picture data", LIMITS.picture), description: str(x.description, "picture description", 500) };
+  return { width: int(x.width, "picture width", 1, 1, CARD_W * PICTURE_MAX_SCALE), height: int(x.height, "picture height", 1, 1, CARD_H * PICTURE_MAX_SCALE), data: str(x.data, "picture data", LIMITS.picture), description: str(x.description, "picture description", 500) };
 }
 
 function part(x: unknown, where: string, seen: Set<number>): Part {

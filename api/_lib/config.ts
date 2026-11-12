@@ -25,10 +25,6 @@ export interface ArtConfig {
   dailyUsd: number;
   /** Dollars for pictures in total, ever: the hard stop that keeps the Azure credit from running out */
   totalUsd: number;
-  /** Share of the daily dollars public visitors may use; judges and the builder can use all of it */
-  publicPct: number;
-  visitorDailyPictures: number;
-  judgeDailyPictures: number;
   maxPicturesPerStack: number;
 }
 
@@ -40,10 +36,7 @@ export interface AiConfig {
   /** "<provider>:<model>", for example "azure:text" */
   primaryModel: string;
   fallbackModel: string;
-  visitorDailyLimit: number;
   dailyBudget: number; // provider requests per day, all users
-  judgeReservePct: number; // share of the budget kept for judges
-  judgeCodeHashes: string[]; // sha256(salt + code), hex
   salt: string;
   tokenSecret: string;
   allowedOrigins: string[];
@@ -85,10 +78,7 @@ export function readConfig(env: Env): AiConfig {
     providers,
     primaryModel,
     fallbackModel,
-    visitorDailyLimit: int(env.AI_VISITOR_DAILY_LIMIT, 500),
     dailyBudget: int(env.AI_DAILY_BUDGET, 3000),
-    judgeReservePct: Math.min(90, Math.max(0, int(env.AI_JUDGE_RESERVE_PCT, 0))),
-    judgeCodeHashes: (env.JUDGE_CODE_HASHES ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
     salt: env.AI_SALT || "stackyard-dev-salt",
     tokenSecret: env.AI_TOKEN_SECRET || env.AI_SALT || "stackyard-dev-secret",
     allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
@@ -105,9 +95,6 @@ export function readConfig(env: Env): AiConfig {
       lookUsd: num(env.AI_LOOK_USD, 0.001),
       dailyUsd: num(env.AI_ART_DAILY_USD, 6),
       totalUsd: num(env.AI_ART_TOTAL_USD, 80),
-      publicPct: Math.min(100, Math.max(0, int(env.AI_ART_PUBLIC_PCT, 100))),
-      visitorDailyPictures: int(env.AI_VISITOR_DAILY_PICTURES, 200),
-      judgeDailyPictures: int(env.AI_JUDGE_DAILY_PICTURES, 200),
       maxPicturesPerStack: Math.min(20, Math.max(0, int(env.AI_MAX_PICTURES_PER_STACK, 12))),
     },
     trace: readTraceConfig(env),

@@ -13,7 +13,7 @@ export type GenResult =
   | { ok: false; message: string; code?: string };
 
 export const ADULT_KEY = "stackyard:adult";
-export const JUDGE_KEY = "stackyard:judge";
+
 
 export const isAdultConfirmed = (): boolean => {
   try {
@@ -27,21 +27,6 @@ export const confirmAdult = (): void => {
     localStorage.setItem(ADULT_KEY, "1");
   } catch {
     /* stays unconfirmed */
-  }
-};
-export const getJudgeCode = (): string => {
-  try {
-    return sessionStorage.getItem(JUDGE_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
-export const setJudgeCode = (code: string): void => {
-  try {
-    if (code) sessionStorage.setItem(JUDGE_KEY, code);
-    else sessionStorage.removeItem(JUDGE_KEY);
-  } catch {
-    /* ignore */
   }
 };
 
@@ -102,7 +87,7 @@ export interface GenOptions {
 }
 
 export async function runGeneration(opts: GenOptions & { mode: GenMode; text: string; stack?: Stack }): Promise<GenResult> {
-  const body: GenerateRequest = { mode: opts.mode, text: opts.text, stack: opts.stack ? stackForAi(opts.stack) : undefined, adult: isAdultConfirmed(), judgeCode: getJudgeCode() || undefined, attempt: 1 };
+  const body: GenerateRequest = { mode: opts.mode, text: opts.text, stack: opts.stack ? stackForAi(opts.stack) : undefined, adult: isAdultConfirmed(), attempt: 1 };
   if (body.stack && JSON.stringify(body.stack).length > MAX_STACK_JSON_BYTES) return { ok: false, message: "This stack is too big to send to the AI. Try a smaller change, or edit it by hand.", code: "bad_request" };
   return converse<GenResult>(body, { ...opts, firstStage: "Writing the cards and scripts" }, async (data) => {
     if (data.kind === "stack") {
@@ -138,7 +123,7 @@ async function drawPictures(stack: Stack, jobs: ArtJob[], genId: string, gen: Ge
     opts.signal.addEventListener("abort", () => (clearTimeout(t), ok()), { once: true });
   });
   const drawOne = async (job: ArtJob): Promise<Extract<DrawResponse, { ok: true }> | null> => {
-    const req: DrawRequest = { job, genId, adult: gen.adult, judgeCode: gen.judgeCode };
+    const req: DrawRequest = { job, genId, adult: gen.adult };
     // The illustrator takes 15 pictures a minute. When it says it is busy, wait for the minute to roll over and ask
     // again; a picture that did not come back gets two more tries. Money limits and refusals are final.
     for (let attempt = 0; attempt < 6 && !opts.signal.aborted; attempt++) {
@@ -212,7 +197,7 @@ export interface HelpOptions {
 export async function runScriptHelp(opts: HelpOptions): Promise<HelpResult> {
   const { kind, ref, script, stack } = opts;
   const explain = kind === "explain";
-  const body: GenerateRequest = { mode: kind, text: "", adult: isAdultConfirmed(), judgeCode: getJudgeCode() || undefined, attempt: 1, script, label: describeRef(stack, ref), ...(explain ? {} : { stack: stackForAi(stack), target: ref, problem: opts.problem ?? "" }) };
+  const body: GenerateRequest = { mode: kind, text: "", adult: isAdultConfirmed(), attempt: 1, script, label: describeRef(stack, ref), ...(explain ? {} : { stack: stackForAi(stack), target: ref, problem: opts.problem ?? "" }) };
   if (body.stack && JSON.stringify(body.stack).length > MAX_STACK_JSON_BYTES) return { ok: false, message: "This stack is too big to send to the AI. Try a smaller change, or edit it by hand.", code: "bad_request" };
   return converse<HelpResult>(body, { ...opts, firstStage: explain ? "Reading the script" : "Looking for the mistake" }, async (data) => {
     if (data.kind === "explanation") {

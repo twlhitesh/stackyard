@@ -17,9 +17,8 @@ try {
 }
 process.env.AI_ART_ENABLED = "false";
 process.env.LANGFUSE_ENVIRONMENT ??= "eval";
-// Traces keep the prompt and answer only for requests that carry an access code. To read them in Langfuse, run the eval
-// with EVAL_ACCESS_CODE set to a code whose hash is in the environment (see docs/observability.md). Without it, they hold timings and counts only.
-const accessCode = process.env.EVAL_ACCESS_CODE || undefined;
+// The eval is our own traffic, so its traces keep the prompt and the answer.
+process.env.LANGFUSE_CAPTURE_CONTENT ??= "1";
 
 /** Each request is something a teacher, parent, hobbyist or shop owner might type. */
 const PROMPTS = [
@@ -76,7 +75,7 @@ async function ask(body: GenerateRequest): Promise<GenerateResponse> {
 async function one(prompt: string): Promise<Row> {
   const t0 = Date.now();
   const row: Row = { prompt, passed: false, attempts: 0, seconds: 0, cards: 0, buttons: "-", complete: false, problems: [], failure: "" };
-  let body: GenerateRequest = { mode: "create", text: prompt, adult: true, attempt: 1, judgeCode: accessCode };
+  let body: GenerateRequest = { mode: "create", text: prompt, adult: true, attempt: 1 };
   for (;;) {
     row.attempts = body.attempt;
     const res = await ask(body);
@@ -91,7 +90,7 @@ async function one(prompt: string): Promise<Row> {
     }
     if (!res.ok && res.retry) {
       row.problems = res.issues.slice(0, 4);
-      body = { mode: "create", text: prompt, adult: true, judgeCode: accessCode, attempt: res.attempt, genId: res.genId, token: res.token, feedback: { issues: res.issues, previous: res.previous } };
+      body = { mode: "create", text: prompt, adult: true, attempt: res.attempt, genId: res.genId, token: res.token, feedback: { issues: res.issues, previous: res.previous } };
       continue;
     }
     row.failure = res.ok ? "unexpected answer" : `${res.code}: ${res.message}`;

@@ -41,7 +41,7 @@ Three hooks are in `.kiro/hooks/`:
 
 | Hook | Trigger | What it does |
 | --- | --- | --- |
-| Block secrets from being written | before any file write | `guard-secrets.mjs` scans what is about to be written for AI keys (Azure, Groq, Google), Langfuse and Upstash secrets, the server's signing secrets and the judges' access code, and blocks the write (exit code 2). The repository is public, and secrets must only ever live in environment variables |
+| Block secrets from being written | before any file write | `guard-secrets.mjs` scans what is about to be written for AI keys (Azure, Groq, Google), Langfuse and Upstash secrets and the server's signing secrets, and blocks the write (exit code 2). The repository is public, and secrets must only ever live in environment variables |
 | Typecheck when the agent stops | end of every agent turn | `npm run typecheck`, so a broken build can't pass silently from one turn to the next |
 | Build-log entry after a spec task | a spec task is marked done | asks the agent to append what the task did, which Kiro feature helped, and what went wrong, to `docs/build-log.md` |
 

@@ -12,7 +12,7 @@ scored.
 | Tracer (`api/_lib/trace.ts`) | Built | Local OTLP receiver first, then a real Langfuse Cloud project (US region) |
 | AI function: `/api/generate`, `/api/draw` | Instrumented | Real builds through `npm run eval:ai`, fetched back with `langfuse-cli` |
 | MCP server: every tool call | Instrumented | `scripts/check-mcp.mjs`-style run against the local receiver: 14 calls, 14 traces, 14 scores |
-| Privacy gate | Built | With capture off, no input or output text left the machine; with an access code and capture on, it did |
+| Privacy gate | Built | With capture off, no input or output text left the machine; with capture on, it did |
 | Audit against Langfuse's best practices | Done once | See "Audit" below |
 ## Design
 
@@ -67,7 +67,7 @@ Following the [Langfuse skill](https://github.com/langfuse/skills) loop, a real 
 | Root observation had no input or output | Request in, one-line result out (input only for access-code requests) |
 | The checker was a plain span | Typed `guardrail` |
 | No model parameters, no system prompt | Parameters recorded; messages sent in role/content form |
-| Eval traces had no content | `EVAL_ACCESS_CODE` lets the eval send as a judge, so its traces keep text |
+| Eval traces had no content | The eval turns content capture on for itself; production leaves it off |
 ## Why it matters, with evidence from today
 
 The evaluation script (`scripts/eval-ai.ts`) was written as part of this work, and its first runs found what tracing

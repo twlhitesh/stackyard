@@ -226,7 +226,6 @@ export function MenuBar({ ws }: { ws: Workspace }) {
     { label: "Make a stack with AI...", onSelect: () => ws.openAi("create") },
     { label: "Change this stack with AI...", disabled: !has, onSelect: open({ ai: "change" }) },
     { sep: true, label: "" },
-    { label: "I have an access code...", onSelect: open({ judge: true }) },
     { label: "How the AI is doing...", onSelect: open({ stats: true }) },
   ];
   const help: Item[] = [

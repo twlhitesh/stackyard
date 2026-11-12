@@ -24,8 +24,7 @@ The result is small enough to read. Open any button, change one word, and the ap
 HTML file that runs offline, with no account and no AI inside, and give it to a class.
 
 Try it in a minute: open [[LIVE URL]]/stackyard. Pip, the guide, walks you around. Open Lantern Hunt and steer with the
-arrow keys, then turn on Reveal scripts and read the seven short handlers that make the game. The AI needs the access code in
-the private testing field.
+arrow keys, then turn on Reveal scripts and read the seven short handlers that make the game. The AI builds a stack in about a minute (tick the 18+ box first).
 
 Built in Kiro from two specs (the product and an MCP server). An MCP server lets Kiro or any agent build, run and
 check stacks with the same interpreter, and Kiro has done so during the build. 42 adversarial MCP cases, the example

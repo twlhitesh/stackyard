@@ -81,9 +81,8 @@ Never commit these values or paste them into a file in the repository (a Kiro ho
 | `AZURE_AI_ENDPOINT`, `AZURE_AI_KEY` | the Foundry resource address and key (**Sensitive**) |
 | `AZURE_TEXT_DEPLOYMENT`, `AZURE_ART_DEPLOYMENT`, `AZURE_EYE_DEPLOYMENT` | `writer`, `art`, `eye` (the deployment names) |
 | `GROQ_API_KEY` | optional backup for text (**Sensitive**) |
-| `AI_SALT`, `AI_TOKEN_SECRET` | the two random values. Changing `AI_SALT` later means remaking the judge hashes |
-| `JUDGE_CODE_HASHES` | see step 5 |
-| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | optional, see `docs/observability.md`. Leave `LANGFUSE_CAPTURE_CONTENT` unset in production unless you want judge requests' text in Langfuse |
+| `AI_SALT`, `AI_TOKEN_SECRET` | the two random values (they sign picture tickets and hash visitor addresses) |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | optional, see `docs/observability.md`. Leave `LANGFUSE_CAPTURE_CONTENT` unset in production, so prompts are never sent |
 
 Defaults worth knowing (from `api/_lib/config.ts`; set a variable only to change one):
 
@@ -91,36 +90,20 @@ Defaults worth knowing (from `api/_lib/config.ts`; set a variable only to change
 | --- | --- | --- |
 | `AZURE_REASONING_EFFORT` | `low` | `minimal` passed 1 of 4 test builds where `low` passed 4 of 4 (`docs/eval/`) |
 | `AI_PRIMARY_MODEL`, `AI_FALLBACK_MODEL` | `azure:writer`, then `groq:openai/gpt-oss-120b` | `<provider>:<model>` |
-| `AI_VISITOR_DAILY_LIMIT`, `AI_DAILY_BUDGET` | 500, 3000 | text requests per visitor, and model calls for everyone, per Pacific day |
+| `AI_DAILY_BUDGET` | 3000 | model calls for everyone together, per Pacific day. There are no per-person limits |
 | `AI_ART_DAILY_USD`, `AI_ART_TOTAL_USD` | 6, 80 | picture dollars per day, and ever. The lifetime cap is the hard stop that protects the $100 credit |
 | `AI_MAX_PICTURES_PER_STACK` | 12 | |
 | `AI_ENABLED`, `AI_ART_ENABLED` | on | set `false` to switch text or pictures off without removing keys |
 
 Environment changes only apply to new deployments: **Deployments > menu > Redeploy**.
 
-## 5. The judge access code
-
-The code is never stored, only its hash.
-
-1. **YOU DO THIS.** Choose a code and hash it with the same salt you set in Vercel:
-
-```powershell
-node scripts/judge-code.mjs "THE-CODE" "THE-AI_SALT-VALUE"
-```
-
-2. Put the printed hex into `JUDGE_CODE_HASHES` (comma separated for several) and redeploy.
-3. Share the **code** only in the private testing field of the Devpost form, with the steps: open the app, AI > I have
-   an access code, type it, confirm 18+, then make a stack. Never put it in the README, the repo, the video or posts.
-
-Five wrong codes in an hour lock that visitor out for the hour.
-
-## 6. The uptime check
+## 5. The uptime check
 
 **YOU DO THIS.** GitHub **Settings > Secrets and variables > Actions > Variables**: add `STACKYARD_URL` = `YOUR-URL`.
 Then **Actions > Uptime check > Run workflow**. It runs daily and stops after January 29, 2027. GitHub disables
 scheduled workflows after 60 days without activity; re-enable it if needed.
 
-## 7. Verify
+## 6. Verify
 
 ```powershell
 Invoke-RestMethod "YOUR-URL/api/status"
@@ -135,20 +118,20 @@ Invoke-RestMethod "YOUR-URL/api/status"
 
 Then walk the demo path in a browser (`docs/demo-script.md`): open a sample, press a button, edit a script, export.
 
-## 8. Smoke test of AI generation
+## 7. Smoke test of AI generation
 
-In the live app: enter the judge code, confirm 18+, and ask for something small. A stack should arrive with a line
-saying how many buttons the checker pressed. With Langfuse keys set, the build appears in Langfuse as `ai.generate`.
+In the live app: tick 18+, and ask for something small. A stack should arrive with a line
+saying how many buttons the checker pressed. With Langfuse keys set, the build appears in Langfuse as `ask-helper`.
 
 From the command line, the same requests as the local evaluation can be sent to any copy of the function with
 `npm run eval:ai` (it calls the handler directly, so it measures the code, not the deployment).
 
-## 9. Final checklist
+## 8. Final checklist
 
 - [ ] Repository public, MIT shown in About, `.kiro` visible, CI green
 - [ ] Production address opens in a private window without a login
 - [ ] `/api/status` says `available`
-- [ ] Judge code works live, and appears only in the private Devpost field
+- [ ] A real build works live without any code
 - [ ] `STACKYARD_URL` set and the uptime run is green
 - [ ] Picture budget (`AI_ART_DAILY_USD`, `AI_ART_TOTAL_USD`) chosen so pictures last until January 29, 2027
 - [ ] The live app and the demo video show the same thing, and the README links the live address

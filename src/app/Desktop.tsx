@@ -85,7 +85,6 @@ export function Desktop({ ws }: { ws: Workspace }) {
     <>
       <button className="link" onClick={startWelcome}>Show me around</button>
       <button className="link" onClick={() => navigate("/")}>The website</button>
-      <button className="link" onClick={() => ((ws.panels.judge = true), ws.emit())}>Access code</button>
       <button className="link" onClick={() => ((ws.panels.library = true), ws.emit())}>{ws.libraryList.length > MINE ? `All your stacks (${ws.libraryList.length})` : "Open a stack file"}</button>
       <button className="link" aria-pressed={ws.settings.sound} onClick={() => ws.setSettings({ sound: !ws.settings.sound })}>Sound {ws.settings.sound ? "on" : "off"}</button>
     </>

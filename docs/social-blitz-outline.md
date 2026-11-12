@@ -11,7 +11,7 @@ yours. The Official Rules win if anything here differs.
 - [ ] Posted on any public social platform during the submission period (before Dec 4, 2026, 2:00 PM PT).
 - [ ] The post URL is in the Devpost form, and the profile matches your submission details (same name or handle as on
       Devpost and GitHub).
-- [ ] A good image or a short clip of your own: no other company's logo, music or footage. No access code, key or
+- [ ] A good image or a short clip of your own: no other company's logo, music or footage. No key or
       address-bar secrets in frame.
 
 ## One favourite thing, with the moment that proves it

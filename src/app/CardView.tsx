@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { Part, Rect } from "../model/types";
 import { CardFaceContent } from "./CardFace";
 import { PartView, type DragMode } from "./PartView";
-import { PictureCanvas } from "./PictureCanvas";
+import { DeviceScale, PictureCanvas } from "./PictureCanvas";
 import type { Workspace } from "./store";
 
 const FX_MS: Record<string, number> = { "very fast": 160, fast: 280, "": 420, slow: 720, "very slow": 1200 };
@@ -157,6 +157,7 @@ export function CardView({ ws, className = "desktop", titlebar, wrapRef, wrapSty
   const fxMs = fx ? (FX_MS[fx.speed] ?? 420) : 0;
 
   return (
+    <DeviceScale.Provider value={scale * (window.devicePixelRatio || 1)}>
     <div className={className} ref={boxRef} style={{ ["--s" as string]: scale }}>
       <div className="card-wrap" ref={wrapRef} style={{ width: CARD.w * scale, height: CARD.h * scale, ...wrapStyle }}>
         {titlebar && <div className="card-titlebar">{titlebar}</div>}
@@ -197,5 +198,6 @@ export function CardView({ ws, className = "desktop", titlebar, wrapRef, wrapSty
         </div>
       </div>
     </div>
+    </DeviceScale.Provider>
   );
 }

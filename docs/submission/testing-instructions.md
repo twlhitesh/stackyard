@@ -1,15 +1,12 @@
 # Testing instructions (private Devpost field)
 
-Paste the text below the line into the Devpost field "Testing instructions", which only judges can see. Fill in the two
-`[[...]]` values first. Never put the access code anywhere else: not in the repository, the public description, the
-video or a social post.
+Paste the text below the line into the Devpost field "Testing instructions", which only judges can see. Fill in the `[[...]]` values first.
 
 ---
 
 **Stackyard: how to test it**
 
 App: [[LIVE URL]]/stackyard (desktop browser recommended; it also works on a phone)
-AI access code: [[JUDGE CODE]]
 
 **In one minute, no AI needed**
 
@@ -28,12 +25,11 @@ AI access code: [[JUDGE CODE]]
 
 **Make a stack with the AI** (adults only, as the AI vendors require)
 
-1. On the desk, click "Access code" at the bottom and enter the code above. This lifts the daily limits.
-2. Write a request on the slate in the middle, for example "a times-table quiz for a 3rd grader that keeps score", tick
-   the 18+ box, and press Enter.
-3. A build takes about a minute. When it is done, a line says what Stackyard checked (cards opened, buttons pressed). Put
+1. Write a request on the slate in the middle, for example "a times-table quiz for a 3rd grader that keeps score", tick
+   the 18+ box, and press Enter. No account or code is needed.
+2. A build takes about a minute. When it is done, a line says what Stackyard checked (cards opened, buttons pressed). Put
    the new disc in the drive to play it, and open any script to read what the AI wrote.
-4. Pictures arrive a moment later, card by card. The stack works without them.
+3. Pictures arrive a moment later, card by card. The stack works without them.
 
 **Keep it**
 

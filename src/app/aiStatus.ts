@@ -29,7 +29,7 @@ export function useStatus(): StatusResponse | null | undefined {
 export function unavailableText(s: StatusResponse | null | undefined): string {
   if (s === null) return "Couldn't reach the AI. Everything else works without it.";
   if (s?.state === "off") return "The AI is switched off right now. Everything else works without it.";
-  if (s?.state === "out_of_quota") return "The AI is out of requests for today and resets at midnight Pacific Time. Everything else works without it. If you have an access code, use AI > I have an access code.";
+  if (s?.state === "out_of_quota") return "The AI is out of requests for today and resets at midnight Pacific Time. Everything else works without it.";
   return "";
 }
 

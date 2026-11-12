@@ -254,7 +254,7 @@ body:has(.ds) { background: #15110e; }
 .bp-card { display: grid; gap: 3px; min-width: 0; animation: bp-card-in 0.36s cubic-bezier(0.22, 0.8, 0.3, 1.06) both; }
 @keyframes bp-card-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
 .bp-card-face { position: relative; display: block; aspect-ratio: 512 / 342; background: #fff; border: 1.5px solid #1e1914; border-radius: 2px; overflow: hidden; }
-.bp-card-face canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; animation: bp-develop 0.7s ease-out both; }
+.bp-card-face canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: auto; animation: bp-develop 0.7s ease-out both; }
 /* a picture arrives the way a print develops: from pale to full ink */
 @keyframes bp-develop { from { opacity: 0; filter: contrast(0.2) brightness(1.6); } }
 .bp-card.wait .bp-card-face { border-color: #1e191455; background: linear-gradient(100deg, #ece3d3 30%, #faf6ee 50%, #ece3d3 70%) 100% 0 / 250% 100%; animation: skel-text 1.6s linear infinite; }

@@ -128,7 +128,7 @@
 .coach-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; padding: 14px 18px 18px; border-top: 1.5px solid var(--paper-deep); position: sticky; bottom: 0; background: var(--chrome-paper); }
 .stackscreen:has(.coach) { grid-template-columns: 340px minmax(0, 1fr) 320px; }
 /* when the card is drawn larger than a whole-pixel size, smooth its pictures instead of making uneven pixels */
-.card-frame.soft canvas { image-rendering: auto; }
+
 
 /* narrower screens: the lens becomes a drawer, then the card list folds away */
 @media (max-width: 1240px) {

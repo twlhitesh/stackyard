@@ -47,7 +47,6 @@ export interface Panels {
   info: number | null;
   cards: boolean;
   ai: "create" | "change" | null;
-  judge: boolean;
   stats: boolean;
   picture: boolean;
   changes: ChangeResult | null;
@@ -192,7 +191,7 @@ export class Workspace {
   /** The script panel beside the card is on screen and wide enough to edit in, so scripts are edited there and not in a window. */
   editorDocked = false;
   private lastEdit: { key: string; at: number } | null = null;
-  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, judge: false, stats: false, picture: false, changes: null, share: false, help: null };
+  panels: Panels = { script: null, msgbox: false, library: false, reference: null, info: null, cards: false, ai: null, stats: false, picture: false, changes: null, share: false, help: null };
   dialog: DialogState | null = null;
   msgText = "";
   findMatch: FindMatch | null = null;

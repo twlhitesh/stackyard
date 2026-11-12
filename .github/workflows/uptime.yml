@@ -104,6 +104,6 @@ jobs:
             fail("The AI helper is switched off (state=off). Check GEMINI_API_KEY and AI_ENABLED in the Vercel environment variables, then redeploy.");
           }
           if (body.state === "out_of_quota") {
-            console.log("::warning::The AI helper has used its visitor budget for today (state=out_of_quota). Judges with an access code are still served.");
+            console.log("::warning::The AI helper has used its visitor budget for today (state=out_of_quota).");
           }
           EOF

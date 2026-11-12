@@ -12,7 +12,7 @@ Official Rules win if anything here differs from them.
 - [ ] It says plainly that it was written for the Kiroween 2026 hackathon.
 - [ ] The Devpost form links to it.
 - [ ] English. No Apple logo, name used as a product name, or Apple screenshots; "inspired by HyperCard" is fine.
-- [ ] Your own screenshots only. Check every image for the judges' access code, API keys, and the address bar.
+- [ ] Your own screenshots only. Check every image for API keys, and the address bar.
 - [ ] Don't claim anything `docs/kiro-writeup-notes.md` marks NOT USED or NOT PROVEN.
 
 ## A shape that works
