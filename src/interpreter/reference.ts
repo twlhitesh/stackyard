@@ -1,10 +1,10 @@
 // The Language_Reference: every supported command, function, property and message.
 // The app's help window and the AI prompt both read this list, and tests run every example.
 
-import { BUILTIN_NAMES } from "./builtins";
-import { SOUND_NAMES } from "./host";
-import { ICON_NAMES } from "../model/icons";
-import { EFFECTS, SPEEDS } from "./runner";
+import { BUILTIN_NAMES } from "./builtins.js";
+import { SOUND_NAMES } from "./host.js";
+import { ICON_NAMES } from "../model/icons.js";
+import { EFFECTS, SPEEDS } from "./runner.js";
 
 export type RefKind = "command" | "function" | "property" | "message" | "keyword";
 

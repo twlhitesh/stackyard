@@ -1,7 +1,7 @@
 // Recursive-descent parser for HyperTalk. Never throws; errors are plain English.
 
-import type { ChunkType, Expr, Handler, ObjKind, ObjRef, ParseResult, RepeatForm, Script, Stmt, SyntaxError_ } from "./ast";
-import { lex, type Token } from "./lexer";
+import type { ChunkType, Expr, Handler, ObjKind, ObjRef, ParseResult, RepeatForm, Script, Stmt, SyntaxError_ } from "./ast.js";
+import { lex, type Token } from "./lexer.js";
 
 export const MAX_SCRIPT_CHARS = 30000;
 const MAX_ERRORS = 20;
@@ -610,7 +610,7 @@ export class Parser {
     }
   }
 
-  private parseGo(): import("./ast").GoTarget {
+  private parseGo(): import("./ast.js").GoTarget {
     this.eatW("to");
     this.eatW("the");
     if (this.eatW("back")) return { how: "back" };

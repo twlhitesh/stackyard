@@ -3,7 +3,7 @@
 // Nothing here changes what a script is meant to do: it only declares shared variables where they are used and
 // gives them a starting value before anything reads them.
 
-import type { Stack } from "../../src/model/types";
+import type { Stack } from "../../src/model/types.js";
 
 /** The code of a script without comments and without the insides of strings. */
 const stripCode = (s: string) => s.replace(/--[^\n]*/g, "").replace(/"[^"\n]*"/g, '""');

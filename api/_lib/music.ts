@@ -5,9 +5,9 @@
 // Everything Openverse returns is treated as untrusted: only tracks whose audio is on a known music host over HTTPS
 // come back, text is trimmed, and links must be plain https.
 
-import { isMood, MOODS, type Mood, type Track } from "../../src/ai/mood";
-import type { CounterStore } from "./store";
-import CATALOG from "../../src/ai/musicCatalog.json";
+import { isMood, MOODS, type Mood, type Track } from "../../src/ai/mood.js";
+import type { CounterStore } from "./store.js";
+import CATALOG from "../../src/ai/musicCatalog.json" with { type: "json" };
 
 const CACHE_SECONDS = 12 * 3600;
 // where the audio files may come from (also listed in the site's Content Security Policy, vercel.json media-src)

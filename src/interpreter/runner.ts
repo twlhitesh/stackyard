@@ -1,13 +1,13 @@
 // Runs HyperTalk handlers against a stack. Pure TypeScript: all side effects go through the Host.
 
-import type { Expr, Handler, ObjRef, Script, Stmt } from "./ast";
-import { parseExpression, parseScript, parseStatements } from "./parser";
-import { arithNum, asBool, compareValues, fmtBool, fmtNum, HyperTalkError, MAX_VALUE_CHARS, toNum } from "./values";
-import { countChunks, deleteChunk, getChunk, ordinalIndex, putChunk, sortChunks } from "./chunks";
-import { callBuiltin } from "./builtins";
-import { ICON_NAMES } from "../model/icons";
-import { SOUND_NAMES, type Host } from "./host";
-import type { Background, Button, Card, Field, ObjectRef, Part, Stack } from "../model/types";
+import type { Expr, Handler, ObjRef, Script, Stmt } from "./ast.js";
+import { parseExpression, parseScript, parseStatements } from "./parser.js";
+import { arithNum, asBool, compareValues, fmtBool, fmtNum, HyperTalkError, MAX_VALUE_CHARS, toNum } from "./values.js";
+import { countChunks, deleteChunk, getChunk, ordinalIndex, putChunk, sortChunks } from "./chunks.js";
+import { callBuiltin } from "./builtins.js";
+import { ICON_NAMES } from "../model/icons.js";
+import { SOUND_NAMES, type Host } from "./host.js";
+import type { Background, Button, Card, Field, ObjectRef, Part, Stack } from "../model/types.js";
 
 export const MAX_STATEMENTS = 1_000_000;
 export const MAX_DEPTH = 256;
@@ -684,7 +684,7 @@ export class Runner {
     else throw this.err("I can only put things into a variable, a field or the message box.", f);
   }
 
-  private async chunkRange(c: import("./ast").ChunkSpec, text: string, f: Frame): Promise<{ a: number; b: number }> {
+  private async chunkRange(c: import("./ast.js").ChunkSpec, text: string, f: Frame): Promise<{ a: number; b: number }> {
     let a: number;
     if (typeof c.from === "string") {
       const i = ordinalIndex(c.from, countChunks(text, c.type, this.itemDelimiter));

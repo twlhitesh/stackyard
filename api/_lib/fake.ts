@@ -4,7 +4,7 @@
 // STACKYARD_FAKE_AI=1 in a non-production, non-Vercel environment. The client bundle never imports
 // anything from api/, so this file and its marker string cannot reach the browser (tests/fakeAi.test.ts).
 
-import type { AIProvider, ChatMessage, ProviderResult } from "./provider";
+import type { AIProvider, ChatMessage, ProviderResult } from "./provider.js";
 
 /** A string that only appears in this file. Tests search built output for it. */
 export const FAKE_PROVIDER_MARKER = "stackyard-fake-provider-7f3a91";
@@ -102,8 +102,8 @@ export class FakeProvider implements AIProvider {
 }
 
 /** A fake picture for browser tests: a fixed starry scene, with every spot boxed in a row along the bottom. */
-export async function fakeDraw(prompt: string, spots: { part: number; what: string }[]): Promise<import("./art").DrawResult> {
-  const { Bitmap, stars } = await import("../../src/samples/bitmap");
+export async function fakeDraw(prompt: string, spots: { part: number; what: string }[]): Promise<import("./art.js").DrawResult> {
+  const { Bitmap, stars } = await import("../../src/samples/bitmap.js");
   const b = stars(new Bitmap(), 120, prompt.length, 200);
   b.disc(400, 70, 36).disc(388, 62, 36, 4, 0).rect(0, 260, 512, 82, 2);
   const boxes = spots.map((s, i) => ({ part: s.part, rect: { x: 20 + i * 90, y: 270, w: 80, h: 60 } }));

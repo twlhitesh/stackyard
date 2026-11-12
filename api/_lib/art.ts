@@ -4,10 +4,10 @@
 // buttons sit on the kettle, the cat or the door. Nothing here runs model-written code.
 
 import { createHash } from "node:crypto";
-import { atkinsonDither, packBits } from "../../src/app/dither";
-import { CARD_H, CARD_W, type Picture, type Rect } from "../../src/model/types";
-import type { ArtConfig } from "./config";
-import { coverResize, decodePngGray, stretch } from "./png";
+import { atkinsonDither, packBits } from "../../src/app/dither.js";
+import { CARD_H, CARD_W, type Picture, type Rect } from "../../src/model/types.js";
+import type { ArtConfig } from "./config.js";
+import { coverResize, decodePngGray, stretch } from "./png.js";
 
 export interface Spot {
   part: number;

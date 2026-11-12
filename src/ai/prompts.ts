@@ -1,6 +1,6 @@
-import { ICON_NAMES } from "../model/icons";
-import { referenceText } from "../interpreter/reference";
-import type { GenMode } from "./protocol";
+import { ICON_NAMES } from "../model/icons.js";
+import { referenceText } from "../interpreter/reference.js";
+import type { GenMode } from "./protocol.js";
 
 const EXAMPLE_STACK = {
   name: "Tap Counter",

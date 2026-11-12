@@ -1,15 +1,15 @@
 // What each kind of request asks the model, and how its answer is checked before anyone sees it.
 // create and change build stacks. explain and fix work on one script (Requirement 33).
 
-import { applyChanges } from "../../src/ai/changes";
-import { normalizeSymbols, repairGlobals } from "./repair";
-import { AiFormatError, artPlanFromAi, checksFromAi, stackFromAi, stackToAi } from "../../src/ai/format";
-import { changeMessage, createMessage, explainMessage, fixMessage } from "../../src/ai/prompts";
-import type { GenerateRequest, GenerateResponse } from "../../src/ai/protocol";
-import { checkFix, explanationProblems, issueText, withScript } from "../../src/ai/scriptHelp";
-import { loadStack } from "../../src/model/schema";
-import type { Stack } from "../../src/model/types";
-import { validateStack } from "../../src/validator/validate";
+import { applyChanges } from "../../src/ai/changes.js";
+import { normalizeSymbols, repairGlobals } from "./repair.js";
+import { AiFormatError, artPlanFromAi, checksFromAi, stackFromAi, stackToAi } from "../../src/ai/format.js";
+import { changeMessage, createMessage, explainMessage, fixMessage } from "../../src/ai/prompts.js";
+import type { GenerateRequest, GenerateResponse } from "../../src/ai/protocol.js";
+import { checkFix, explanationProblems, issueText, withScript } from "../../src/ai/scriptHelp.js";
+import { loadStack } from "../../src/model/schema.js";
+import type { Stack } from "../../src/model/types.js";
+import { validateStack } from "../../src/validator/validate.js";
 
 type Success = Extract<GenerateResponse, { ok: true }>;
 export type Prepared = { ok: true; base: Stack | null; userMsg: string } | { ok: false; message: string };

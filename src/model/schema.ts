@@ -1,6 +1,6 @@
 // Checks untrusted stack data (saved, imported or AI-made) and rebuilds it field by field.
 
-import { FORMAT_VERSION, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Picture, type Stack } from "./types";
+import { FORMAT_VERSION, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Picture, type Stack } from "./types.js";
 
 export const MAX_STACK_BYTES = 5 * 1024 * 1024;
 const LIMITS = { name: 100, script: 30000, text: 200000, cards: 500, backgrounds: 100, parts: 200, picture: 400000 };

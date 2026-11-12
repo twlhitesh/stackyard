@@ -1,6 +1,6 @@
 // Values are text. Numbers are converted when an operator needs them.
 
-import type { ObjectRef } from "../model/types";
+import type { ObjectRef } from "../model/types.js";
 
 export class HyperTalkError extends Error {
   /** The object whose script failed, so the error dialog can open it. */

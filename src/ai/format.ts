@@ -1,8 +1,8 @@
 // The format the AI reads and writes, and how it becomes a Stack. Names, not ids, so a model can use it.
 
-import { ICON_NAMES } from "../model/icons";
-import type { StackCheck } from "../validator/dryRun";
-import { CARD_H, CARD_W, allocId, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Stack } from "../model/types";
+import { ICON_NAMES } from "../model/icons.js";
+import type { StackCheck } from "../validator/dryRun.js";
+import { CARD_H, CARD_W, allocId, makeButton, makeField, makeGraphic, type Background, type Card, type Part, type Stack } from "../model/types.js";
 
 export class AiFormatError extends Error {}
 

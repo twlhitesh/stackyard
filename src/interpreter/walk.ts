@@ -1,6 +1,6 @@
 // Visits every statement and expression in a script. Used by the Validator and reports.
 
-import type { Expr, Handler, ObjRef, Stmt } from "./ast";
+import type { Expr, Handler, ObjRef, Stmt } from "./ast.js";
 
 export interface Visitor {
   stmt?(s: Stmt, handler: Handler): void;

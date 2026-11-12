@@ -1,7 +1,7 @@
 // "Explain this script" and "Fix it": the checks shared by the app and the AI function.
 
-import type { ObjectRef, Part, Stack } from "../model/types";
-import { validateStack, type Issue } from "../validator/validate";
+import type { ObjectRef, Part, Stack } from "../model/types.js";
+import { validateStack, type Issue } from "../validator/validate.js";
 
 export const MAX_SCRIPT_CHARS = 30000;
 export const MAX_EXPLAIN_SENTENCES = 5;

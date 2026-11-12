@@ -1,6 +1,6 @@
 // A tiny 1-bit drawing kit. Sample stack art is drawn with it, so every picture is original.
 
-import type { Picture } from "../model/types";
+import type { Picture } from "../model/types.js";
 
 export class Bitmap {
   bits: Uint8Array;

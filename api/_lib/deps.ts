@@ -1,9 +1,9 @@
-import { drawCard } from "./art";
-import { readConfig } from "./config";
-import { fakeAiAllowed, FakeProvider, fakeDraw } from "./fake";
-import type { Deps } from "./handler";
-import { OpenAiCompatProvider, RouterProvider, type AIProvider } from "./provider";
-import { MemoryStore, storeFromEnv } from "./store";
+import { drawCard } from "./art.js";
+import { readConfig } from "./config.js";
+import { fakeAiAllowed, FakeProvider, fakeDraw } from "./fake.js";
+import type { Deps } from "./handler.js";
+import { OpenAiCompatProvider, RouterProvider, type AIProvider } from "./provider.js";
+import { MemoryStore, storeFromEnv } from "./store.js";
 
 let cached: Deps | null = null;
 

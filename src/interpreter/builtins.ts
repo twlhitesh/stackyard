@@ -1,6 +1,6 @@
 // Built-in functions that need only their arguments.
 
-import { arithNum, fmtNum, HyperTalkError, toNum } from "./values";
+import { arithNum, fmtNum, HyperTalkError, toNum } from "./values.js";
 
 function numArg(name: string, v: string | undefined): number {
   const n = arithNum(v ?? "");

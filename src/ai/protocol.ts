@@ -1,8 +1,8 @@
 // What the app and the AI function say to each other.
 
-import type { ObjectRef, Picture, Rect, Stack } from "../model/types";
-import type { Coverage } from "../validator/dryRun";
-import { MAX_SCRIPT_CHARS, parseRef } from "./scriptHelp";
+import type { ObjectRef, Picture, Rect, Stack } from "../model/types.js";
+import type { Coverage } from "../validator/dryRun.js";
+import { MAX_SCRIPT_CHARS, parseRef } from "./scriptHelp.js";
 
 /** create and change build stacks. explain and fix work on one script (Requirement 33). */
 export type GenMode = "create" | "change" | "explain" | "fix";

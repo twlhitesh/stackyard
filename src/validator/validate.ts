@@ -1,13 +1,13 @@
 // Checks a whole stack before an author sees it. Runs anywhere (no browser needed).
 
-import type { Handler } from "../interpreter/ast";
-import { BUILTIN_NAMES } from "../interpreter/builtins";
-import { SOUND_NAMES } from "../interpreter/host";
-import { parseScript } from "../interpreter/parser";
-import { EFFECTS, PROP_NAMES, parseEffectWords } from "../interpreter/runner";
-import { nestingDepth, walkHandler } from "../interpreter/walk";
-import type { ObjectRef, Stack } from "../model/types";
-import { dryRun, type Coverage, type StackCheck } from "./dryRun";
+import type { Handler } from "../interpreter/ast.js";
+import { BUILTIN_NAMES } from "../interpreter/builtins.js";
+import { SOUND_NAMES } from "../interpreter/host.js";
+import { parseScript } from "../interpreter/parser.js";
+import { EFFECTS, PROP_NAMES, parseEffectWords } from "../interpreter/runner.js";
+import { nestingDepth, walkHandler } from "../interpreter/walk.js";
+import type { ObjectRef, Stack } from "../model/types.js";
+import { dryRun, type Coverage, type StackCheck } from "./dryRun.js";
 
 export type { Coverage, StackCheck };
 

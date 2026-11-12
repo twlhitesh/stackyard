@@ -1,6 +1,6 @@
 // All AI settings come from environment variables, so changing vendors, models or budgets never needs a code change.
 
-import { readTraceConfig, type TraceConfig } from "./trace";
+import { readTraceConfig, type TraceConfig } from "./trace.js";
 
 export interface ProviderConfig {
   url: string;

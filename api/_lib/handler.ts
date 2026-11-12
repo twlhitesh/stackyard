@@ -2,15 +2,15 @@
 // Nothing about prompts, stacks or people is stored or logged: only daily counters.
 
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { MAX_ATTEMPTS, validateDrawRequest, validateRequest, type ArtJob, type DrawResponse, type ErrorCode, type GenerateRequest, type GenerateResponse, type StatusResponse } from "../../src/ai/protocol";
-import { feedbackMessage, systemFor } from "../../src/ai/prompts";
-import { artKey, type DrawResult, type Spot } from "./art";
-import type { AiConfig } from "./config";
-import type { Picture, Rect } from "../../src/model/types";
-import { checkAnswer, prepare } from "./modes";
-import type { AIProvider, ChatMessage, ProviderResult } from "./provider";
-import type { CounterStore } from "./store";
-import { createTracer } from "./trace";
+import { MAX_ATTEMPTS, validateDrawRequest, validateRequest, type ArtJob, type DrawResponse, type ErrorCode, type GenerateRequest, type GenerateResponse, type StatusResponse } from "../../src/ai/protocol.js";
+import { feedbackMessage, systemFor } from "../../src/ai/prompts.js";
+import { artKey, type DrawResult, type Spot } from "./art.js";
+import type { AiConfig } from "./config.js";
+import type { Picture, Rect } from "../../src/model/types.js";
+import { checkAnswer, prepare } from "./modes.js";
+import type { AIProvider, ChatMessage, ProviderResult } from "./provider.js";
+import type { CounterStore } from "./store.js";
+import { createTracer } from "./trace.js";
 
 export interface Deps {
   config: AiConfig;

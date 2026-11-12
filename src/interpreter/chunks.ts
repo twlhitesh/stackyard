@@ -1,6 +1,6 @@
 // Pure helpers for char/word/item/line chunks. Indexes are 1-based.
 
-import type { ChunkType } from "./ast";
+import type { ChunkType } from "./ast.js";
 
 export interface Span {
   start: number;

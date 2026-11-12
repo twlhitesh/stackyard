@@ -1,7 +1,7 @@
 // Change sets: what the AI asks to change in an open stack, and a readable list of what changed.
 
-import { allocId, type Card, type Part, type Stack } from "../model/types";
-import { AiFormatError, partFromAi } from "./format";
+import { allocId, type Card, type Part, type Stack } from "../model/types.js";
+import { AiFormatError, partFromAi } from "./format.js";
 
 type J = Record<string, unknown>;
 const isObj = (x: unknown): x is J => typeof x === "object" && x !== null && !Array.isArray(x);

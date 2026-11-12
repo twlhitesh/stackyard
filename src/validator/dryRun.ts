@@ -10,11 +10,11 @@
 // Nothing is skipped silently. Whatever was not run is counted in the Coverage, and the words shown to a person come
 // from the Coverage (see coverageLine), so "every button was pressed" is only ever said when it is true.
 
-import { HeadlessHost } from "../interpreter/host";
-import { Runner, type Located } from "../interpreter/runner";
-import { HyperTalkError } from "../interpreter/values";
-import type { Card, Part, Stack } from "../model/types";
-import type { Issue, ScriptOwner } from "./validate";
+import { HeadlessHost } from "../interpreter/host.js";
+import { Runner, type Located } from "../interpreter/runner.js";
+import { HyperTalkError } from "../interpreter/values.js";
+import type { Card, Part, Stack } from "../model/types.js";
+import type { Issue, ScriptOwner } from "./validate.js";
 
 /** A tiny test: do a few things, then look at one field. */
 export interface StackCheck {
