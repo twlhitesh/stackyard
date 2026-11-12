@@ -1,8 +1,27 @@
 # Kiro write-up: evidence notes
 
+> **The submission text is now `docs/submission/kiro-writeup.md`.** This file is the older, longer evidence trail it was
+> drawn from, kept because it records what was and was not proven at each point. Where the two differ, the submission
+> file is current.
+
 This file is raw material for the Devpost "how you used Kiro" answer. It is organised by the questions the Kiroween rules ask (`.kiro/steering/kiroween-2026.md`, "Submission checklist"). It is not the write-up: write that in your own voice.
 
 Rules for this file: each claim names a file or a command. Where there is no evidence it says **NOT USED** or **NOT PROVEN**. Anything marked **YOUR CALL** is something only you know.
+
+> **Read this first: what changed after these notes were written (2026-11-11).**
+> - The Vitest suite (`tests/`, `e2e/`, `playwright.config.ts`), including every property-based test listed in section 7,
+>   was **removed on 2026-11-08** (the owner tests the UI by hand). It is in git history (commits `840d4ac`, `e447c89`,
+>   `829be87`), so you may describe it as something you built and later removed, but not as part of the repo today.
+> - The hooks `verify-on-stop.json` and `reference-drift.json` were removed. Today's hooks: `guard-secrets.json`,
+>   `typecheck-on-stop.json`, `build-log.json`.
+> - What replaced the tests: headless checks run by `npm run check` and CI (`scripts/check-language.ts`,
+>   `check-samples.ts`, `check-starters.ts`, `check-mcp.mjs`), and a measured AI evaluation (`npm run eval:ai`,
+>   `docs/eval/`).
+> - The AI vendor is no longer Gemini: Azure AI Foundry (writer, illustrator, eye) with Groq as backup.
+> - **MCP is now proven with Kiro:** on 2026-11-11 Kiro created, validated (with a check) and exported a stack through
+>   the Stackyard server, and the same session found that a running server keeps old code after an interpreter change
+>   (it must be reconnected). Kiro also used the Playwright, Context7 and Azure MCP servers during the build (`docs/build-log.md`).
+> - New: Langfuse tracing (`docs/observability.md`) and the HyperTalk comparison (`docs/hypertalk-benchmark.md`).
 
 Numbers below come from commands run on 2026-11-07 in the workflow that wrote this file:
 
@@ -117,3 +136,14 @@ Also useful, and checked: `tests/howBuilt.test.ts` fails if the "How Stackyard W
 - Run the MCP server from Kiro once so the claim in section 6 can be made (steps in `docs/demo-script.md`, beat 6).
 - Let the hooks fire during normal work, then record in `docs/build-log.md` which ones did. The three with no recorded run should either fire or be described as untested.
 - Fix the lowercase drive-letter crash in `verify-on-stop` (normalise the path in `.kiro/hooks/scripts/verify.mjs` or in the Vitest config), then record that a hook run passes on its own. Until then the hook is a story about a bug found, not a working check.
+
+## 11. Update 2026-11-08 (read this before sections 3, 6, 7 and 8)
+
+These notes were written earlier. Four things changed, and the older sections are wrong about them:
+
+- **Hooks (section 3).** Two hooks that ran tests (`verify-on-stop`, `reference-drift`) were removed with the tests. Three remain: `guard-secrets`, `build-log` and the new `typecheck-on-stop` (`.kiro/hooks/`). None has a recorded run in `docs/build-log.md` except what is written there.
+- **Property-based testing (section 7).** The property tests existed during the build and were removed on 2026-11-08 at the owner's request. They are in git history. Do not claim them as current evidence; claim only what the build log says they caught, and say they were removed.
+- **MCP (section 6).** Playwright MCP was connected in Kiro and used to study two reference sites and to check the app in a real browser. That is real use of an MCP server by Kiro. Stackyard's own MCP server (`mcp/`) is still not shown being called by Kiro.
+- **Kiro powers (section 8).** The Context7 power was used once, to check the Lenis smooth-scroll setup; it led to the `allowNestedScroll` fix. Narrow, but real. The skill `karpathy-guidelines` was installed in the user's Kiro skills folder and followed as a working rule (surgical changes, state assumptions, verify before saying done).
+
+- **Skills and rules followed on 2026-11-08.** Two outside rule sets were read in full and applied: the Apple-design motion notes (ui-skills.com) for springs, interruptible motion and origin-anchored menus and windows, and avoid-ai-writing (SKILL.md and its pattern catalogue) for every sentence in the website, desktop, dialogs, errors and tour. Neither is installed as a Kiro skill; they were fetched and followed in chat. The Skiper UI notch component is paid, so only its idea of several named states was used.

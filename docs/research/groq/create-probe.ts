@@ -1,0 +1,50 @@
+// Research probe: send Stackyard's real "create" prompt to a Groq model, then run the answer through
+// the same checks the AI function uses (stackFromAi + validateStack). Prints tokens, time and problems.
+// Run: npx tsx docs/research/groq/create-probe.ts [model] [reasoning_effort]
+import { readFileSync } from "node:fs";
+import { createMessage, systemPrompt } from "../../../src/ai/prompts";
+import { checksFromAi, stackFromAi } from "../../../src/ai/format";
+import { validateStack } from "../../../src/validator/validate";
+import { parseModelJson } from "../../../api/_lib/modes";
+
+const env = Object.fromEntries(readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
+const model = process.argv[2] ?? "openai/gpt-oss-120b";
+const effort = process.argv[3] ?? "low";
+const ideas = [
+  "A pet rock you can feed, pat and put to bed. It gets grumpy if you ignore it.",
+  "A quiz about the planets for my 9 year old, with a score at the end.",
+];
+
+for (const idea of ideas) {
+  const system = systemPrompt();
+  const user = createMessage(idea);
+  const t0 = Date.now();
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 12000,
+      temperature: 0.5,
+      ...(model.startsWith("openai/") ? { reasoning_effort: effort, include_reasoning: false } : { reasoning_effort: effort }),
+    }),
+  });
+  const ms = Date.now() - t0;
+  const data = (await res.json()) as any;
+  console.log(`\n== ${model} (${effort}) "${idea.slice(0, 40)}..." HTTP ${res.status} in ${ms} ms; system ${system.length} chars, user ${user.length} chars`);
+  console.log("   remaining TPM:", res.headers.get("x-ratelimit-remaining-tokens"), "reset:", res.headers.get("x-ratelimit-reset-tokens"));
+  if (!res.ok) { console.log("   error:", JSON.stringify(data.error)); continue; }
+  console.log("   usage:", JSON.stringify({ in: data.usage.prompt_tokens, out: data.usage.completion_tokens, reasoning: data.usage.completion_tokens_details?.reasoning_tokens, cached: data.usage.prompt_tokens_details?.cached_tokens }));
+  try {
+    const parsed = parseModelJson(data.choices[0].message.content);
+    const stack = stackFromAi(parsed);
+    const val = await validateStack(stack, { aiLimits: true, checks: checksFromAi(parsed) });
+    console.log(`   stack "${stack.name}": ${stack.cards.length} cards, ${stack.cards.reduce((n, c) => n + c.parts.length, 0)} card parts; valid=${val.ok}`);
+    if (!val.ok) console.log("   problems:", val.issues.slice(0, 6).map((i) => `${i.where}: ${i.message}`).join(" | "));
+  } catch (e) {
+    console.log("   format problem:", (e as Error).message);
+  }
+  await new Promise((r) => setTimeout(r, 61000)); // stay inside the free tier's tokens-per-minute limit
+}

@@ -1,128 +1,130 @@
 # Demo video script (under 3:00)
 
-Target length 2:50, with 10 seconds of room. Public on YouTube. Recorded on the Windows PC the app was built on, in a desktop browser. No music, or only music you made or have a licence for. No third-party logos or product names on screen.
+Target 2:50, with ten seconds of room. Public on YouTube, recorded on the Windows PC the app was built on, in a desktop
+browser, one continuous take per beat so nothing looks staged. No music unless you made it or hold the licence. No
+third-party logos or product names on screen. Rewritten Nov 11, 2026 for the current product. Nothing here has been
+recorded yet.
 
-Status of this plan: written from the repo on 2026-11-07. Nothing here has been recorded. Every beat names the test or screenshot that shows the feature works today. A beat marked **needs your action** cannot be filmed honestly until you do the step named.
+## What the video has to do
 
-## The one rule about the AI
+Judges often watch several videos in a row and may never open the app, so this video and the Devpost text carry the
+score. Kiroween 2025's Best Resurrection winner (Faxi) showed the pattern: one specific person with a real problem, the
+whole pipeline working end to end, something a judge could try in seconds. So the order is:
 
-The video must show what really works.
+1. The person and the problem, in one sentence.
+2. Proof in the first 25 seconds: the AI builds an app, you read its script, you change one word, it still runs.
+3. The language is real: an arcade game in a few readable lines.
+4. Kiro: the specs, and Kiro using Stackyard through MCP.
+5. The app leaves with you: one offline file.
 
-- The only AI that has run in this repo is a **fake provider** (`api/_lib/fake.ts`). It returns the same two-card "Fake Quiz" every time and only echoes your request in a field (`tests/fakeAi.test.ts`, `e2e/ai-flow.spec.ts`). It is for tests. **Do not film it and call it Gemini or "the AI".**
-- The real Gemini path has never been run. It can be filmed only after you add a Gemini key (`docs/DEPLOY.md` step 4, or `.env.local` for local use) and check the result by hand. Task 8.7 in `.kiro/specs/stackyard-core/tasks.md` stays unticked until then.
-- If the real path does not work by recording day, use **Plan B** in beat 1 and drop every sentence that says an AI wrote something. Say so in the Devpost text.
+The line the whole video earns: **"software you can read, because the AI had to write it in a language you can read, and
+its work was run before you saw it."**
+
+## Rules for what appears on screen
+
+- Show only what works. Each beat has a **Rehearse** line: do it once the day you record and write down what you saw.
+  A beat marked **Needs you** cannot be filmed honestly until you do the step named.
+- A real AI build takes about a minute. Cut the wait, and put the words "waiting time cut" on screen. Don't speed up the
+  build view; judges will notice.
+- If a real build needs a second attempt, that is fine and honest: the checker catching a mistake is the product working.
+  Say so in the Devpost text.
+- Don't read a remembered result. Read the sentence that is on screen.
 
 ## Beats
 
-Narration is written for about 2.3 words per second. Read it aloud once with a stopwatch before recording; cut words, not speed.
+Narration is written for about 2.3 words per second. Read it aloud once with a stopwatch; cut words, not speed.
 
-### 1. Hook: AI writes HyperTalk, one word changes, it still runs (0:00 to 0:20)
-
-| | |
-| --- | --- |
-| On screen | 0:00 to 0:05: Stackyard's first screen. Menu **AI > Make a stack with AI...**. The request is already typed: "A flashcard quiz about the planets with a score". Tick the 18+ box, click **Make it**. 0:05 to 0:08: the finished stack appears (cut the wait; put a small caption "waiting time cut"). 0:08 to 0:12: **Ctrl+Alt+click** a button; the script window shows a few lines of HyperTalk. 0:12 to 0:16: change one word inside a quoted text, click **Save**. 0:16 to 0:20: click the button; the dialog shows the changed word. |
-| Narration | "I asked an AI for a planets quiz. It wrote this button script in HyperTalk, a language that reads like English. I change one word, save, and the stack still runs." |
-| Shows | AI create flow (Requirement 18), Ctrl+Alt+click to open a script (15), script editor save (15.9), HyperTalk interpreter. |
-| Proven by | Fake provider only: `e2e/demo-ai-path.spec.ts` (passed in this workflow: 15 of 15 e2e tests). Real Gemini: **not run**. |
-| Needs your action | A Gemini key and one successful real run, with the script you will actually change chosen in advance. The cut must not hide a failure: if the real AI needed retries, say so in the Devpost text. |
-
-**Plan B (no working Gemini path).** Same 20 seconds without any AI claim: open the **Haunted House** sample, **Ctrl+Alt+click** the Kitchen button, change `Kitchen` to `Library`, Save, click it, and show the card change. This is exactly what `e2e/demo-path.spec.ts` does. Narration: "This is a stack. Every button has a script in HyperTalk, a language that reads like English. I open one, change one word, and the stack still runs." The requirement "AI writes HyperTalk in the first 20 seconds" is then **not met**, and the pitch must not claim it.
-
-### 2. Tribute (0:20 to 0:32)
+### 1. The person, and the AI builds her app (0:00 to 0:28)
 
 | | |
 | --- | --- |
-| On screen | **Help > About Stackyard**. The dialog text already says "Inspired by HyperCard and its creator, Bill Atkinson (1951-2025). Stackyard is not made by or connected to Apple." Hold on it. No logos, no old screenshots, no clips of other people's software. |
-| Narration | "Stackyard is inspired by HyperCard and by Bill Atkinson, who made it and died in June 2025. He showed that people who are not programmers will build their own software if the language is one they can read. This is a thank-you." |
-| Shows | The story behind the idea. |
-| Fact check | Atkinson: March 17, 1951 to June 5, 2025 (Wikipedia; Wired and Ars Technica obituaries). HyperCard credited to him by the same sources. Re-read one of them the day you record. |
+| On screen | 0:00 to 0:04: the desk, the slate in the middle. 0:04 to 0:10: type "A times-table quiz for a 3rd grader that keeps score and says well done at the end", tick 18+, press Enter. The burner works; the slate shows the steps. 0:10 to 0:13: cut the wait, caption "waiting time cut". 0:13 to 0:20: the disc goes into the drive and the first card appears. Read the line saying what was checked (cards opened, buttons pressed). 0:20 to 0:28: click through two questions; the score field changes. |
+| Narration | "A third-grade teacher wants a times-table game that keeps score. She describes it. An AI builds it, but Stackyard doesn't trust it: it opens every card and presses every button first, and only then hands it over." |
+| Rehearse | Run the same request twice with the access code; note the attempts. Use the take where it passes cleanly; keep one where it retried, in case you want to show the checker working. Check the request is the one in `scripts/eval-ai.ts` (it passed 4 of 4 in the measured runs). |
+| Needs you | Live app with the AI keys set and the access code (`docs/DEPLOY.md`). |
 
-### 3. The problem and the audience (0:32 to 0:50)
-
-| | |
-| --- | --- |
-| On screen | Close the About box. Show the first screen (`docs/screenshots/01-first-screen.png` is the same view), then the **Stacks** window with the five samples. |
-| Narration | "Most AI app builders hand you code you cannot read, so when something is wrong you are stuck. Teachers, parents and shop owners want small tools they can read, change and keep: a quiz, a recipe box, a stock list. Stackyard's AI has to write a language they can read." |
-| Shows | The pitch (`.kiro/steering/product.md`), five samples (`src/samples/index.ts`). |
-| Do not | Name or show other AI builder products. Do not claim a user count or any user feedback; none exists. |
-
-### 4. End to end: change a stack by asking, read what changed, undo (0:50 to 1:15)
+### 2. Read it. Change one word. It still runs. (0:28 to 0:50)
 
 | | |
 | --- | --- |
-| On screen | **AI > Change this stack with AI...**, type "Add a thank you card at the end", click **Change it**. The window **What the AI changed** lists each change. Click one entry to see the script before and after. Click **Undo it all**. |
-| Narration | "I can ask for a change in plain words. Stackyard shows exactly what changed, line by line, and the whole change is one undo step. Nothing reaches me unless the stack passes Stackyard's own checks." |
-| Shows | Change flow with diff view (Requirement 19), undo as one step (17), validator before display (20). |
-| Proven by | `e2e/ai-flow.spec.ts` (fake provider; passed), `tests/changeset-properties.test.ts` (undo returns the original stack). `src/validator/validate.ts` line 153 clicks every visible button on a copy. Real Gemini: **not run**. |
-| Needs your action | Same as beat 1. In Plan B, skip this beat and use beat 5 for 25 seconds. |
+| On screen | Turn on Reveal scripts. Click the Check button on a question card: its script opens instead of running. Show the short script and the shared handler in the stack script (one `checkAnswer`, called by every button). Press Edit script, change the "well done" text (or the points added per answer), watch "Applied", turn Reveal off, click Check: the new behaviour. |
+| Narration | "This is what the AI wrote, in HyperTalk, a language from 1987 that reads like English. Every button is a few lines. I change one word, and the app changes with it. That's the difference from code she could never read." |
+| Rehearse | Pick the word beforehand. Make sure the change is visible within one click. |
 
-### 5. Plain-English errors and the language reference (1:15 to 1:30)
+### 3. Why this exists (0:50 to 1:02)
 
 | | |
 | --- | --- |
-| On screen | Open a script, delete the word `end` on the last line, click Save. The dialog says what is wrong in ordinary words (`docs/screenshots/23-script-editor-mistake.png`). Then **Tools > Message**, type `put 2 + 2`, press Return. |
-| Narration | "When a script has a mistake, it says so in plain words and points at the line. And a message box runs one line at a time, so you can try things." |
-| Shows | Parser errors (Requirement 1), error hygiene (16.3), message box (12). |
-| Proven by | `tests/parser.test.ts`, `tests/export.test.ts` ("error messages are plain English"), `tests/runner.test.ts`. Run the exact deletion once before recording and read the message you get; the wording above is not quoted. |
+| On screen | Help > About Stackyard, or the footer of the website: the line about Bill Atkinson. Hold two seconds. No logos, no old software footage. |
+| Narration | "This is HyperCard, brought back. Its creator, Bill Atkinson, died last year. He showed that people who aren't programmers will build their own software if the language is one they can read. Stackyard is a thank-you, with an AI that has to write in that language." |
+| Fact check | Atkinson: March 17, 1951 to June 5, 2025 (Wikipedia; Wired and Ars Technica obituaries). Re-read one source the day you record. Say "inspired by", never anything that suggests Apple's involvement. |
 
-### 6. The MCP server, driven from Kiro (1:30 to 2:00)
-
-| | |
-| --- | --- |
-| On screen | Kiro IDE with this workspace open. In chat: "Use stackyard to make a small quiz about our class pet, check it, press the Check button, and export it." Show the tool calls as they scroll: `list_stacks`, `get_language_reference`, `create_stack`, `validate_stack`, `press_button`, `read_fields`, `export_stack`. End on the answer Kiro reads back. Then the new stack file opens in Stackyard. |
-| Narration | "Stackyard also ships an MCP server, so an agent like Kiro can build a stack with the same interpreter and checker the app uses. Here Kiro writes the stack, validates it, presses a button, reads the field, and exports it." |
-| Shows | `mcp/` server with 14 tools, `.kiro/skills/stackyard-author/SKILL.md`, the second spec `.kiro/specs/stackyard-mcp/`. |
-| Proven by | `tests/mcp-stdio.test.ts` starts the real server over standard input and output and runs create, validate, press, read (passed in this workflow). Also `tests/mcp-tools.test.ts`, `tests/mcp-properties.test.ts`. |
-| **Needs your action** | Nobody has connected Kiro to this server yet. `.kiro/settings/mcp.json` does not exist (a write there was refused during the build). Copy `mcp/mcp.example.json` to `.kiro/settings/mcp.json`, restart Kiro, and run the sentence above. Tasks 1.3, 11.1 and 12.1 in `.kiro/specs/stackyard-mcp/tasks.md` stay open until you have seen it work. If Kiro does not call the tools in sequence with no manual help, cut this beat, or show `npx vitest --run tests/mcp-stdio.test.ts` passing and say "tests drive the same server". Never narrate Kiro doing something it did not do. |
-
-### 7. Export to one file and open it offline (2:00 to 2:25)
+### 4. It's a real language: an arcade game in a few lines (1:02 to 1:22)
 
 | | |
 | --- | --- |
-| On screen | **File > Export as one file**. In File Explorer show the single `.html` file and its size. Turn Wi-Fi off in Windows (show the icon). Double-click the file. The stack opens in the browser and works, including the changed word. |
-| Narration | "Any stack exports to one HTML file. No account, no AI inside it. I turn the network off, open it, and it runs. A student gets a file they can keep." |
-| Shows | Export (Requirement 25), no network in exported files (a Content-Security-Policy with `connect-src 'none'`), the Stack_Player. |
-| Proven by | `e2e/demo-path.spec.ts` exports, goes offline, opens from disk and checks no request left the page (passed). `tests/export.test.ts`. |
-| Do not | Quote a file size in narration before you have measured it. |
+| On screen | Open Lantern Hunt. Press Start, steer Pip with the arrow keys, catch two ghosts (cut to the end: the "caught all five" dialog). Reveal scripts, click the Start button, then show the `arrowKey` and `idle` handlers in the card script. |
+| Narration | "It's a real language. This arcade game is steered with the arrow keys, and the ghost moves on its own. The whole game is a few short handlers you can read, in a language the AI is allowed to use too." |
+| Rehearse | Play it once end to end; it takes about fifteen seconds. Hold the arrow keys properly so Pip's legs move. |
 
-### 8. The build, as a stack (2:25 to 2:40)
+### 5. Make it yours (1:22 to 1:34)
 
 | | |
 | --- | --- |
-| On screen | Open the sample **How Stackyard Was Built**. Flip through the Steering, Specs and Hooks cards, then **Hooks, honestly**. |
-| Narration | "Stackyard documents its own build in a stack: steering files, two specs, hooks, and property-based tests. It also says which hooks have never fired." |
-| Shows | Kiro use as evidence, with honesty (`src/samples/howBuilt.ts`, checked by `tests/howBuilt.test.ts`, which fails if a named file does not exist). |
-| Check | Re-read the cards the day you record; the sample must match `docs/kiro-writeup-notes.md`. |
+| On screen | Switch to Author. Every object is outlined, labelled; click the invisible hotspot over the kitchen picture, its script appears on the right. Add a button, name it. 10 seconds, no more. |
+| Narration | "In Author mode every object is outlined, even the invisible ones over a picture. Click one, read it, change it, add your own." |
+| Optional | Two seconds of Pip's walkthrough on a fresh browser profile ("Show me around" on the desk), if there is room. It's the first thing a new person sees. |
 
-### 9. Closing (2:40 to 2:52)
+### 6. Kiro builds with it through MCP (1:34 to 2:08)
 
 | | |
 | --- | --- |
-| On screen | The first screen with the live address overlaid as plain text. Hold two seconds on the last frame. |
-| Narration | "Describe it, read it, change one word, keep it. This is Stackyard, built with Kiro, for everyone who wants software they can read." |
-| Needs your action | The live address exists only after the Vercel deployment (`docs/DEPLOY.md`). Until then do not show an address. |
+| On screen | Kiro IDE. 1:34 to 1:42: the `.kiro` folder open: two specs, steering, hooks, the skill. 1:42 to 2:02: in Kiro chat, ask "Use stackyard to make a three-question quiz about our class pet, check it, press the Check button, and export it". Show the tool calls scrolling by: `create_stack`, `validate_stack`, `press_button`, `export_stack`. Show the validate reply that says what was pressed. 2:02 to 2:08: in a terminal, `npm run check:mcp-edges` finishing with "held up to every edge case". |
+| Narration | "Stackyard is also an MCP server. Kiro builds a stack the same way a person does, with the same checker in the way, and refuses anything that doesn't run. Forty-two hostile cases, from endless loops to path tricks, and the server stays up. This is how I built it: two specs, steering, hooks, and an agent that tests its own work." |
+| Rehearse | Reconnect the Stackyard MCP server in Kiro first, so it runs the current code. Run the request twice. Keep the best take, but don't edit out a refusal if one happens: it's the product working. |
+| Needs you | Kiro connected to the server (`.kiro/settings/mcp.json` is already there). A recording of Kiro's chat window. |
 
-## Pre-recording checklist
+### 7. The proof, in two seconds of numbers (2:08 to 2:18)
 
-- [ ] Fresh browser profile with no saved stacks and no cookies, window about 1280x800, zoom 100 percent, notifications off, other tabs closed, bookmarks bar hidden.
-- [ ] Windows: Do Not Disturb on, clean desktop, a screen recorder that records at 1080p. Test the microphone.
-- [ ] `git status` is clean and the app on screen is the deployed or locally built version you will submit.
-- [ ] Decide AI mode, and write it down: **real Gemini** (key set, one successful run today) or **Plan B** (no AI claims). Check with `Invoke-RestMethod http://localhost:5173/api/status` (or the live address): `state` must be `available`. Make sure `STACKYARD_FAKE_AI` is **not** set in the shell you start the app from.
-- [ ] If real Gemini: do the AI take twice. Keep the free-tier notice in mind: do not type private information. Note how many attempts it took.
-- [ ] Rehearse the exact word you will change, and what the dialog will say afterwards.
-- [ ] Beat 6: `.kiro/settings/mcp.json` copied, Kiro restarted, the sentence run once with a clean `stacks/` folder (folder is git-ignored).
-- [ ] Beat 7: run the export once, check the file opens with Wi-Fi off, measure its size.
-- [ ] No Apple logo, no Apple fonts, no HyperCard or Macintosh screenshots, no other company's logo or product name, no music you do not own.
-- [ ] Captions: add English captions; check every claim in the narration against this file's "Proven by" lines.
-- [ ] Final cut under 3:00 by the YouTube timer. Upload as Public (not Unlisted), then open it signed out.
+| | |
+| --- | --- |
+| On screen | Terminal output of `npm run eval:ai` (or the table in `docs/eval/ai-eval-2026-11-11.md`): 12 requests, 11 passed with every button pressed. Then, if the Langfuse project is connected, one trace of a build showing attempt 1 failing a check and attempt 2 passing. |
+| Narration | "Twelve different requests: eleven became working apps. Every failure the checker caught went back to the AI before the teacher saw it." |
+| Needs you | The Langfuse part only if keys are set (`docs/observability.md`). Without it, show the evaluation table alone, and don't mention Langfuse in the video. |
+| Rehearse | Re-run the evaluation the day before and say the number from that run, not this one. |
+
+### 8. It leaves with you: one offline file (2:18 to 2:40)
+
+| | |
+| --- | --- |
+| On screen | Export. In File Explorer show the single `.html` file and its size. Turn the network off (show the icon). Open the file; the quiz works, including the changed word. |
+| Narration | "Export, and it's one file. No account, no AI inside it, nothing to host. I turn the network off, open it, and the teacher's quiz still runs on the class laptop." |
+| Rehearse | Measure the size; don't quote one you haven't measured. |
+
+### 9. Close (2:40 to 2:50)
+
+| | |
+| --- | --- |
+| On screen | The website home with the live address as plain text. Hold two seconds on the last frame. |
+| Narration | "Describe it. Read it. Change one word. Keep it. Stackyard: software you can read." |
+| Needs you | The live address exists after deployment (`docs/DEPLOY.md`). Until then, don't show one. |
 
 ## What to cut if running long
 
-In this order:
+In this order: beat 5 down to the Author outline only; beat 3 to one sentence (never remove it); the terminal in beat 6;
+the second question click in beat 1. Never cut: the build and the changed word (beats 1 and 2), the MCP tool calls
+(beat 6), and the offline file (beat 8).
 
-1. Beat 8 (How Stackyard Was Built), 15 seconds.
-2. Beat 5 (errors and message box), 15 seconds.
-3. The Stacks window shot in beat 3, 5 seconds.
-4. Shorten beat 4 to the diff window only, no undo, 10 seconds.
-5. Beat 2 can go down to one sentence (6 seconds); do not remove it.
-Never cut: beat 1, the offline export, and the closing line.
+## Pre-recording checklist
+
+- [ ] Fresh browser profile with no saved stacks or cookies, window about 1280x800, zoom 100 percent, notifications off,
+      other tabs closed. Windows: Do Not Disturb on, clean desktop, screen recorder at 1080p, microphone tested.
+- [ ] `git status` is clean and what is on screen is the version you will submit.
+- [ ] `Invoke-RestMethod <live address>/api/status` says `state: available`. `STACKYARD_FAKE_AI` is not set anywhere.
+- [ ] The access code works (AI menu on the desk, "Access code"). Keep it out of frame; never show it on screen.
+- [ ] Kiro: Stackyard's MCP server reconnected and showing its 14 tools.
+- [ ] A real mouse (pointer effects need one); no touch screen.
+- [ ] Every number you say matches the day's commands: `npm run check`, `npm run eval:ai`, the file size, the card count.
+- [ ] No Apple logo, fonts or screenshots; no other company's logo or product name; no music you don't own.
+- [ ] English captions on. Final cut under 3:00 on the YouTube timer. Upload Public (not Unlisted), then open it signed out.
+- [ ] The video link is pasted into the Devpost form, and the description matches what the video shows.

@@ -1,68 +1,104 @@
-# Blog post: outline and fact-check list
+# Blog post: outline, material and fact-check list
 
-This is an outline and a list of facts to check. It is not the post. You write the post in your own voice, from what you lived. The rules for the Bonus Blog Prize (2,000 Kiro credits for the 100 highest-scoring entries) are in `.kiro/steering/kiroween-2026.md`; the Official Rules win if anything differs.
+This is not the post. It is the material for it, with the facts checked, so you can write the post in your own voice. The
+Bonus Blog Prize (2,000 Kiro credits, 100 winners) goes to the highest-scoring submissions that link a public post. The
+Official Rules win if anything here differs from them.
 
-## Requirements from the rules
+## What the rules ask for
 
-- [ ] It is a public post about **Kiro and the build**.
-- [ ] It is on a **third-party platform** (for example dev.to, Medium or Hashnode). A blog on your own domain or in the repo is not third-party.
-- [ ] It is **published during the submission period**: Oct 30, 2026, 9:00 AM PT to Dec 4, 2026, 2:00 PM PT. Keep the publish date visible on the page. Check the platform shows the date in a way a reviewer can read.
-- [ ] It says in plain words that it was **written for Kiroween 2026**.
-- [ ] The Devpost submission **links to it**.
-- [ ] English only.
-- [ ] No Apple trademarks used as names, no Apple logo, no Apple screenshots. Describing history ("inspired by HyperCard") is fine.
-- [ ] No third-party logos or copyrighted images. Use your own screenshots (`docs/screenshots/`) and your own diagrams.
-- [ ] No secrets, judge code or API keys in text or screenshots. Check images for the address bar, the judge code dialog (`docs/screenshots/35-ai-access-code.png`) and environment variables.
-- [ ] Publish after you have read `docs/kiro-writeup-notes.md`, and do not claim anything it marks **NOT USED** or **NOT PROVEN**.
+- [ ] A public post about Kiro and your project, on a third-party platform. Kiroween 2025's blog winners all used dev.to
+      (the Devpost manager said so in the 2025 forum), so use dev.to unless you have a reason not to.
+- [ ] Published between Oct 30, 2026 (9:00 AM PT) and Dec 4, 2026 (2:00 PM PT), with the date visible on the page.
+- [ ] It says plainly that it was written for the Kiroween 2026 hackathon.
+- [ ] The Devpost form links to it.
+- [ ] English. No Apple logo, name used as a product name, or Apple screenshots; "inspired by HyperCard" is fine.
+- [ ] Your own screenshots only. Check every image for the judges' access code, API keys, and the address bar.
+- [ ] Don't claim anything `docs/kiro-writeup-notes.md` marks NOT USED or NOT PROVEN.
 
-## Outline (questions for you to answer, in your own words)
+## A shape that works
 
-1. **The hook.** What is the one-sentence version, and what is the first thing a reader should see? (Candidate evidence: the AI writes a button script, you change one word, it still runs. Use only if the real Gemini path works by then; see `README.md`, Status.)
-2. **Why this dead technology.** What did HyperCard let non-programmers do, and why does it matter now? Who is the reader you have in mind: a teacher, a parent, a shop owner? Say who Bill Atkinson was, with a source link. Decide how personal you want this section to be.
-3. **What you built.** Cards, buttons, HyperTalk, your own interpreter, the AI that must write readable scripts, one-file export. Keep it to what `README.md` lists as working.
-4. **How Kiro changed your approach** (the core of the post). Candidate material, each with the file that backs it:
-   - Writing requirements before code and what that exposed (the Gemini age and region terms). `docs/build-log.md`, first entry; `.kiro/specs/stackyard-core/requirements.md`, decisions D1 and D2.
-   - Steering files as shared memory. `.kiro/steering/`.
-   - Hooks: what helped, what never fired, the unexplained runner crash. `docs/build-log.md`, `docs/kiro-writeup-notes.md` section 3.
-   - Property-based tests: what they cover and, honestly, what they did or did not catch. `docs/kiro-writeup-notes.md` section 7.
-   - The MCP server and the skill, only if you have seen Kiro use it. `docs/kiro-writeup-notes.md` section 6.
-   - Parallel subagents: what went well and what collided (several tracks used the same checkout; see `docs/build-log.md`, latest entry).
-5. **What went wrong.** At least one real failure with its cause or "cause not found". Candidates: the `beep else` parse bug (`docs/build-log.md`), the hook crash, the permission refusal on `.kiro/settings/`.
-6. **Design choices that serve the audience.** Plain-English errors, 1-bit look, no AI inside exported files, offline export, adults-only AI because of the Gemini terms. Say why each exists.
-7. **What is not done.** Be specific (real device testing, real-model tuning). Judges and readers trust a post that says so.
-8. **Links and how to try it.** Repo, live app (after deployment), video, license. Do not put the judge code in the post.
-9. **The sentence that says it was written for Kiroween 2026.** Put it near the top and not only at the end.
+A post people finish has one story and a few specific moments, not a feature tour. The material below is chosen because
+it is specific and checkable. Pick two or three moments, not all of them.
 
-## Fact-check table
+**Title ideas** (yours to change): "I asked an AI to write HyperCard scripts, and made it prove they run" / "What Kiro
+changed when the thing I was building was a language".
 
-Fill the last column the day you publish. "Command" means a command you can run from the repo root in PowerShell.
+**Opening.** One scene. For example: you describe a times-table game to an AI, and a minute later it runs, and you can
+read every line of it. Then one sentence on why that is rare: most AI builders hand over code only a developer can fix.
 
-| Claim you might make | How to verify | Checked |
-| --- | --- | --- |
-| Bill Atkinson created HyperCard and died on June 5, 2025, aged 74 | Wikipedia "Bill Atkinson"; obituaries in Wired and Ars Technica (links in the post) | [ ] |
-| HyperCard ran from 1987 to 2004 | `.kiro/steering/product.md` says so; confirm against a primary source before quoting | [ ] |
-| The project was built during the submission period | `git log --format="%h %ad %s" --date=iso` (current history: 5 commits on 2026-11-07) | [ ] |
-| The interpreter never turns scripts into JavaScript | `.kiro/steering/tech.md`; `tests/mcp-docs.test.ts` covers `mcp/` only; read `src/interpreter/` for `eval` and `new Function` with `Select-String -Path src/interpreter/*.ts -Pattern 'eval\(|new Function'` | [ ] |
-| N tests pass | `npx vitest --run` (last result on 2026-11-07: 24 files, 354 passed, 1 skipped) and `npm run test:e2e` (15 passed in the run on 2026-11-07, excluding the screenshots spec) | [ ] |
-| Number of requirements | `.kiro/specs/stackyard-core/requirements.md`: 34 requirements, 210 criteria; MCP spec: 19 and 140 | [ ] |
-| The MCP server has 14 tools | `tests/mcp-stdio.test.ts` asserts `toHaveLength(14)`; `npx vitest --run tests/mcp-stdio.test.ts` | [ ] |
-| Kiro used the MCP server | **Not proven.** Only claim after you have watched it (`docs/demo-script.md` beat 6) | [ ] |
-| The AI wrote the stack with Gemini | **Not proven.** Only the fake provider has run. Claim only after a real run; say which model answered | [ ] |
-| Exported file runs offline with no network | `e2e/demo-path.spec.ts` (`npx playwright test e2e/demo-path.spec.ts`); try it by hand with Wi-Fi off | [ ] |
-| No accessibility problems | `e2e/a11y.spec.ts` found no *serious* axe issues on the main screens. Do not say "fully accessible" | [ ] |
-| Works on phones | **Not proven on real devices.** Emulated iPhone and Pixel profiles pass `e2e/mobile.spec.ts`; the iPhone profile used Chromium | [ ] |
-| Which Kiro surfaces you used | `docs/kiro-writeup-notes.md` section 1: IDE evidenced; CLI, Web, Crew not evidenced | [ ] |
-| Hooks "caught" something | Only `verify-on-stop` has run; it reported a runner crash that depends on the drive-letter case of the working directory (`c:\` fails, `C:\` passes; see `docs/build-log.md`), not a code bug (`verify.mjs` now uppercases the drive letter; the fix has not been seen firing in the hook itself). `reference-drift`, `guard-secrets` and `build-log` have no recorded run | [ ] |
-| A property test found a bug | **One, narrow case, and say it plainly.** The MCP path-safety property (`tests/mcp-properties.test.ts`, random file names) sometimes killed its test worker; the cause was the character U+10FFFF in a file name, which aborts Node 24.15.0 on Windows. Fixed in `mcp/names.ts` with a unit test (`tests/mcp-store.test.ts`). The property did not report a failed assertion; it crashed, and the input was found by logging. See the last entry of `docs/build-log.md`. No other property test has a recorded finding | [ ] |
-| License is MIT | `LICENSE` first line; the GitHub About box after you push (user action) | [ ] |
-| Gemini terms: adults only, paid services in EEA/CH/UK | `.kiro/steering/product.md` cites https://ai.google.dev/gemini-api/terms (effective Mar 23, 2026). Re-read the page before quoting | [ ] |
-| Free-tier limits | `.kiro/steering/product.md` says about 20 requests a day on 3.8 Flash and 500 on 3.5 Flash-Lite as of Oct 2026. Check AI Studio for the real numbers | [ ] |
-| Other tools (Decker, HyperCard Simulator, Kado, Taskade Genesis) | `.kiro/steering/product.md` lists them. Check each page the day you publish before saying anything about them | [ ] |
-| Fonts and art are original or open licence | `README.md` Disclosures; `src/samples/bitmap.ts`; `@fontsource` licences (SIL OFL 1.1) | [ ] |
+**The idea in three sentences** (in your words): HyperCard let teachers and shop owners build their own software because
+the language read like English; the AI has to write that language; and the app runs everything the AI writes before you
+see it.
+
+## Moments you can use, with where to check each
+
+### 1. The specs surfaced the AI's terms before any code
+Writing requirements first brought up the AI vendors' terms: both require users to be 18 or older. That turned into a
+product rule: the AI is for adult authors, and nothing built for players contains AI. Exported files and play links have
+none. Check: `docs/build-log.md` (first entry), `.kiro/steering/product.md`.
+
+### 2. The AI failed on a rule, then I measured instead of guessing
+You wrote a script that sends 12 fixed requests through the real function. The first request, a times-table quiz, failed
+all three attempts. Three causes, each found by reading the output:
+- the writer model ran at a reasoning setting chosen for speed; on the same four requests the low setting passed 1 of 4
+  and the next one up passed 4 of 4;
+- the model wrote 27-line handlers and repeated the mistake after being told "the limit is 25". Telling it how to fix
+  it in HyperTalk's terms (move the shared steps into the stack script) worked, telling it what was wrong did not;
+- a variable called `target` is a HyperTalk word, and the error gave the model nothing to act on.
+Result: 11 of 12 requests build a working stack, 4 of 12 on the first attempt. Check: `docs/eval/ai-eval-2026-11-11.md`,
+`scripts/eval-ai.ts`. Say the numbers from the day you publish: re-run `npm run eval:ai`.
+
+### 3. The language's own best-known sentence didn't parse
+`put the first word of the third line of field "hello" into field "goodbye"` is the line every HyperTalk introduction
+quotes (the 2004 paper in your downloads uses it). It failed until `the` before an ordinal was handled. Check:
+`scripts/check-language.ts` lists it.
+
+### 4. Kiro tested its own work through MCP
+Stackyard is an MCP server, and Kiro used it to create, check and export a stack. In the same session, Playwright MCP
+walked the app in a real browser and found things reading code would not: invisible hotspots couldn't be found in
+Author mode; a layout bug squeezed the card to 12 pixels at a 1024 by 490 window; and an arcade game's score could pass
+five without ending. Check: `docs/build-log.md` (Nov 11 entries), `scripts/check-mcp.mjs`.
+
+### 5. The agent is a careless user
+A 42-case suite throws path-escaping names, endless loops, runaway text and 12 simultaneous writes at the MCP server.
+Reading every answer by hand showed two tests passing for the wrong reason. Check: `scripts/check-mcp-edges.mjs`.
+
+### 6. A property test found a one-character bug
+Fed random stack names, a property test sometimes crashed its worker. The cause was U+10FFFF, which aborts Node 24 on
+Windows when used in a file name. Before the fix 3 runs in 25 crashed, after it 0 in 30. The tests were removed later
+when the project moved to headless checks; say so. Check: `docs/build-log.md` (final integration, Nov 7), `mcp/names.ts`.
+
+### 7. A hook found a bug about drive letters
+An end-of-turn hook that ran the tests failed in every parallel track, while the same tests passed by hand. Its own log
+showed `c:\` against `C:\`. Check: `docs/build-log.md` (Nov 7), commit `0fa9bea`.
+
+## What went wrong (include at least one; it makes the post read as yours)
+
+- The first welcome walkthrough got cut off at the top on a short laptop screen. Walking it at your own window size also
+  showed that an earlier CSS rule had been squeezing the stack screen on every window under 1240 pixels wide.
+- Two of the first MCP edge tests passed for the wrong reason (an endless loop "stopped" because of an unset variable, not
+  the time limit). Reading the output, not the green ticks, caught it.
+- [[Anything else only you know: a day you were stuck, a decision you reversed.]]
+
+## What to say about Kiro (only what you did)
+
+Specs for the parts with rules, steering for the constraints, hooks that guard the repository, a skill for agents, MCP
+servers for testing, and chat for the parts that needed taste. `docs/submission/kiro-writeup.md` has each with its
+evidence. [[Which of these changed how you work, and how? One honest paragraph beats a list.]]
+
+## Facts to verify on the day
+
+| Claim | Source to re-check |
+| --- | --- |
+| Bill Atkinson, March 17, 1951 to June 5, 2025 | Wikipedia; Wired or Ars Technica obituary |
+| HyperCard released 1987; HyperTalk is its language | Kyle Wheeler's 2004 paper "HyperTalk: The Language for the Rest of Us" (cite it) |
+| Test counts and pass rates | Run `npm run check` and `npm run eval:ai` that day |
+| Prize rules | [kiroween.devpost.com](https://kiroween.devpost.com/) and the Rules tab |
 
 ## Before you publish
 
-- [ ] Read it aloud. If a sentence sounds like a product page, rewrite it in how you would say it to a friend.
-- [ ] Every number in the post appears in the table above and was re-run that day.
-- [ ] Open the published URL in a private window. Check it is public and shows the date.
-- [ ] Paste the URL into the Devpost submission form.
+- [ ] Read it aloud; cut any sentence you wouldn't say.
+- [ ] Remove "delve", "leverage", "robust", "seamless" and similar, and any "it's not X, it's Y" pair used for effect.
+- [ ] Every number matches a command you ran this week.
+- [ ] The first paragraph says it was written for Kiroween 2026.
+- [ ] Link the live app and the repository near the top.
