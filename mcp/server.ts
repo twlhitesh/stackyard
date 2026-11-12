@@ -41,7 +41,7 @@ async function main(): Promise<void> {
   const trace = traceConfig.enabled
     ? (name: string) => {
         const t = createTracer(traceConfig, name);
-        t.context({ sessionId, tags: ["mcp"], judge: true });
+        t.context({ sessionId, tags: ["mcp"] });
         const flush = t.flush.bind(t);
         t.flush = (ms) => {
           const p: Promise<void> = flush(ms).finally(() => pending.delete(p));
