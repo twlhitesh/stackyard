@@ -8,6 +8,8 @@
   --desk: #271f3d;
   --desk-dot: #3a2f58;
   --pumpkin: #f2832e;
+  /* the same orange, dark enough to read as small text on cream (about 5.9:1) */
+  --pumpkin-ink: #a63f06;
   --lantern: #f6c453;
   --moss: #8fc9a2;
   --rose: #ee7d8c;

@@ -390,6 +390,8 @@ body:has(.mp) .ds-foot-narrow { padding-bottom: 96px; }
 .ds-chalk .ds-kbd { background: transparent; color: var(--chalk); border-color: #f1ede288; font: 15px/1.1 "Patrick Hand", var(--font-ui); }
 .ds-chalk-music { display: flex; align-items: center; gap: 2px; font-size: 16px; color: var(--chalk-dim); }
 .ds-chalk-music select { max-width: 124px; min-height: 28px; padding: 4px 4px; border: 0; border-bottom: 1.5px solid #f1ede244; background: transparent; color: var(--chalk); font: 16px/1.1 "Patrick Hand", var(--font-ui); cursor: pointer; }
+/* the slate is drawn smaller on a phone, so the dropdown starts taller there to stay a 24px target */
+@media (max-width: 900px) { .ds-chalk-music select { min-height: 40px; } }
 .ds-chalk-music select option { color: #1e1914; background: #f6efe0; }
 .ds-chalk-music select:focus-visible { outline: 2px solid #ffb46a; outline-offset: 2px; }
 /* a button drawn in chalk; the main one in orange chalk */
