@@ -730,6 +730,7 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
       <label className="ds-chalk-head" htmlFor="ds-idea">Burn a new disc</label>
       <textarea
         id="ds-idea"
+        name="idea"
         rows={3}
         value={idea}
         maxLength={2000}
@@ -744,7 +745,7 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
         {/* the music Burn will start: guessed from your words, yours to change or turn off */}
         <label className="ds-chalk-music" title={withMusic ? (moodPick ? "Music while it burns" : "Music while it burns, guessed from your words") : "No music while it burns"}>
           <span aria-hidden="true">♪</span>
-          <select aria-label="Music while it burns" value={withMusic ? mood : "off"} onChange={(e) => (e.target.value === "off" ? setWithMusic(false) : (setWithMusic(true), setMoodPick(e.target.value as Mood), music.warm(e.target.value as Mood)))}>
+          <select id="ds-music" name="music" aria-label="Music while it burns" value={withMusic ? mood : "off"} onChange={(e) => (e.target.value === "off" ? setWithMusic(false) : (setWithMusic(true), setMoodPick(e.target.value as Mood), music.warm(e.target.value as Mood)))}>
             {MOOD_LIST.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
             <option value="off">No music</option>
           </select>

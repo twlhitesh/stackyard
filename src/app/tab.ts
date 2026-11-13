@@ -12,6 +12,12 @@ export function setTitle(t: string): void {
   if (document.title !== t) document.title = t;
 }
 
+/** The page's own address as its canonical link, so search engines don't treat /about and /stackyard as copies of the home page. */
+export function setCanonical(path: string): void {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const href = `${location.origin}${path}`;
+  if (link && link.href !== href) link.href = href;
+}
 export function setThemeColor(c: string): void {
   let m = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!m) {

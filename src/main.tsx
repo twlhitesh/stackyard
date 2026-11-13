@@ -27,7 +27,7 @@ import { useRoute } from "./app/route";
 
 import Site from "./app/Site";
 import { markReady } from "./app/ready";
-import { setThemeColor, setTitle } from "./app/tab";
+import { setCanonical, setThemeColor, setTitle } from "./app/tab";
 import { CrashScreen } from "./app/Crash";
 const App = lazy(() => import("./app/App").then((m) => ({ default: m.App })));
 const About = lazy(() => import("./app/About"));
@@ -39,6 +39,7 @@ function Root() {
   const route = useRoute();
   useEffect(() => {
     document.documentElement.dataset.route = route === "/stackyard" ? "app" : "home";
+    setCanonical(route);
     // the computer sets its own title and toolbar colour as you move around it (App.tsx, tab.ts)
     if (route !== "/stackyard") {
       setTitle(route === "/about" ? "How Stackyard works · Stackyard" : "Stackyard: describe an app, get one you can read");
