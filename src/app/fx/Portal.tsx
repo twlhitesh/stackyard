@@ -93,6 +93,8 @@ export function Portal({ scroller, to = "/stackyard" }: { scroller: React.RefObj
     label.current?.style.setProperty("transform", `translate(${Math.min(x + 18, w - 150)}px, ${y + 18}px)`);
   };
 
+  const hint = coarse && phase === "idle" ? "Tap & hold" : SAYS[phase];
+
   return (
     <div
       ref={host}
@@ -100,7 +102,7 @@ export function Portal({ scroller, to = "/stackyard" }: { scroller: React.RefObj
       data-phase={phase}
       role="button"
       tabIndex={0}
-      aria-label="Enter Stackyard. Hold the mouse button on the rings and let go, or press Enter"
+      aria-label={`${hint}. Hold the rings, then let go! Enter Stackyard by holding the mouse button on the rings and letting go, or press Enter.`}
       onPointerEnter={(e) => {
         const [x, y] = at(e);
         api.current?.pointerEnter(x, y);
@@ -134,7 +136,7 @@ export function Portal({ scroller, to = "/stackyard" }: { scroller: React.RefObj
       }}
     >
       <div ref={label} className="portal-label" aria-hidden="true">
-        <span>{coarse && phase === "idle" ? "Tap & hold" : SAYS[phase]}</span>
+        <span>{hint}</span>
         <i />
       </div>
       <PortalMascot phase={phase} awake={awake} entered={entered} />

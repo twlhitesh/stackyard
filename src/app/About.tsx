@@ -60,7 +60,7 @@ export default function About() {
         </div>
         <button className="site-cta" onClick={() => navigate("/stackyard")} onPointerEnter={preloadApp} onFocus={preloadApp}>
           <span className="cta-long">Enter Stackyard</span>
-          <span className="cta-short" aria-hidden="true">Enter</span>
+          <span className="cta-short">Enter</span>
         </button>
       </nav>
       <main className="about" ref={main} aria-labelledby="about-title">

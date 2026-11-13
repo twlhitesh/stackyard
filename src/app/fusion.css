@@ -166,7 +166,7 @@ body:has(.stackscreen) { background: var(--chrome-paper) var(--dither-desk); bac
 .eye-cell:focus-visible { outline-offset: -6px; }
 .ways-preview { display: flex; align-items: center; gap: 32px; padding: 28px clamp(24px, 4vw, 64px); min-width: 0; }
 .ways-body { min-width: 0; max-width: 30em; }
-.ways-body h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
+.ways-body h2 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
 .ways-body p { margin: 0 0 10px; color: var(--chrome-ink); line-height: 1.5; }
 
 /* the demo: a plain cream section, the card on its own window */
@@ -230,5 +230,5 @@ body:has(.stackscreen) { background: var(--chrome-paper) var(--dither-desk); bac
 
 /* who it is for: the person under the pointer, said big */
 .ways-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.ways-big { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; margin: 0 0 18px !important; max-width: 20em; }.ways-preview .ways-body h3 { font-family: var(--font-ui); font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+.ways-big { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; margin: 0 0 18px !important; max-width: 20em; }.ways-preview .ways-body h2 { font-family: var(--font-ui); font-size: 17px; font-weight: 700; margin: 0 0 12px; }
 .ways-body .ways-big { line-height: 1.22; margin-bottom: 20px; }

@@ -51,7 +51,7 @@ const Ways = memo(function Ways() {
       <aside className="ways-preview" aria-live="polite">
         <div className="ways-body">
           <p className="ways-eyebrow">Made for</p>
-          <h3>{now.who}</h3>
+          <h2>{now.who}</h2>
           <p className="ways-big">{now.line}</p>
           <button className="push default" onClick={() => enter(`?ai=${encodeURIComponent(now.idea)}`)}>Start with this</button>
         </div>
@@ -107,7 +107,7 @@ export default function Site() {
         </div>
         <button className="site-cta" onClick={() => enter()} onPointerEnter={preloadApp} onFocus={preloadApp}>
           <span className="cta-long">Enter Stackyard</span>
-          <span className="cta-short" aria-hidden="true">Enter</span>
+          <span className="cta-short">Enter</span>
         </button>
       </nav>
       <main className="home site" aria-label="Stackyard" ref={mainRef}>

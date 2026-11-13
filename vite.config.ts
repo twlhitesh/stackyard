@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 /** In development, serve /api/* with the same handlers Vercel runs in production. */
 function devApi(): Plugin {
@@ -44,7 +46,17 @@ function devApi(): Plugin {
 function siteUrl(env: Record<string, string>): Plugin {
   const raw = env.SITE_URL || process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
   const url = raw.replace(/\/+$/, "");
-  return { name: "stackyard-site-url", transformIndexHtml: (html) => html.replaceAll("%SITE_URL%", url) };
+  return {
+    name: "stackyard-site-url",
+    transformIndexHtml: (html) => html.replaceAll("%SITE_URL%", url),
+    // robots.txt and sitemap.xml must give absolute addresses, so the copies in the build get the same fill-in
+    closeBundle() {
+      for (const name of ["robots.txt", "sitemap.xml"]) {
+        const file = resolve(process.cwd(), "dist", name);
+        if (existsSync(file)) writeFileSync(file, readFileSync(file, "utf8").replaceAll("%SITE_URL%", url));
+      }
+    },
+  };
 }
 
 export default defineConfig(({ mode }) => {
