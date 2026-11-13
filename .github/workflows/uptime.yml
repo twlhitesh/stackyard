@@ -75,7 +75,7 @@ jobs:
 
           // 1. The app itself: status 200 and it is the Stackyard page.
           const page = await get(base + "/");
-          if (!page.text.includes("<title>Stackyard</title>") || !page.text.includes('id="root"')) {
+          if (!/<title>Stackyard[:<]/.test(page.text) || !page.text.includes('id="root"')) {
             fail(`${base}/ answered 200 but does not look like the Stackyard app (no Stackyard title or root element).`);
           }
           console.log(`OK  ${base}/ returned 200 and contains the app.`);
