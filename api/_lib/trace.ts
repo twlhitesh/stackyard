@@ -186,7 +186,8 @@ export function createTracer(cfg: TraceConfig, traceName: string, f: typeof fetc
       try {
         const traceBody = {
           resourceSpans: [{
-            resource: { attributes: attrs({ "service.name": "stackyard-api" }) },
+            // the environment is also a resource attribute so that every observation carries it, not only the root
+            resource: { attributes: attrs({ "service.name": "stackyard-api", "deployment.environment.name": cfg.environment }) },
             scopeSpans: [{ scope: { name: "stackyard" }, spans: [root, ...spans] }],
           }],
         };

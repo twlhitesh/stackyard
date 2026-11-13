@@ -101,9 +101,9 @@ jobs:
           console.log(`OK  /api/status returned 200: state=${body.state}, mode=${body.mode}.`);
 
           if (body.state === "off") {
-            fail("The AI helper is switched off (state=off). Check GEMINI_API_KEY and AI_ENABLED in the Vercel environment variables, then redeploy.");
+            fail("The AI helper is switched off (state=off). Check AZURE_AI_KEY, GROQ_API_KEY and AI_ENABLED in the Vercel environment variables, then redeploy.");
           }
           if (body.state === "out_of_quota") {
-            console.log("::warning::The AI helper has used its visitor budget for today (state=out_of_quota).");
+            console.log("::warning::The AI helper has used its daily call budget (state=out_of_quota).");
           }
           EOF
