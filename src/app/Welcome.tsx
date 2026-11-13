@@ -70,7 +70,7 @@ const STEPS: Step[] = [
     title: "Describe a new one here",
     text: [
       'Write what you want on the slate, like "a spelling quiz for my class", and press Enter. The AI writes the cards and the scripts, and Stackyard presses every button before you see it.',
-      "The AI is for adults. Everything else works without it.",
+      "Everything except the AI works without it.",
     ],
   },
   {

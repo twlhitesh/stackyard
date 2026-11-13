@@ -71,7 +71,7 @@ function AskBand() {
         <h2 id="ask-title">Try asking for one</h2>
         <p>The AI can only use commands from Stackyard's language reference. Before you see the result, Stackyard reads every script, presses the buttons on a hidden copy and runs the AI's own small tests, then tells you exactly what it checked. If something breaks, the AI gets the error in plain English and tries again, up to three times.</p>
         {firstTry !== null && <p className="ask-stat"><strong>{firstTry}%</strong> of finished stacks in the last 7 days needed no fixing.</p>}
-        <p className="fine">You need to be 18 or older to use the AI. Don't type anything private.</p>
+        <p className="fine">Don't type anything private.</p>
       </div>
       <div className="ask-ideas">
         {IDEAS.map((idea) => (

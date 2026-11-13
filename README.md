@@ -37,8 +37,7 @@ More in [docs/screenshots](docs/screenshots/README.md).
 | Langfuse tracing of the AI function and MCP tool calls | Verified against a local OTLP receiver. **Not yet connected to a real Langfuse project** (`docs/observability.md`) |
 | Not verified | Deployment, real phones, screen readers, the real AI from a deployed copy |
 
-`npm run check` runs the typecheck and all headless checks; CI runs it on every push. There is no unit-test framework:
-the owner tests the interface by hand.
+`npm run check` runs the typecheck and all headless checks; CI runs it on every push. There is no unit-test framework. The headless checks include the AI function's limits and retry tokens (`check:api`) and\nproperties over random stacks and change sets (`check:properties`). The owner tests the interface by hand.
 
 ## Try it
 
@@ -57,7 +56,7 @@ npm run dev       # http://localhost:5173 is the website, /stackyard is the comp
   adds, copies and deletes cards, and opens the card, background or stack script. Parts stay on the card when dragged.
 - **Tools > Message** runs one line of HyperTalk (`put 2 + 2`).
 - **Export** saves the stack as one HTML file that runs offline, with no account and no AI.
-- **AI** writes a stack from a description. It is for adults (18+) and needs the AI keys (`.env.example`).
+- **AI** writes a stack from a description. It needs the AI keys (`.env.example`).
   Everything else works without it.
 
 ## How it works
@@ -81,7 +80,7 @@ describe ──► api/generate ──► writer model (Azure gpt-5-mini, Groq b
 - **`src/model/`** stack types and schema. **`src/export/`** single-file export and play links.
   **`src/player/`** the read-only runtime inlined into exported files, with a Content-Security-Policy that blocks the network.
 - **`src/ai/`** the AI format, change sets, prompts and protocol, shared by the app and the function.
-- **`api/`** the serverless functions. `_lib/handler.ts` holds the logic: origin check, 18+ gate,
+- **`api/`** the serverless functions. `_lib/handler.ts` holds the logic: origin check, hourly allowance,
   per-visitor and daily limits, dollar fences for pictures, signed retry tokens, model fallback. `_lib/trace.ts` is the
   Langfuse tracer.
 - **`mcp/`** the MCP server: 14 tools to list, create, edit, validate, run and export stacks, using the same
@@ -134,8 +133,7 @@ With `LANGFUSE_*` keys in `.env.local`, every tool call is traced, and one serve
 - **Design influences:** motion studied from peabodyhouse.com, contentarchitecture.dev and previouslyinstalled.com;
   the classic look from hcsimulator.com. Only observed behaviour was rebuilt, in new code; no code, fonts or art from
   those sites is included (`docs/research/`).
-- **AI vendors:** Azure AI Foundry and Groq, both used within their terms. Both require users to be 18 or older, so the
-  AI is behind an 18+ confirmation and nothing built for players contains AI. Neither trains on prompts.
+- **AI vendors:** Azure AI Foundry and Groq, both used within their terms. Both require users to be 18 or older; this build is used only by its author and the judges, and nothing built for players contains AI. Neither trains on prompts.
 - No Apple names, fonts, icons or sounds are used. HyperCard is described only as history.
 
 ## Submission

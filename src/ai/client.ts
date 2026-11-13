@@ -12,24 +12,6 @@ export type GenResult =
   | { ok: true; kind: "changes"; result: ChangeResult; attempts: number }
   | { ok: false; message: string; code?: string };
 
-export const ADULT_KEY = "stackyard:adult";
-
-
-export const isAdultConfirmed = (): boolean => {
-  try {
-    return localStorage.getItem(ADULT_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-export const confirmAdult = (): void => {
-  try {
-    localStorage.setItem(ADULT_KEY, "1");
-  } catch {
-    /* stays unconfirmed */
-  }
-};
-
 export { fetchStatus } from "./status";
 
 export function stackForAi(stack: Stack): Stack {
@@ -87,14 +69,14 @@ export interface GenOptions {
 }
 
 export async function runGeneration(opts: GenOptions & { mode: GenMode; text: string; stack?: Stack }): Promise<GenResult> {
-  const body: GenerateRequest = { mode: opts.mode, text: opts.text, stack: opts.stack ? stackForAi(opts.stack) : undefined, adult: isAdultConfirmed(), attempt: 1 };
+  const body: GenerateRequest = { mode: opts.mode, text: opts.text, stack: opts.stack ? stackForAi(opts.stack) : undefined, attempt: 1 };
   if (body.stack && JSON.stringify(body.stack).length > MAX_STACK_JSON_BYTES) return { ok: false, message: "This stack is too big to send to the AI. Try a smaller change, or edit it by hand.", code: "bad_request" };
   return converse<GenResult>(body, { ...opts, firstStage: "Writing the cards and scripts" }, async (data) => {
     if (data.kind === "stack") {
       const checked = loadStack(JSON.parse(JSON.stringify(data.stack)));
       if (!checked.ok) return { ok: false, message: "The AI's answer failed Stackyard's final check. Try again.", code: "failed" };
       const why: { text?: string } = {};
-      const drawn = data.art?.length && data.genId ? await drawPictures(checked.stack, data.art, data.genId, body, opts, why) : null;
+      const drawn = data.art?.length && data.genId ? await drawPictures(checked.stack, data.art, data.genId, opts, why) : null;
       const stack = drawn ?? checked.stack;
       return { ok: true, kind: "stack", stack, attempts: data.attempts, coverage: data.coverage, pictures: drawn ? stack.cards.filter((c) => c.picture).length : 0, planned: data.art?.length ?? 0, pictureProblem: why.text };
     }
@@ -113,7 +95,7 @@ export async function runGeneration(opts: GenOptions & { mode: GenMode; text: st
  * the result goes through loadStack again before anyone sees it.
  */
 /** `why` gets the first reason the server gave for not drawing a picture, so the person is told instead of left guessing. */
-async function drawPictures(stack: Stack, jobs: ArtJob[], genId: string, gen: GenerateRequest, opts: GenOptions, why: { text?: string } = {}): Promise<Stack | null> {
+async function drawPictures(stack: Stack, jobs: ArtJob[], genId: string, opts: GenOptions, why: { text?: string } = {}): Promise<Stack | null> {
   let done = 0;
   const say = () => opts.onStage(jobs.length === 1 ? "Drawing the picture" : `Drawing the pictures (${done} of ${jobs.length} done)`);
   say();
@@ -123,7 +105,7 @@ async function drawPictures(stack: Stack, jobs: ArtJob[], genId: string, gen: Ge
     opts.signal.addEventListener("abort", () => (clearTimeout(t), ok()), { once: true });
   });
   const drawOne = async (job: ArtJob): Promise<Extract<DrawResponse, { ok: true }> | null> => {
-    const req: DrawRequest = { job, genId, adult: gen.adult };
+    const req: DrawRequest = { job, genId };
     // The illustrator takes 15 pictures a minute. When it says it is busy, wait for the minute to roll over and ask
     // again; a picture that did not come back gets two more tries. Money limits and refusals are final.
     for (let attempt = 0; attempt < 6 && !opts.signal.aborted; attempt++) {
@@ -197,7 +179,7 @@ export interface HelpOptions {
 export async function runScriptHelp(opts: HelpOptions): Promise<HelpResult> {
   const { kind, ref, script, stack } = opts;
   const explain = kind === "explain";
-  const body: GenerateRequest = { mode: kind, text: "", adult: isAdultConfirmed(), attempt: 1, script, label: describeRef(stack, ref), ...(explain ? {} : { stack: stackForAi(stack), target: ref, problem: opts.problem ?? "" }) };
+  const body: GenerateRequest = { mode: kind, text: "", attempt: 1, script, label: describeRef(stack, ref), ...(explain ? {} : { stack: stackForAi(stack), target: ref, problem: opts.problem ?? "" }) };
   if (body.stack && JSON.stringify(body.stack).length > MAX_STACK_JSON_BYTES) return { ok: false, message: "This stack is too big to send to the AI. Try a smaller change, or edit it by hand.", code: "bad_request" };
   return converse<HelpResult>(body, { ...opts, firstStage: explain ? "Reading the script" : "Looking for the mistake" }, async (data) => {
     if (data.kind === "explanation") {

@@ -90,7 +90,8 @@ Defaults worth knowing (from `api/_lib/config.ts`; set a variable only to change
 | --- | --- | --- |
 | `AZURE_REASONING_EFFORT` | `low` | `minimal` passed 1 of 4 test builds where `low` passed 4 of 4 (`docs/eval/`) |
 | `AI_PRIMARY_MODEL`, `AI_FALLBACK_MODEL` | `azure:writer`, then `groq:openai/gpt-oss-120b` | `<provider>:<model>` |
-| `AI_DAILY_BUDGET` | 3000 | model calls for everyone together, per Pacific day. There are no per-person limits |
+| `AI_DAILY_BUDGET` | 3000 | model calls for everyone together, per Pacific day |
+| `AI_BUILDS_PER_VISITOR_HOUR` | 40 | new builds one visitor may start per hour (a guard against scripts) |
 | `AI_ART_DAILY_USD`, `AI_ART_TOTAL_USD` | 6, 80 | picture dollars per day, and ever. The lifetime cap is the hard stop that protects the $100 credit |
 | `AI_MAX_PICTURES_PER_STACK` | 12 | |
 | `AI_ENABLED`, `AI_ART_ENABLED` | on | set `false` to switch text or pictures off without removing keys |
@@ -120,7 +121,7 @@ Then walk the demo path in a browser (`docs/demo-script.md`): open a sample, pre
 
 ## 7. Smoke test of AI generation
 
-In the live app: tick 18+, and ask for something small. A stack should arrive with a line
+In the live app, ask for something small. A stack should arrive with a line
 saying how many buttons the checker pressed. With Langfuse keys set, the build appears in Langfuse as `ask-helper`.
 
 From the command line, the same requests as the local evaluation can be sent to any copy of the function with

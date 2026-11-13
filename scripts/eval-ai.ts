@@ -75,7 +75,7 @@ async function ask(body: GenerateRequest): Promise<GenerateResponse> {
 async function one(prompt: string): Promise<Row> {
   const t0 = Date.now();
   const row: Row = { prompt, passed: false, attempts: 0, seconds: 0, cards: 0, buttons: "-", complete: false, problems: [], failure: "" };
-  let body: GenerateRequest = { mode: "create", text: prompt, adult: true, attempt: 1 };
+  let body: GenerateRequest = { mode: "create", text: prompt, attempt: 1 };
   for (;;) {
     row.attempts = body.attempt;
     const res = await ask(body);
@@ -90,7 +90,7 @@ async function one(prompt: string): Promise<Row> {
     }
     if (!res.ok && res.retry) {
       row.problems = res.issues.slice(0, 4);
-      body = { mode: "create", text: prompt, adult: true, attempt: res.attempt, genId: res.genId, token: res.token, feedback: { issues: res.issues, previous: res.previous } };
+      body = { mode: "create", text: prompt, attempt: res.attempt, genId: res.genId, token: res.token, feedback: { issues: res.issues, previous: res.previous } };
       continue;
     }
     row.failure = res.ok ? "unexpected answer" : `${res.code}: ${res.message}`;

@@ -43,10 +43,13 @@ export class UpstashStore implements CounterStore {
     if (!r.ok) throw new Error(`store ${r.status}`);
     return ((await r.json()) as { result: unknown }).result;
   }
+  /** One round trip: add, then set the lifetime only if the key has none (NX), so a key can never be left without an expiry. */
   async incr(key: string, ttl: number, by = 1): Promise<number> {
-    const n = Number(by === 1 ? await this.cmd("INCR", key) : await this.cmd("INCRBY", key, by));
-    if (n === by) await this.cmd("EXPIRE", key, ttl);
-    return n;
+    const r = await this.f(`${this.url}/pipeline`, { method: "POST", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" }, body: JSON.stringify([["INCRBY", key, by], ["EXPIRE", key, ttl, "NX"]]) });
+    if (!r.ok) throw new Error(`store ${r.status}`);
+    const first = ((await r.json()) as { result?: unknown; error?: string }[])[0];
+    if (!first || first.error) throw new Error("store error");
+    return Number(first.result);
   }
   async get(key: string): Promise<number> {
     return Number((await this.cmd("GET", key)) ?? 0);

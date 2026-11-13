@@ -37,6 +37,8 @@ export interface AiConfig {
   primaryModel: string;
   fallbackModel: string;
   dailyBudget: number; // provider requests per day, all users
+  /** new builds one visitor may start per hour; a loose guard against scripts, far above what a person does */
+  hourlyBuildsPerVisitor: number;
   salt: string;
   tokenSecret: string;
   allowedOrigins: string[];
@@ -79,6 +81,7 @@ export function readConfig(env: Env): AiConfig {
     primaryModel,
     fallbackModel,
     dailyBudget: int(env.AI_DAILY_BUDGET, 3000),
+    hourlyBuildsPerVisitor: int(env.AI_BUILDS_PER_VISITOR_HOUR, 40),
     salt: env.AI_SALT || "stackyard-dev-salt",
     tokenSecret: env.AI_TOKEN_SECRET || env.AI_SALT || "stackyard-dev-secret",
     allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),

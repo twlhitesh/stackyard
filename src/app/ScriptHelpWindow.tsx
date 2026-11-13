@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { confirmAdult, isAdultConfirmed, runScriptHelp, type HelpResult } from "../ai/client";
+import { runScriptHelp, type HelpResult } from "../ai/client";
 import { unavailableText, useStatus } from "./aiStatus";
 import type { ScriptHelpRequest, Workspace } from "./store";
 import { Window } from "./Window";
@@ -10,7 +10,6 @@ type Answer = Extract<HelpResult, { ok: true }>;
 export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRequest }) {
   const explain = req.kind === "explain";
   const status = useStatus();
-  const [adult, setAdult] = useState(isAdultConfirmed());
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -26,7 +25,6 @@ export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRe
   };
 
   async function go() {
-    confirmAdult();
     setError("");
     setAnswer(null);
     ctl.current = new AbortController();
@@ -53,12 +51,6 @@ export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRe
         <>
           <p>{explain ? "The AI reads this script and explains it in a few plain sentences." : "The AI looks for the mistake and suggests a corrected script. Stackyard checks it first, and nothing changes unless you accept."}</p>
           {!explain && req.problem && <p className="hint">The problem: {req.problem}</p>}
-          {!isAdultConfirmed() && (
-            <label className="row">
-              <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              <span>I'm 18 or older. The AI is for adults; the rest of Stackyard is for everyone.</span>
-            </label>
-          )}
           <p className="hint">{explain ? "The script is sent to the AI service." : "The script and the cards and scripts of your stack (not the pictures) are sent to the AI service."}{status?.mode === "free" ? " Please don't keep private information in them. The free service may use what it receives to improve its products." : ""}</p>
         </>
       )}
@@ -77,7 +69,7 @@ export function ScriptHelpWindow({ ws, req }: { ws: Workspace; req: ScriptHelpRe
       <div className="win-actions">
         <button className="push" onClick={close}>{running ? "Cancel" : answer?.kind === "fix" ? "No thanks" : "Close"}</button>
         {!blocked && answer?.kind === "fix" && <button className="push default" onClick={() => applyFix(answer.script, answer.summary)}>Use this fix</button>}
-        {!blocked && !answer && <button className="push default" disabled={running || !(adult || isAdultConfirmed())} onClick={() => void go()}>{explain ? "Explain it" : "Fix it"}</button>}
+        {!blocked && !answer && <button className="push default" disabled={running} onClick={() => void go()}>{explain ? "Explain it" : "Fix it"}</button>}
       </div>
     </Window>
   );

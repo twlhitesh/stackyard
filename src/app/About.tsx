@@ -250,7 +250,7 @@ export default function About() {
               <ul className="about-list">
                 <li><strong>Scripts are sandboxed.</strong> They can't reach the page, the network or your files, only the stack's own cards and fields.</li>
                 <li><strong>Nothing you type to the AI is stored.</strong> The server keeps daily counters only. A visitor is a salted hash, never an address.</li>
-                <li><strong>The AI is for adults.</strong> Both AI vendors require users to be 18 or older, so the AI asks first, and nothing made for players contains AI.</li>
+                <li><strong>Nothing made for players contains AI.</strong> Exported files and play links have no AI in them, so a stack can go to a class or a family.</li>
                 <li><strong>Exported files are closed.</strong> They block all network access, so a shared stack can't call home.</li>
                 <li><strong>Spending has a fence.</strong> Pictures have a daily and a lifetime dollar limit, so the AI credit can't run out by surprise.</li>
               </ul>

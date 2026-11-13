@@ -1,7 +1,7 @@
 import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEntry } from "../ai/changes";
-import { confirmAdult, isAdultConfirmed, runGeneration } from "../ai/client";
+import { runGeneration } from "../ai/client";
 import { unavailableText, useStatus } from "./aiStatus";
 import type { Workspace } from "./store";
 import { BuildSkeleton } from "./BuildSkeleton";
@@ -14,7 +14,6 @@ const CHANGE_EXAMPLES = ["Add a score counter", "Add a Home button to every card
 function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
   const status = useStatus();
   const [text, setText] = useState(ws.aiDraft);
-  const [adult, setAdult] = useState(isAdultConfirmed());
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const ctl = useRef<AbortController | null>(null);
@@ -29,20 +28,15 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
     ws.emit();
   };
 
-  // the home page's Build it starts the build straight away (once the 18+ box was ticked before)
+  // the home page's Build it starts the build straight away
   useEffect(() => {
     if (!ws.aiAutostart) return;
     ws.aiAutostart = false;
-    if (adult && valid && !blocked) ((pendingStart.current = false), void go());
+    if (valid && !blocked) void go();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Build it from the home page waits for the 18+ box on the very first use; ticking it then starts the build
-  const pendingStart = useRef(ws.aiAutostart);
-
-  async function go(ok = adult) {
-    if (!ok) return;
-    confirmAdult();
+  async function go() {
     setError("");
     ctl.current = new AbortController();
     const res = await runGeneration({ mode, text: text.trim(), stack: mode === "change" ? ws.stack! : undefined, onStage: (s: string) => (setStage(s), ws.setAiStage(s)), signal: ctl.current.signal });
@@ -94,17 +88,12 @@ function Prompt({ ws, mode }: { ws: Workspace; mode: "create" | "change" }) {
           </div>
           {free && <p className="hint">Don't type anything private.</p>}
           <p className="hint">The AI writes HyperTalk and draws a picture for each card. Stackyard presses every button on a copy before you see anything, and you can read every script. A build takes about a minute.</p>
-          {!isAdultConfirmed() && (
-            <label className={`ai-age${pendingStart.current ? " waiting" : ""}`}>
-              <input type="checkbox" checked={adult} onChange={(e) => (setAdult(e.target.checked), e.target.checked && pendingStart.current && valid && !blocked && ((pendingStart.current = false), void go(true)))} />
-              <span>{pendingStart.current ? <strong>Tick this and I'll start building. </strong> : null}I'm 18 or older. The AI is for adults; the rest of Stackyard is for everyone.</span>
-            </label>
-          )}        </>
+        </>
       )}
       {error && <p role="alert">{error}</p>}
       <div className="win-actions">
         <button className="push" onClick={close}>{running ? "Cancel" : "Close"}</button>
-        {!blocked && <button className="push default" disabled={running || !valid || !adult} onClick={() => void go()}>{mode === "create" ? "Make it" : "Change it"}</button>}
+        {!blocked && <button className="push default" disabled={running || !valid} onClick={() => void go()}>{mode === "create" ? "Make it" : "Change it"}</button>}
       </div>
     </Window>
   );

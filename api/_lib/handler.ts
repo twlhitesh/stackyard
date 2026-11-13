@@ -22,8 +22,10 @@ export interface Deps {
 }
 
 const DAY = 48 * 3600;
-/** When the primary model failed to answer, the time (ms since 1970) before which requests skip it. */
-let primaryCoolsDownAt = 0;
+/** The lifetime picture total has to outlast the whole event. */
+const TOTAL_TTL = 400 * 24 * 3600;
+/** Present (for 90 s) after the primary model failed fast; requests skip it meanwhile. Kept in the store so every server instance agrees. */
+const PRIMARY_DOWN_KEY = "primary-down";
 const STAT_NAMES = ["started", "completed", "failed", "firstTry", "attemptsTotal", "fallback", "blocks", "refusals", "vf_syntax", "vf_unknown", "vf_reference", "vf_runtime", "vf_limit", "vf_style", "vf_format", "pictures", "pictureCache", "pictureFail"];
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -63,6 +65,15 @@ function artTicket(c: AiConfig, genId: string, visitor: string, a: Pick<ArtJob, 
   return hmac(c.tokenSecret, `art|${genId}|${visitor}|${a.card}|${artKey(a.prompt, a.spots)}`);
 }
 
+/**
+ * The token that lets a build continue on its next attempt. It covers the feedback the app sends back (the checker's
+ * problems and the model's earlier answer), so the app can pass them on but cannot change them: they go into the
+ * model's conversation, and only this function may write there.
+ */
+function retryToken(c: AiConfig, genId: string, attempt: number, visitor: string, feedback: GenerateRequest["feedback"]): string {
+  return hmac(c.tokenSecret, `retry|${genId}|${attempt}|${visitor}|${sha(JSON.stringify([feedback?.issues, feedback?.previous]))}`);
+}
+
 /** One stable, verb-first name per kind of request, so Langfuse can group them. */
 const STEP_NAME: Record<GenerateRequest["mode"], string> = { create: "write-stack", change: "change-stack", explain: "explain-script", fix: "fix-script" };
 
@@ -88,22 +99,25 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     const r: GenerateRequest = v.req;
 
     if (!c.enabled) return fail("off", "The AI helper is turned off right now. Everything else in Stackyard still works.");
-    if (!r.adult) return fail("age", "The AI helper is for adults (18 or older). Everything else in Stackyard still works.");
     const visitor = visitorId(req, c);
 
     // ---- limits ----
     const budgetKey = `budget:${today}`;
-    const used = await d.store.get(budgetKey);
     const quotaMsg = "The AI helper is resting until tomorrow (it resets at midnight Pacific Time). Everything else in Stackyard works.";
-    if (used >= c.dailyBudget) {
+    if ((await d.store.get(budgetKey)) >= c.dailyBudget) {
       await stat("refusals");
       return fail("quota", quotaMsg);
     }
     let genId = r.genId ?? "";
     if (r.attempt === 1) {
+      // a new build is the expensive thing to repeat, so each visitor gets a generous hourly allowance of them
+      if ((await d.store.incr(`rate:${visitor}:${Math.floor(now.getTime() / 3_600_000)}`, 2 * 3600)) > c.hourlyBuildsPerVisitor) {
+        await stat("refusals");
+        return fail("limit", "That is a lot of requests in one hour. Please wait a little and try again. Everything else in Stackyard works.");
+      }
       genId = randomUUID();
       await stat("started");
-    } else if (!safeEqual(hmac(c.tokenSecret, `${genId}.${r.attempt}.${visitor}`), r.token ?? "")) {
+    } else if (!safeEqual(retryToken(c, genId, r.attempt, visitor, r.feedback), r.token ?? "")) {
       return fail("bad_request", "That request was not understood.", 400);
     }
     tr.context({ sessionId: genId, userId: visitor, tags: [r.mode] });
@@ -120,6 +134,8 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     tr.result({ input: { mode: r.mode, request: r.text || r.script || "" }, meta: { mode: r.mode, attempt: r.attempt, tier: c.tier } });
     const hasFallback = !!c.fallbackModel && c.fallbackModel !== c.primaryModel;
     const call = async (model: string, timeoutMs: number): Promise<ProviderResult> => {
+      // the call is paid for when it starts: counting first keeps simultaneous requests from all slipping under the limit
+      if ((await d.store.incr(budgetKey, DAY)) > c.dailyBudget) return { kind: "quota" };
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), timeoutMs);
       const t0 = Date.now();
@@ -129,7 +145,6 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
         return out;
       } finally {
         clearTimeout(t);
-        await d.store.incr(budgetKey, DAY).catch(() => 0);
         const result = out?.kind ?? "aborted";
         tr.step({
           name: STEP_NAME[r.mode],
@@ -150,10 +165,10 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     // If the primary is down (it failed fast, not just slowly), go straight to the fallback for a minute and a half
     // instead of making every retry wait out the same stall. (Per server instance; a cold start tries the primary again.)
     const started = Date.now();
-    const skipPrimary = hasFallback && Date.now() < primaryCoolsDownAt;
+    const skipPrimary = hasFallback && (await d.store.get(PRIMARY_DOWN_KEY).catch(() => 0)) > 0;
     let res: ProviderResult = skipPrimary ? { kind: "unavailable" } : await call(c.primaryModel, hasFallback ? Math.min(c.providerTimeoutMs, c.primaryTimeoutMs) : c.providerTimeoutMs);
     // a slow answer to a big request is not an outage, so only a quick failure benches the primary
-    if (!skipPrimary && res.kind === "unavailable" && hasFallback && Date.now() - started < 15_000) primaryCoolsDownAt = Date.now() + 90_000;
+    if (!skipPrimary && res.kind === "unavailable" && hasFallback && Date.now() - started < 15_000) await d.store.incr(PRIMARY_DOWN_KEY, 90).catch(() => 0);
     // the whole request must end inside the function's 120 s: the fallback gets whatever time is left, if that is enough to answer
     const left = 115_000 - (Date.now() - started);
     if (hasFallback && (res.kind === "quota" || res.kind === "unavailable") && left >= 8_000) {
@@ -218,13 +233,15 @@ export async function handleGenerate(req: Request, d: Deps): Promise<Response> {
     for (const k of kinds) await stat(`vf_${k}`);
     if (r.attempt < MAX_ATTEMPTS) {
       const next = r.attempt + 1;
-      return json({ ok: false, retry: true, issues: issues.slice(0, 10), previous: res.text.slice(0, 190_000), genId, token: hmac(c.tokenSecret, `${genId}.${next}.${visitor}`), attempt: next } satisfies GenerateResponse);
+      const feedback = { issues: issues.slice(0, 10), previous: res.text.slice(0, 190_000) };
+      return json({ ok: false, retry: true, ...feedback, genId, token: retryToken(c, genId, next, visitor, feedback), attempt: next } satisfies GenerateResponse);
     }
     tr.score("validated", 0, [...kinds].join(","));
     await stat("failed");
     await stat("attemptsTotal", r.attempt);
     return fail("failed", "The AI helper could not make a working result this time. Try again, or describe it in a different way.");
-  } catch {
+  } catch (e) {
+    console.error("generate failed:", e instanceof Error ? e.message : "unknown error"); // never the request: prompts are not logged
     return fail("unavailable", "Something went wrong on my side. Please try again in a moment. Everything else in Stackyard works.", 500);
   } finally {
     await tr.flush();
@@ -260,7 +277,6 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
     if (!v.ok) return failDraw("bad_request", v.message, 400);
     const { job, genId } = v.req;
     if (!c.enabled || !c.art.enabled || !d.draw) return failDraw("off", "Pictures are turned off right now. The stack works without them.");
-    if (!v.req.adult) return failDraw("age", "The AI helper is for adults (18 or older). Everything else in Stackyard still works.");
 
     const visitor = visitorId(req, c);
     if (!safeEqual(artTicket(c, genId, visitor, job), job.ticket)) return failDraw("bad_request", "That request was not understood.", 400);
@@ -286,21 +302,31 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
 
     // ---- money: the shared daily and lifetime dollar budgets (kept in thousandths of a dollar) ----
     const cost = Math.round((c.art.pictureUsd + (job.spots.length ? c.art.lookUsd : 0)) * 1000);
+    // The cost is reserved before drawing and handed back if nothing is drawn, so simultaneous requests can't overshoot a limit.
     const usdKey = `artusd:${today}`;
-    const spent = await d.store.get(usdKey);
-    const cap = Math.floor(c.art.dailyUsd * 1000);
+    const totalKey = "artusd:total";
     const tomorrow = "The AI has used today's pictures (they come back at midnight Pacific Time). The stack works without them, and you can import your own picture into any card.";
-    if (spent + cost > cap) {
+    const reserve = async (key: string, ttl: number, limit: number): Promise<boolean> => {
+      if ((await d.store.incr(key, ttl, cost)) <= limit) return true;
+      await d.store.incr(key, ttl, -cost);
+      return false;
+    };
+    const refundDay = () => d.store.incr(usdKey, DAY, -cost).catch(() => 0);
+    const refundAll = async () => {
+      await refundDay();
+      await d.store.incr(totalKey, TOTAL_TTL, -cost).catch(() => 0);
+    };
+    // each ticket gets a few tries (the illustrator turns some away when it is busy), even without a cache
+    if ((await d.store.incr(`ticket:${job.ticket.slice(0, 32)}`, DAY)) > 6) return failDraw("limit", "That picture was already drawn.");
+    if (!(await reserve(usdKey, DAY, Math.floor(c.art.dailyUsd * 1000)))) {
       await stat("refusals");
       return failDraw("quota", tomorrow);
     }
-    const totalKey = "artusd:total";
-    if ((await d.store.get(totalKey)) + cost > Math.floor(c.art.totalUsd * 1000)) {
+    if (!(await reserve(totalKey, TOTAL_TTL, Math.floor(c.art.totalUsd * 1000)))) {
+      await refundDay();
       await stat("refusals");
       return failDraw("quota", "The AI has used all the pictures it is allowed. The stack works without them, and you can import your own picture into any card.");
     }
-    // each ticket gets a few tries (the illustrator turns some away when it is busy), even without a cache
-    if ((await d.store.incr(`ticket:${job.ticket.slice(0, 32)}`, DAY)) > 6) return failDraw("limit", "That picture was already drawn.");
 
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 50_000);
@@ -308,6 +334,9 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
     const t0 = Date.now();
     try {
       res = await d.draw(job.prompt, job.spots, ctl.signal);
+    } catch (e) {
+      await refundAll();
+      throw e;
     } finally {
       clearTimeout(t);
     }
@@ -326,19 +355,19 @@ export async function handleDraw(req: Request, d: Deps): Promise<Response> {
     });
     tr.result({ output: { drawn: res.kind === "ok", result: res.kind, ...(res.kind === "ok" ? { hotspots: res.drawn.boxes.length } : {}) } });
     if (res.kind !== "ok") {
+      await refundAll();
       await stat("pictureFail");
       if (res.kind === "blocked") return failDraw("blocked", "The picture for this card couldn't be drawn. The stack works without it.");
       if (res.kind === "quota") return failDraw("quota", tomorrow);
       if (res.kind === "busy") return failDraw("busy", "The illustrator is busy. Trying again in a moment.");
       return failDraw("unavailable", "The picture didn't come back. The stack works without it.");
     }
-    await d.store.incr(usdKey, DAY, cost);
-    await d.store.incr("artusd:total", 400 * 24 * 3600, cost);
     await stat("pictures");
     const whatOf = new Map(job.spots.map((s) => [s.part, s.what.toLowerCase()]));
     await d.store.setText?.(key, JSON.stringify({ picture: res.drawn.picture, boxes: res.drawn.boxes.map((b) => ({ what: whatOf.get(b.part) ?? "", rect: b.rect })) }), PICTURE_CACHE_SECONDS).catch(() => undefined);
     return json({ ok: true, card: job.card, picture: res.drawn.picture, boxes: res.drawn.boxes, cached: false } satisfies DrawResponse);
-  } catch {
+  } catch (e) {
+    console.error("draw failed:", e instanceof Error ? e.message : "unknown error");
     return failDraw("unavailable", "Something went wrong while drawing. The stack works without the picture.", 500);
   } finally {
     await tr.flush();

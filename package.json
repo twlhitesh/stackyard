@@ -14,12 +14,14 @@
         "pretypecheck": "npm run player",
         "typecheck": "tsc --noEmit",
         "mcp": "node --import tsx mcp/server.ts",
-        "check": "npm run typecheck && npm run check:language && npm run check:samples && npm run check:starters && npm run check:mcp && npm run check:mcp-edges",
+        "check": "npm run typecheck && npm run check:language && npm run check:samples && npm run check:starters && npm run check:mcp && npm run check:mcp-edges && npm run check:api && npm run check:properties",
         "check:language": "tsx scripts/check-language.ts",
         "check:samples": "tsx scripts/check-samples.ts",
         "check:starters": "tsx scripts/check-starters.ts",
         "check:mcp": "node scripts/check-mcp.mjs",
         "check:mcp-edges": "node scripts/check-mcp-edges.mjs",
+        "check:api": "tsx scripts/check-api.ts",
+        "check:properties": "tsx scripts/check-properties.ts",
         "eval:ai": "tsx scripts/eval-ai.ts"
     },
     "devDependencies": {

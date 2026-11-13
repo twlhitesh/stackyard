@@ -11,7 +11,7 @@
 // is ours.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { confirmAdult, isAdultConfirmed, runGeneration } from "../../ai/client";
+import { runGeneration } from "../../ai/client";
 import type { Stack } from "../../model/types";
 import { coverageLine } from "../../validator/dryRun";
 import { aiLine, unavailableText, useStatus } from "../aiStatus";
@@ -320,7 +320,6 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
     const t = setTimeout(() => music.warm(mood), 600);
     return () => clearTimeout(t);
   }, [mood, withMusic, idea]);
-  const [adult, setAdult] = useState(isAdultConfirmed());
   const [burn, setBurn] = useState<BurnState | null>(null);
   /** what is on the burner's platter: a blank while it writes, the finished disc for a moment after */
   const [burner, setBurner] = useState<{ phase: BurnerPhase; key: string; leaving?: boolean } | null>(null);
@@ -354,13 +353,12 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
 
   const startBurn = async (text: string) => {
     const t = text.trim();
-    if (t.length < 10 || burning || blocked || !adult) return;
+    if (t.length < 10 || burning || blocked) return;
     // a disc still on its way somewhere: Enter is kept and the burn starts the moment it lands
     if (run) return void setQueued(t);
     // a new burn takes over the burner: whatever the last one still had planned (a lift, a fade) is dropped
     const my = ++seq.current;
     const at = (ms: number, f: () => void) => later(ms, () => seq.current === my && f());
-    confirmAdult();
     setHover(null);
     // the music starts with the click (browsers only allow sound after one), and follows the disc once it has a name
     const tune = moodPick ?? moodOf(t);
@@ -502,7 +500,7 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
     setCalled(true);
     later(1800, () => setCalled(false));
     if (draft) setIdea(draft);
-    if (go && draft && isAdultConfirmed()) void startBurn(draft);
+    if (go && draft) void startBurn(draft);
     else requestAnimationFrame(() => document.getElementById("ds-idea")?.focus());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask]);
@@ -652,7 +650,7 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
       const n = burn!.plan?.cards.length ?? 0;
       return step === 3 && n ? `DRAW ${Object.keys(burn!.pics).length}/${n}` : `${LCD_STEP[step]} ${Math.round(burnt * 100)}%`;
     }
-    return idea.trim().length >= 10 && adult && !blocked ? "READY" : "NO DISC";
+    return idea.trim().length >= 10 && !blocked ? "READY" : "NO DISC";
   })();
   const burnerDisc: BurnerDisc | undefined = !burner || burner.phase === "feed" ? undefined
     : burner.key === BURN_KEY ? { key: BURN_KEY, kind: "marker", name: "", photo: "gold" }
@@ -725,7 +723,7 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
     );
   };
 
-  const ready = idea.trim().length >= 10 && adult && !blocked && !burning;
+  const ready = idea.trim().length >= 10 && !blocked && !burning;
   // the composer, written in chalk on the slate: what you want, a line saying how to start it, and the music
   const composer = (
     <form className={`ds-chalk${feed ? " feeding" : ""}`} onSubmit={(e) => (e.preventDefault(), void startBurn(idea))}>
@@ -751,19 +749,12 @@ export function DeskScene({ ws, items, onOpen, links }: { ws: Workspace; items: 
             <option value="off">No music</option>
           </select>
         </label>
-        <button className="ds-chalk-btn" type="submit" disabled={!ready} title={!adult ? "Tick the box first" : idea.trim().length < 10 ? "Write at least 10 characters" : undefined}>Burn it</button>
+        <button className="ds-chalk-btn" type="submit" disabled={!ready} title={idea.trim().length < 10 ? "Write at least 10 characters" : undefined}>Burn it</button>
       </div>
-      {!isAdultConfirmed() ? (
-        <label className="ds-chalk-adult">
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-          <span>I'm 18 or older. The AI is for adults; everything else is for everyone.</span>
-        </label>
-      ) : (
-        <div className="ds-chalk-ideas" role="group" aria-label="Ideas to try">
-          <span>Try:</span>
-          {IDEAS.map((t) => <button key={t} type="button" disabled={burning} onClick={() => (setIdea(t), document.getElementById("ds-idea")?.focus())}>{t}</button>)}
-        </div>
-      )}
+      <div className="ds-chalk-ideas" role="group" aria-label="Ideas to try">
+        <span>Try:</span>
+        {IDEAS.map((t) => <button key={t} type="button" disabled={burning} onClick={() => (setIdea(t), document.getElementById("ds-idea")?.focus())}>{t}</button>)}
+      </div>
     </form>
   );
 

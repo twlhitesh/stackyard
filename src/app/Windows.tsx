@@ -88,7 +88,7 @@ export function LibraryWindow({ ws }: { ws: Workspace }) {
   const list = ws.libraryList;
   return (
     <Window title="Stacks" onClose={close} width={460} x={ws.stack ? Math.max(10, window.innerWidth / 2 - 230) : Math.max(10, window.innerWidth - 460 - 24)} y={60}>
-      {!ws.stack && <p>Pick a sample to start. No account or AI needed. To have the AI build one, use the AI menu (adults only; don't type anything private).</p>}
+      {!ws.stack && <p>Pick a sample to start. No account or AI needed. To have the AI build one, use the AI menu (don't type anything private).</p>}
       {!ws.library.persistent && <p role="alert">This browser won't allow saving, so your stacks are lost when you close the page. Export them to keep them.</p>}
       <h2 style={{ margin: 0, fontSize: 16 }}>Samples</h2>
       <ul className="list">

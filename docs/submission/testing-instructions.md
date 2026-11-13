@@ -23,10 +23,10 @@ App: [[LIVE URL]]/stackyard (desktop browser recommended; it also works on a pho
 3. Switch to Author (top right): every object is outlined, including the invisible ones over the picture. Click one to
    see its script on the right.
 
-**Make a stack with the AI** (adults only, as the AI vendors require)
+**Make a stack with the AI**
 
-1. Write a request on the slate in the middle, for example "a times-table quiz for a 3rd grader that keeps score", tick
-   the 18+ box, and press Enter. No account or code is needed.
+1. Write a request on the slate in the middle, for example "a times-table quiz for a 3rd grader that keeps score", and
+   press Enter. No account or code is needed.
 2. A build takes about a minute. When it is done, a line says what Stackyard checked (cards opened, buttons pressed). Put
    the new disc in the drive to play it, and open any script to read what the AI wrote.
 3. Pictures arrive a moment later, card by card. The stack works without them.

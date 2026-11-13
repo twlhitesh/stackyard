@@ -17,6 +17,7 @@ export function buildDeps(env: Record<string, string | undefined>): Deps {
   if (fakeAiAllowed(env)) {
     return { config: { ...config, enabled: true, primaryModel: "fake:fake", fallbackModel: "", art: { ...config.art, enabled: true } }, store: new MemoryStore(), provider: new RouterProvider({ fake: new FakeProvider() }), draw: fakeDraw };
   }
+  warnAboutWeakSetup(env);
   const routes: Record<string, AIProvider> = {};
   for (const [name, p] of Object.entries(config.providers)) routes[name] = new OpenAiCompatProvider(p);
   return {
@@ -25,6 +26,13 @@ export function buildDeps(env: Record<string, string | undefined>): Deps {
     provider: new RouterProvider(routes),
     draw: config.art.enabled ? (prompt, spots, signal) => drawCard(config.art, prompt, spots, signal) : undefined,
   };
+}
+
+/** In production, say so in the logs when the signing secrets or the shared counters are missing. The function still runs. */
+function warnAboutWeakSetup(env: Record<string, string | undefined>): void {
+  if (env.VERCEL_ENV !== "production") return;
+  if (!env.AI_SALT || !env.AI_TOKEN_SECRET) console.warn("AI_SALT and AI_TOKEN_SECRET are not set: picture tickets and retry tokens use public default secrets.");
+  if (!(env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL)) console.warn("No Upstash Redis is configured: the daily limits are counted per server instance, not across all of them.");
 }
 
 /** The dependencies for this server instance (built once). */

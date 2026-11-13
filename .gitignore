@@ -22,3 +22,10 @@ docs/research/sounds/src/
 docs/research/sounds/takes/
 docs/research/sounds/envelopes.txt
 .vercel
+
+# the demo film: renders, raw captures and generated media are large and rebuilt from code
+film/out/
+film/raw/
+film/public/capture/
+film/public/audio/
+film/public/art/

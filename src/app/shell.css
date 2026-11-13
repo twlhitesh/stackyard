@@ -139,10 +139,7 @@ code { font-family: var(--font-code); font-size: 0.9em; }
 .skip-link:focus { top: 10px; outline: none; }
 #main:focus { outline: none; }
 
-/* ---- the AI window: idea pills and the 18+ check next to the action ---- */
+/* ---- the AI window: idea pills ---- */
 .ai-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
 .ai-ideas .chip { max-width: 100%; text-align: left; font-size: 12.5px; cursor: pointer; }
 .ai-ideas .chip:disabled { opacity: 0.5; cursor: default; }
-.ai-age { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 2px solid var(--chrome-ink); background: #fff; font-size: 14px; line-height: 1.4; cursor: pointer; }
-.ai-age.waiting { background: var(--lantern); }
-.ai-age input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--chrome-ink); }

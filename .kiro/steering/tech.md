@@ -1,7 +1,7 @@
 # Stackyard: tech and conventions
 
 ## Stack
-TypeScript (strict), React 19, Vite, No unit-test framework: the owner tests the UI by hand, and headless checks (`npm run check`) prove the interpreter, samples, starters and MCP server. Langfuse traces the AI function and MCP tool calls when keys are set (`api/_lib/trace.ts`, docs/observability.md). Hosting: Vercel (static client + `api/` functions). Counters for limits: Upstash Redis over REST (memory fallback for local dev).
+TypeScript (strict), React 19, Vite, No unit-test framework: the owner tests the UI by hand, and headless checks (`npm run check`) prove the interpreter, samples, starters, MCP server, the AI function's limits and retry tokens, and change-set properties over random stacks. Langfuse traces the AI function and MCP tool calls when keys are set (`api/_lib/trace.ts`, docs/observability.md). Hosting: Vercel (static client + `api/` functions). Counters for limits: Upstash Redis over REST (memory fallback for local dev).
 
 ## Layout
 - `src/interpreter/` pure TypeScript, **no DOM**. Lexer, parser, formatter, evaluator (`runner.ts`), `reference.ts` (the Language_Reference). Side effects only through the `Host` interface.
@@ -15,7 +15,7 @@ TypeScript (strict), React 19, Vite, No unit-test framework: the owner tests the
 ## Commands (PowerShell on Windows)
 - `npm run dev` (builds the player bundle first, then starts Vite on :5173, serving /api in dev too)
 - `npm run typecheck`; `npm run build`
-- `npm run check` (typecheck, language, samples, starters, MCP end to end; also in CI)
+- `npm run check` (typecheck, language, samples, starters, MCP end to end, AI function limits, properties; also in CI)
 - `npm run eval:ai` (12 real builds through the AI function; writes docs/eval/; costs a few cents). Run it before and after any prompt, model or checker change, and quote its numbers instead of guessing.
 - After changing the interpreter or `mcp/`, reconnect the stackyard MCP server in Kiro: the running process keeps the old code.
 

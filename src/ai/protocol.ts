@@ -12,8 +12,6 @@ export interface GenerateRequest {
   text: string;
   /** the open stack, for "change" and "fix" (pictures removed) */
   stack?: unknown;
-  /** the person confirmed they are 18 or older */
-  adult: boolean;
   /** 1, 2 or 3 */
   attempt: number;
   genId?: string;
@@ -28,7 +26,7 @@ export interface GenerateRequest {
   problem?: string;
 }
 
-export type ErrorCode = "off" | "region" | "age" | "limit" | "quota" | "blocked" | "bad_request" | "failed" | "unavailable" | "origin" | "busy";
+export type ErrorCode = "off" | "region" | "limit" | "quota" | "blocked" | "bad_request" | "failed" | "unavailable" | "origin" | "busy";
 
 /** One card picture to draw after the stack arrives. The ticket proves the AI function planned it. */
 export interface ArtJob {
@@ -41,7 +39,6 @@ export interface ArtJob {
 export interface DrawRequest {
   job: ArtJob;
   genId: string;
-  adult: boolean;
 }
 
 export type DrawResponse =
@@ -129,7 +126,7 @@ export function validateDrawRequest(body: unknown): { ok: true; req: DrawRequest
   }
   return {
     ok: true,
-    req: { job: { card: j.card as number, prompt: j.prompt, spots, ticket: j.ticket }, genId: b.genId, adult: b.adult === true },
+    req: { job: { card: j.card as number, prompt: j.prompt, spots, ticket: j.ticket }, genId: b.genId },
   };
 }
 
@@ -149,14 +146,15 @@ export function validateRequest(body: unknown): { ok: true; req: GenerateRequest
   if (script && !script.ok) return script;
   const feedback = readFeedback(b);
   if (feedback && "ok" in feedback) return feedback;
-  if (attempt > 1 && (!feedback || typeof b.genId !== "string" || typeof b.token !== "string")) return fail(NOT_UNDERSTOOD);
+  // feedback only exists on a retry, and only a retry carries the signed token that vouches for it
+  if ((attempt > 1) !== (feedback !== undefined)) return fail(NOT_UNDERSTOOD);
+  if (attempt > 1 && (typeof b.genId !== "string" || typeof b.token !== "string")) return fail(NOT_UNDERSTOOD);
   return {
     ok: true,
     req: {
       mode,
       text: text.text,
       stack: mode === "change" || mode === "fix" ? b.stack : undefined,
-      adult: b.adult === true,
       attempt,
       genId: typeof b.genId === "string" ? b.genId.slice(0, 64) : undefined,
       token: typeof b.token === "string" ? b.token.slice(0, 128) : undefined,
