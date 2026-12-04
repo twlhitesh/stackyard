@@ -41,7 +41,7 @@ Nine tracks worked on the same checkout at the same time. I did not watch them; 
 - Sample stack: "How Stackyard Was Built" (`src/samples/howBuilt.ts`, `tests/howBuilt.test.ts`).
 - AI flow and mobile end-to-end tests: a fake AI model (`api/_lib/fake.ts`, `tests/fakeAi.test.ts`), `e2e/ai-flow.spec.ts`, `e2e/demo-ai-path.spec.ts`, `e2e/mobile.spec.ts`, and a Playwright config that turns the fake on only for its own server on port 5174.
 - Polish: its report only covers the hook failure and its own test counts (24 files, 353 passed). The first screen (`src/app/FirstScreen.tsx`), the one-bit checks (`tests/one-bit.test.ts`, `e2e/one-bit.spec.ts`) and the screenshots (`docs/screenshots/`, `e2e/screenshots.spec.ts`) appeared in this period; I cannot say which track made each.
-- Documents (this track): `README.md`, `docs/demo-script.md`, `docs/kiro-writeup-notes.md`, `docs/blog-outline.md`, `docs/social-blitz-outline.md`, task ticks in `.kiro/specs/stackyard-core/tasks.md`.
+- Documentation (this track): `README.md` and task updates in `.kiro/specs/stackyard-core/tasks.md`.
 
 **What failed.**
 - `verify-on-stop` fired after the tracks stopped and, in every report that mentions it, said all test files failed at collection with `Cannot read properties of undefined (reading 'config')` and "no tests". Typecheck passed in the same run. The reports put the failures at 12:55, 13:36 and 14:19 (their clocks) and say the affected files included ones nobody touched (`secrets.test.ts`, `validator.test.ts`). In each case the track ran the suite or `node .kiro/hooks/scripts/verify.mjs` by hand and it passed (312, 256, 332 and 353 tests were the counts reported). The cause is still not known.
@@ -375,7 +375,7 @@ A reviewer read the zip and wrote a work list (Downloads, "Stackyard product and
   `repeat 40`), which exposed the `repeat` gap above. What looked like a case-sensitivity bug was my own test file,
   double-encoded by a PowerShell edit; a scan found BOMs added to 15 other files by the same edits, all removed.
 - **First visit:** Pip walks a newcomer round the desk with a spotlight on the real objects, then offers the tour.
-- **Research:** last year's Best Resurrection winner (Faxi) and what it did right, in `docs/hackathon-strategy.md`.
+- **Research:** last year's Best Resurrection winner (Faxi) and what it did right.
 
 ## Nov 11 (evening): the welcome teaches the whole screen, and the stack screen fits small windows
 
@@ -408,14 +408,10 @@ A reviewer read the zip and wrote a work list (Downloads, "Stackyard product and
   contents item was cream on cream; fixed.
 - **Correction:** the first clean-up entry above says `FitThumb.tsx` was deleted. It was found then but only deleted now.
 
-## Nov 11 (late): the submission pack
+## Nov 11 (late): final integration and evidence
 
-- **`docs/submission/`:** the Devpost story (`description.md`), the Kiro write-up answering each question in the rules
-  with its evidence (`kiro-writeup.md`), private testing instructions (`testing-instructions.md`), and a README mapping
-  every form field to its source, with a dated plan to Dec 4, a consistency checklist and a risk table. The old demo
-  script (it assumed Gemini and an older layout) was rewritten around a teacher's quiz, the proof in the first 30 seconds,
-  and Kiro using Stackyard through MCP. The blog and social outlines were corrected (both still said Gemini) and filled
-  with moments that can be checked. The posts themselves stay yours to write.
+- **Submission materials:** the Devpost story, Kiro write-up, testing instructions, demo script, and blog/social drafts
+  were prepared for the form and are kept out of the public source tree.
 - **Checked against commands, not memory:** 8 example stacks, 14 MCP tools, 42 edge cases, 91 reference entries, 11 of
   12 and 4 of 12 on the evaluation. One wrong claim caught on the way: a draft said the arcade game is "four handlers";
   it is seven. A scan of the new prose for the avoid-ai-writing patterns (word list, em dashes, "not X, it's Y") came back

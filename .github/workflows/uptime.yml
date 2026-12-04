@@ -5,7 +5,7 @@ name: Uptime check
 # (Settings > Secrets and variables > Actions > Variables).
 #
 # The checks stop after Jan 29, 2027 (the end of Kiroween 2026 judging). From Jan 30, 2027 (UTC) on,
-# the job passes without checking anything. Not yet run on GitHub (see docs/DEPLOY.md).
+# the job passes without checking anything after that date.
 
 on:
   schedule:

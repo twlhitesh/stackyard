@@ -21,7 +21,6 @@ docs/research/desk-art/raw/
 docs/research/sounds/src/
 docs/research/sounds/takes/
 docs/research/sounds/envelopes.txt
-.vercel
 
 # the demo film: renders, raw captures and generated media are large and rebuilt from code
 film/out/
@@ -29,3 +28,15 @@ film/raw/
 film/public/capture/
 film/public/audio/
 film/public/art/
+# rendered frames (tens of GB), Blender scenes built by the scripts, test stills, render caches
+film/frames/
+film/movie/assets/render/
+film/movie/renders/
+film/movie/.hyperframes/
+film/phone/out/
+film/phone/.hyperframes/
+film/blender/out/
+film/blender/*.blend
+film/blender/*.blend1
+# BlenderKit models: their licence allows use in the film, not passing the files on; the scripts fetch them
+film/blender/assets/models/phone_17pro/*.blend

@@ -1,143 +1,53 @@
 # Deploying Stackyard
 
-Step by step, on Windows with PowerShell. Steps only you can do (accounts, secrets, clicks on other websites) are
-marked **YOU DO THIS**.
+The production app is deployed at [stackyard-five.vercel.app](https://stackyard-five.vercel.app/). This guide covers deploying your own copy. Keep provider keys in the hosting platform's environment settings; never commit them.
 
-**Status of this guide (2026-11-11):** written from the code. It has not been run against real Vercel, Upstash or
-GitHub accounts yet. The Azure and Groq keys have been used from a local run (`npm run eval:ai`). Website button
-labels change, so follow the intent if one differs.
+## Requirements
 
-Variable names come from `api/_lib/config.ts`, `api/_lib/store.ts`, `api/_lib/trace.ts` and `.env.example`.
+- Node.js 24 and npm for local checks.
+- A GitHub fork or clone of Stackyard.
+- A Vercel project for the web app and serverless AI functions.
+- Azure AI Foundry deployments for the writer, illustrator, and vision model. Groq is optional as a text fallback.
+- Upstash Redis is recommended for shared rate limits, budgets, and the picture cache.
 
-## 0. Before you start
+The complete variable list and safe defaults are in [`.env.example`](../.env.example).
 
-You need a GitHub account, a Vercel account (sign in with GitHub), the Azure AI Foundry resource with the three
-deployments (`docs/research/azure/azure-setup.md`), and optionally a Groq key and a Langfuse project.
+## Deploy to Vercel
 
-The code must pass locally, from the project folder:
+1. Import your GitHub fork into Vercel with the Vite preset, repository root as the project root, `npm run build` as the build command, and `dist` as the output directory.
+2. Add the required AI variables from `.env.example` in Vercel's project settings. Set the Azure endpoint, key, and deployment names. Add `GROQ_API_KEY` if you want the text fallback.
+3. Add Upstash Redis and configure its REST URL and token. Without Redis, counters use process memory and won't be shared reliably across serverless instances.
+4. Deploy and open `/api/status`. Check that the response is JSON and that `state` is `available` or `out_of_quota`, rather than `off`.
+5. Make sure the production URL opens in a private browser window. Judges and other visitors must not need a Vercel login.
 
-```powershell
-npm install
-npm run check      # typecheck, language, samples, starters, MCP end to end
+`vercel.json` sets the function timeouts, rewrites `/stackyard` and `/about`, and applies the security headers.
+
+## Environment and privacy
+
+The AI key stays in the serverless function. Exported stacks contain no AI and block network access. Prompts aren't stored. Leave `LANGFUSE_CAPTURE_CONTENT` disabled in production so prompt and answer text aren't sent to Langfuse.
+
+The defaults in `.env.example` include shared daily call and image budgets. Review them before enabling AI for a public deployment. `AI_ART_TOTAL_USD` is the lifetime picture budget; set it to fit the available credit.
+
+## Verify a deployment
+
+The `CI` workflow runs `npm run check` and `npm run build` on pushes and pull requests. The `Uptime check` workflow tests the site and `/api/status` daily. For your fork, add the Actions variable `STACKYARD_URL` with the production origin, such as `https://your-project.vercel.app`.
+
+For local validation, run:
+
+```sh
+npm ci
+npm run check
 npm run build
 ```
 
-## 1. Put the code on a public GitHub repository
+These checks don't call the paid AI models. `npm run eval:ai` sends 12 real requests through the configured models; run it only when you intend to measure generation and have budget available.
 
-1. **YOU DO THIS.** On github.com choose **New repository**, name it `stackyard`, set it **Public**, and leave every
-   "Add a README / .gitignore / license" box unticked.
-2. Check what is about to be pushed:
+## `/api/status` states
 
-```powershell
-git status
-git ls-files | Select-String "\.env"     # must show only .env.example
-git ls-files .kiro | Select-Object -First 5   # must list specs, steering and hooks
-git check-ignore -v .kiro                # must print nothing
-```
-
-3. **YOU DO THIS.** Connect and push (replace `YOUR-NAME`):
-
-```powershell
-git remote add origin https://github.com/YOUR-NAME/stackyard.git
-git push -u origin main
-```
-
-4. **YOU DO THIS.** On github.com check that the **About** box shows **MIT License**, that `.kiro` is in the file list,
-   and that the **CI** workflow in **Actions** goes green (this is its first run on GitHub).
-
-## 2. Import the repository in Vercel
-
-1. **YOU DO THIS.** **Add New... > Project**, then **Import** `stackyard`.
-2. Framework Preset **Vite**, Root Directory `./`, Build Command `npm run build`, Output Directory `dist`.
-   `vercel.json` already rewrites `/stackyard`, sets the security headers, and gives `api/generate.ts` 120 s and
-   `api/draw.ts` 60 s. Files in `api/_lib/` are helpers, not endpoints.
-3. Deploy without environment variables first. The site works without the AI; `/api/status` says `"state":"off"`.
-4. **Settings > Deployment Protection**: the production address must open in a private window without a Vercel login,
-   or judges could not use it.
-
-Below, your production address is `YOUR-URL` (no trailing slash).
-
-## 3. Upstash Redis (limits, budgets and the picture cache)
-
-Without it the counters live in memory, which does not work on Vercel. Only counters and cached pictures are stored,
-never prompts or stacks.
-
-**YOU DO THIS.** In the Vercel project open **Storage**, add **Upstash > Redis** (free plan) for Production. The code
-accepts `KV_REST_API_URL` / `KV_REST_API_TOKEN` (what the integration adds) or `UPSTASH_REDIS_REST_URL` /
-`UPSTASH_REDIS_REST_TOKEN`. Use the REST URL, not the `redis://` string.
-
-## 4. Environment variables in Vercel
-
-**YOU DO THIS.** **Settings > Environment Variables**, for Production. Make the two random values with:
-
-```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Never commit these values or paste them into a file in the repository (a Kiro hook blocks writing secrets).
-
-| Variable | Value |
+| State | Meaning |
 | --- | --- |
-| `AZURE_AI_ENDPOINT`, `AZURE_AI_KEY` | the Foundry resource address and key (**Sensitive**) |
-| `AZURE_TEXT_DEPLOYMENT`, `AZURE_ART_DEPLOYMENT`, `AZURE_EYE_DEPLOYMENT` | `writer`, `art`, `eye` (the deployment names) |
-| `GROQ_API_KEY` | optional backup for text (**Sensitive**) |
-| `AI_SALT`, `AI_TOKEN_SECRET` | the two random values (they sign picture tickets and hash visitor addresses) |
-| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | optional, see `docs/observability.md`. Leave `LANGFUSE_CAPTURE_CONTENT` unset in production, so prompts are never sent |
+| `available` | AI is enabled and the shared daily budget has room. |
+| `out_of_quota` | The daily text budget has been used. |
+| `off` | AI is disabled or the required provider configuration is missing. |
 
-Defaults worth knowing (from `api/_lib/config.ts`; set a variable only to change one):
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `AZURE_REASONING_EFFORT` | `low` | `minimal` passed 1 of 4 test builds where `low` passed 4 of 4 (`docs/eval/`) |
-| `AI_PRIMARY_MODEL`, `AI_FALLBACK_MODEL` | `azure:writer`, then `groq:openai/gpt-oss-120b` | `<provider>:<model>` |
-| `AI_DAILY_BUDGET` | 3000 | model calls for everyone together, per Pacific day |
-| `AI_BUILDS_PER_VISITOR_HOUR` | 40 | new builds one visitor may start per hour (a guard against scripts) |
-| `AI_ART_DAILY_USD`, `AI_ART_TOTAL_USD` | 6, 80 | picture dollars per day, and ever. The lifetime cap is the hard stop that protects the $100 credit |
-| `AI_MAX_PICTURES_PER_STACK` | 12 | |
-| `AI_ENABLED`, `AI_ART_ENABLED` | on | set `false` to switch text or pictures off without removing keys |
-
-Environment changes only apply to new deployments: **Deployments > menu > Redeploy**.
-
-## 5. The uptime check
-
-**YOU DO THIS.** GitHub **Settings > Secrets and variables > Actions > Variables**: add `STACKYARD_URL` = `YOUR-URL`.
-Then **Actions > Uptime check > Run workflow**. It runs daily and stops after January 29, 2027. GitHub disables
-scheduled workflows after 60 days without activity; re-enable it if needed.
-
-## 6. Verify
-
-```powershell
-Invoke-RestMethod "YOUR-URL/api/status"
-```
-
-| You see | Meaning |
-| --- | --- |
-| `state: available` | AI on, budget left |
-| `state: off` | no Azure or Groq key, or `AI_ENABLED=false` |
-| `state: out_of_quota` | today's text budget is used up |
-| HTML instead of JSON | the `api/` functions did not deploy: check the build log and Root Directory |
-
-Then walk the demo path in a browser (`docs/demo-script.md`): open a sample, press a button, edit a script, export.
-
-## 7. Smoke test of AI generation
-
-In the live app, ask for something small. A stack should arrive with a line
-saying how many buttons the checker pressed. With Langfuse keys set, the build appears in Langfuse as `ask-helper`.
-
-From the command line, the same requests as the local evaluation can be sent to any copy of the function with
-`npm run eval:ai` (it calls the handler directly, so it measures the code, not the deployment).
-
-## 8. Final checklist
-
-- [ ] Repository public, MIT shown in About, `.kiro` visible, CI green
-- [ ] Production address opens in a private window without a login
-- [ ] `/api/status` says `available`
-- [ ] A real build works live without any code
-- [ ] `STACKYARD_URL` set and the uptime run is green
-- [ ] Picture budget (`AI_ART_DAILY_USD`, `AI_ART_TOTAL_USD`) chosen so pictures last until January 29, 2027
-- [ ] The live app and the demo video show the same thing, and the README links the live address
-
-## Share image
-
-`index.html` points `og:image` and the canonical link at `%SITE_URL%`. On Vercel it is filled in from the production
-domain automatically (`vite.config.ts`); set `SITE_URL` only for a custom domain. Check the preview in a post draft.
+If `/api/status` returns HTML, check the Vercel build output and ensure the project root is the repository root so the `api/` functions are deployed.
